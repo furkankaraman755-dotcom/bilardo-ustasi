@@ -45,6 +45,7 @@ Son güncelleme: 27 Kasım 2026 · Son sürüm: **surum-78** · Sıradaki iş: *
 8. Furkan görsel üretir (kendi yapay zekâ aracıyla). Claude resim üretmez; görselleri oyuna yerleştirir, temizler, parçalar ve hizalar.
 9. Büyük işlerde **denetçi alt ajan** çalışır, işi adım adım izler, hata görünce uyarır. **Denetçi Furkan'a haber verilmeden asla kapatılmaz;** görevi bitince Furkan'a söylenir.
 10. "✅ işareti yetmez": görev bitti demek, oyunun o kısmının **eksiksiz ve profesyonel** olması demek (AŞAMA K bunun için var).
+12. **Token tasarrufu (30.11.2026):** kısa cevap; denetçi ajan sadece büyük işlerde ve Furkan izin verirse; az ekran görüntüsü; sadece ilgili testler (tam takım CI'da).
 11. Her işten sonra: test → commit → push → CI (`surum-N`) → indirme bağlantısı. Sonra bu defter ve `YOL_HARITASI.md` güncellenir. Başka sohbet de çalışıyor olabilir: işe başlamadan `git pull`.
 
 ---
