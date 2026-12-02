@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-83** (yeni nişan çizgisi + falso noktası) · Bekleyen: **G-04** (Furkan yeni amblem gönderecek), sonra **K-00** (bkz. Bölüm 7)
+Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-84** (kavis, massé, güçlü geri — V-1/2/3) · Bekleyen: **G-04** (Furkan yeni amblem gönderecek), sonra **K-00** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -363,6 +363,14 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Falso noktası siyah (beyaz ince kenar), falso penceresinde "⟲ Sıfırla" düğmesi (`#sbReset`). Sürükleme, çapraz ve merkez zaten vardı; etkisi surum-81 dönüş fiziğinde.
 - Test: `test_nisan_cizgisi_fizikle_uyumlu` (çizginin ucu ile gerçek yol farkı < 14 birim; alt/orta/üst falso).
 
+### 3 Aralık — surum-84 (referans videolar: kavis, massé, güçlü geri)
+- Furkan: "Önce mekanikleri tamamla, sonra özel falso arayüzünü tasarla." Mekanik + işlevsel seçim yapıldı; özel arayüz tasarımı sonra.
+- **Istaka açısı** `cueElev` (0°…80°). `strikeState(sp,aim,spinX,spinY,elev,spinK)`: yatay hız sp·(1−0.72·sin e); ileri/geri dönüş ×(1+1.2·sin e); yan falso kalkık ıstakada w'ye yan bileşen verir (sp·1.7·spinK·spinX·sin(e)^1.6·2) → kayma sürerken çuha sürtünmesi topu büker. 25° ≈ kavis (±118 birim yana), 75° + alt-yan ≈ massé U dönüşü. wz (bant etkisi) ×cos e. Yapay zekâ 0°.
+- **Nişan:** açı >0 iken `curveGuide` → `simPath` ile motorun aynı kurallarıyla kavisli yol, temas, hedef yönü ve beyazın sonrası; düz beyaz.
+- **Seçim (falso penceresi, solda panel):** İstaka açısı kaydırıcısı + hazır vuruşlar: Normal, Takip, Güçlü geri, ◀ Kavis, Kavis ▶, ◀ Massé, Massé ▶, ⟲ Sıfırla. Atıştan sonra açı 0'a döner.
+- Test: `test_kavis_masse_guclu_geri`. Toplam 50.
+- Sıradaki: özel falso arayüzünün tasarımı (Furkan görsel gönderebilir).
+
 ### 30 Kasım — Token tasarrufu kuralı
 - Furkan: haftalık kullanım hakkı çabuk bitiyor. Kalıcı kural (Bölüm 1, madde 12): tasarruf et ama işi asla kötü yapma. Claude'un hafızasına da yazıldı.
 - K-00 büyük ve pahalı bir iş; Furkan'a haftalık hak yenilenince yapılması önerildi.
@@ -477,17 +485,17 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 **G-07 · Kartlar kayarken tam renk — ✅ surum-82.**
 
-**V-1 · Video 1 (3 Aralık, BEKLE — 3 video + açıklama gelecek, sonra "başla")** — kareler `docs/bekleyen_gorseller/video1/`. 17,6 sn, gerçek snooker masası.
+**V-1 · Video 1 (3 Aralık, ✅ surum-84)** — kareler `docs/bekleyen_gorseller/video1/`. 17,6 sn, gerçek snooker masası.
 - Her vuruştan önce köşede falso göstergesi (beyaz daire + artı + kırmızı nokta).
 - 1) Nokta üstte: takip vuruşu (beyaz hedefin arkasından cebe gider). 2) Nokta sol-üst: beyaz top **kavisli yol** çizip aradaki kırmızı topun yanından dolanarak uzaktaki siyaha/cebe gider (kesikli kavis gösteriliyor). 3) Nokta sol-alt: beyaz bant boyunca kavis çizip köşedeki siyahı cebe sokar.
 - Yani istenen: **yan falso + yükseltilmiş istaka ile kavisli vuruş (swerve/massé)**. Bizim motorda wz şu an sadece bantta etkili; düz yolda kavis yok → kayma sırasında wz'ye bağlı yan ivme eklenecek ve nişan çizgisi bu kavisi gösterecek.
 
-**V-2 · Video 2 (3 Aralık, BEKLE)** — kareler `docs/bekleyen_gorseller/video2/`. 16,5 sn.
+**V-2 · Video 2 (3 Aralık, ✅ surum-84)** — kareler `docs/bekleyen_gorseller/video2/`. 16,5 sn.
 - Aynı konu: **kavisli vuruş**. Beyaz, hedef (siyah) ile arasındaki engel topu (14 / siyah) düz çizgide olduğu halde topun yanından dolanıp hedefi cebe sokuyor.
 - Falso göstergesi: kesikli daire + artı, kırmızı nokta **sağ altta** (alt + sağ falso), istaka kısa ve sert çekilip ("pull back shortly and spike") vuruluyor.
 - Kavis **düz beyaz çizgiyle** gösteriliyor (kesikli değil): önce yana açılıp sonra geri kıvrılan yay.
 
-**V-3 · Video 3 (3 Aralık, BEKLE)** — kareler `docs/bekleyen_gorseller/video3/`. 18,6 sn, mavi çuhalı pool masası.
+**V-3 · Video 3 (3 Aralık, ✅ surum-84)** — kareler `docs/bekleyen_gorseller/video3/`. 18,6 sn, mavi çuhalı pool masası.
 - **Massé vuruşu:** istaka neredeyse **dik** tutulup topa yukarıdan vuruluyor. 1) Bant dibindeki beyaz önce uzaklaşıyor, büyük bir yay çizip geri dönüyor. 2) Köşe cebin ağzındaki kırmızının yanındaki beyaz dik istakayla vuruluyor; dışarı açılıp **U çizerek geri geliyor** ve kırmızıyı cebe sokuyor. 3) Yatık istakayla normal vuruşla karşılaştırma.
 - Bizde istaka yüksekliği (açısı) ayarı yok → V-1/V-2 kavisi ve V-3 massé için falso penceresine **istaka yüksekliği** gerekebilir (düz 0° … dik ~80°); yükseldikçe yan falsonun kavis etkisi büyür. Furkan'ın açıklaması bekleniyor.
 

@@ -286,3 +286,4 @@ Kozmetik dondurma burada kalkar.
 - 3 Aralık 2026 · **surum-81**: fizik yenilendi (güç oran^1.8, gerçek falso, bant 0.85, 10 geçişli çarpışma) + G-06 ✅.
 - 3 Aralık 2026 · **surum-82**: çuha sürtünmesi +%15, G-07 ✅.
 - 3 Aralık 2026 · **surum-83**: düz beyaz fizik uyumlu nişan çizgisi, siyah falso noktası + Sıfırla.
+- 3 Aralık 2026 · **surum-84**: kavisli vuruş, massé, güçlü geri falso; ıstaka açısı + hazır vuruşlar.

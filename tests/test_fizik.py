@@ -48,3 +48,20 @@ def test_nisan_cizgisi_fizikle_uyumlu(game):
       got=got||[cue.x,cue.y];res.push(Math.hypot(got[0]-end[0],got[1]-end[1]));}return res;})()""")
     assert max(r) < 14, r
     no_errors(g)
+
+
+def test_kavis_masse_guclu_geri(game):
+    """surum-84: referans videolar — kavis (swerve), massé (U dönüşü), güçlü geri falso; falso+açı+güç birlikte."""
+    g = game(); g.login()
+    r = g.js(r"""(()=>{const out={};
+ const one=(sx,sy,el,pw)=>{startGame('2p');for(const b of balls)if(b.id){b.pot=true;b.x=-999;}cue.x=TW*.2;cue.y=TH*.5;aim=0;spinX=sx;spinY=sy;cueElev=el;power=pw;shoot();
+   let minx=cue.x,maxx=cue.x,maxy=-1e9,miny=1e9,n=0;for(;n<3000;n++){for(let i=0;i<10;i++)physStep(.1);maxx=Math.max(maxx,cue.x);maxy=Math.max(maxy,cue.y);miny=Math.min(miny,cue.y);if(!friction())break;}
+   return {end:[Math.round(cue.x),Math.round(cue.y)],maxx:Math.round(maxx),dy:[Math.round(miny-TH*.5),Math.round(maxy-TH*.5)]};};
+ out.normal=one(0,0,0,40);out.swerveR=one(.8,0,25,45);out.swerveL=one(-.8,0,25,45);out.masseR=one(.7,.7,75,45);out.drawStrong=one(0,1,0,60);out.drawElev=one(0,1,30,50);
+ return out;})()""")
+    assert r['normal']['dy'] == [0, 0], r['normal']               # düz vuruş düz gider
+    assert r['swerveR']['dy'][1] > 60 and r['swerveL']['dy'][0] < -60, r  # yan falso + kalkık ıstaka → kavis, iki yöne simetrik
+    assert r['masseR']['maxx'] < 300 and r['masseR']['end'][0] < 152, r['masseR']  # massé: kısa açılıp geri döner (U)
+    assert r['drawStrong']['end'][0] < 300, r['drawStrong']        # güçlü geri falso banttan geri getirir
+    assert g.js("(()=>{const a=strikeState(10,0,0,0,0,1),b=strikeState(10,0,0,0,60,1);return [a.vx>b.vx, Math.abs(strikeState(10,0,.8,0,0,1).wy)<1e-9]})()") == [True, True]
+    no_errors(g)

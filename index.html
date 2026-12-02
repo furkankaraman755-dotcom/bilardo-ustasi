@@ -2659,9 +2659,9 @@ function shoot(){
   cue.vx=Math.cos(aim)*sp;cue.vy=Math.sin(aim)*sp;
   power=0;pDrag=false;drawPbar();syncPbar(true); // atış anında güç çubuğu sıfırlanır ve kaybolur
   const sk=cueOf(turn).spinK;shotSpin=isAI(turn)?null:{x:spinX*sk,y:spinY*sk,dx:Math.cos(aim),dy:Math.sin(aim),used:0};if(!isAI(turn)&&Math.hypot(spinX,spinY)>.25&&mode==='ai')track('spin',1);
-  cue.sv=null;{const ai=isAI(turn),ty=ai?0:-spinY*sk,tx=ai?0:spinX*sk; /* ortadan vuruş: w=0 (durdurma/kayma); üst: w ileri, alt: w geri */
-    cue.wx=Math.cos(aim)*sp*SPIN_K*ty;cue.wy=Math.sin(aim)*sp*SPIN_K*ty;cue.wz=sp*SPIN_K*tx;}
-  if(!isAI(turn)){spinX=spinY=0;drawSpin();}
+  cue.sv=null;{const ai=isAI(turn),st=strikeState(sp,aim,ai?0:spinX,ai?0:spinY,ai?0:cueElev,sk); /* surum-84: falso + ıstaka açısı + güç birlikte */
+    cue.vx=st.vx;cue.vy=st.vy;cue.wx=st.wx;cue.wy=st.wy;cue.wz=st.wz;if(!ai&&cueElev>=40&&mode==='ai')track('spin',1);}
+  if(!isAI(turn)){spinX=spinY=0;cueElev=0;drawSpin();try{syncElev();}catch(_){}}
   $('spinBig').style.display='none';
   const g=groups[turn];
   const lowB=balls.filter(b=>!b.pot&&b.id).sort((a,b)=>a.id-b.id)[0];
@@ -3579,6 +3579,37 @@ function tracePath(x,y,dx,dy,bounces,extra,skip,firstFull){ // döner {pts,b,gx,
 function aimMax(C){const s=cueSt(C)[1];return {s,bounce:s>=SMAX-2?2:s>=6?1:0,extra:90+s*26,tgtB:s>=SMAX-2?1:0};}
 function polyline(pts,fn){ctx.beginPath();ctx.moveTo(pts[0][0]+RAIL,pts[0][1]+RAIL);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0]+RAIL,pts[i][1]+RAIL);fn();}
 
+/* surum-84: ıstaka açısı (0° düz … 80° dik) — kavisli vuruş (swerve) ve massé.
+   Kalkık ıstakada yatay hız azalır, dönüş büyür; yan falso topa yana doğru dönüş (w'nin yan bileşeni) verir.
+   Kayma sürüldükçe çuha sürtünmesi topu bu dönüşe doğru büker: hafif açıda kavis, dik açıda U dönüşü. */
+let cueElev=0;
+function strikeState(sp,a,sx,sy,elD,sk){const e=Math.max(0,Math.min(80,elD||0))*Math.PI/180,se=Math.sin(e),ca=Math.cos(a),sa=Math.sin(a),rx=-sa,ry=ca;
+  const vh=sp*(1-.72*se),wA=sp*SPIN_K*sk*(-sy)*(1+1.2*se),wL=sp*SPIN_K*sk*sx*Math.pow(se,1.6)*2;
+  return {vx:ca*vh,vy:sa*vh,wx:ca*wA+rx*wL,wy:sa*wA+ry*wL,wz:sp*SPIN_K*sk*sx*Math.cos(e)};}
+function simPath(x,y,s,maxLen,skip,stopBall){let vx=s.vx,vy=s.vy,wx=s.wx,wy=s.wy,len=0;const pts=[[x,y]];
+  for(let fr=0;fr<4000;fr++){
+    for(let i=0;i<10;i++){const f=.1,ux=vx-wx,uy=vy-wy,u=Math.hypot(ux,uy);
+      if(u>1e-4){const k=Math.min(MU_S*f,u/3.5);vx-=k*ux/u;vy-=k*uy/u;wx+=2.5*k*ux/u;wy+=2.5*k*uy/u;}
+      const nx=x+vx*f,ny=y+vy*f;len+=Math.hypot(nx-x,ny-y);x=nx;y=ny;
+      if(stopBall)for(const b of balls){if(b.pot||b===cue||b===skip)continue;if((b.x-x)**2+(b.y-y)**2<4*R*R){pts.push([x,y]);return {pts,hit:b,gx:x,gy:y,vx,vy,wx,wy};}}
+      if(x<R||x>TW-R||y<R||y>TH-R){x=Math.max(R,Math.min(TW-R,x));y=Math.max(R,Math.min(TH-R,y));pts.push([x,y]);return {pts,wall:true};}
+      if(len>=maxLen){pts.push([x,y]);return {pts};}}
+    const sp=Math.hypot(vx,vy),slip=Math.hypot(vx-wx,vy-wy);
+    if(slip<=.02){const ns=decel(sp);if(sp>0){vx*=ns/sp;vy*=ns/sp;}wx=vx;wy=vy;}
+    if(sp<STOP_V&&Math.hypot(wx,wy)<STOP_V)break;
+    if(fr%2===0)pts.push([x,y]);}
+  pts.push([x,y]);return {pts};}
+function curveGuide(line,L){
+  const P=power>0?power:50,C=cueOf(turn),sk=C.spinK||1,st=strikeState(pw2v(P)*(C.pow||1),aimDraw,spinX,spinY,cueElev,sk);
+  const r=simPath(cue.x,cue.y,st,2400,null,true),pts=r.pts.filter(p=>Math.hypot(p[0]-cue.x,p[1]-cue.y)>R);
+  if(pts.length){const dd=Math.hypot(pts[0][0]-cue.x,pts[0][1]-cue.y)||1;line([[cue.x+(pts[0][0]-cue.x)/dd*R,cue.y+(pts[0][1]-cue.y)/dd*R],...pts]);}
+  if(!r.hit)return;const ob=r.hit,d=Math.hypot(ob.x-r.gx,ob.y-r.gy)||1,nx=(ob.x-r.gx)/d,ny=(ob.y-r.gy)/d;
+  if(callRule()&&shots>0&&!callManual){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
+  const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='practice'||G()==='lucky'?(G()!=='9'||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
+  line(rayLine(ob.x+nx*R,ob.y+ny*R,nx,ny,L-R,ob));
+  const vn=r.vx*nx+r.vy*ny,q=vn>0?vn*(1+BALL_E)/2:0;line(simPath(r.gx,r.gy,{vx:r.vx-q*nx,vy:r.vy-q*ny,wx:r.wx,wy:r.wy},L,ob,true).pts);
+  if(!ok){ctx.strokeStyle='#ff4040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(r.gx+RAIL-6,r.gy+RAIL-6);ctx.lineTo(r.gx+RAIL+6,r.gy+RAIL+6);ctx.moveTo(r.gx+RAIL+6,r.gy+RAIL-6);ctx.lineTo(r.gx+RAIL-6,r.gy+RAIL+6);ctx.stroke();}}
+
 /* surum-83 nişan yardımcıları: çizgi boyu ekranda ~3 cm; düz çizgi banda ya da başka topa değince biter */
 function guideLen(){try{const k=ctx.canvas.getBoundingClientRect().width/W;if(k>0)return Math.max(70,Math.min(260,189/k));}catch(_){}return 150;}
 function rayLine(x,y,dx,dy,len,skip){const w=rayWall(x,y,dx,dy),hb=rayBall(x,y,dx,dy,skip);let t=Math.min(len,w.t!=null?w.t:Infinity,hb.t);if(!(t>0))t=0;return [[x,y],[x+dx*t,y+dy*t]];}
@@ -3618,6 +3649,7 @@ function drawAim(){
     const LW=3.2,L=guideLen();
     const line=pts=>{if(pts.length<2)return;ctx.beginPath();ctx.moveTo(pts[0][0]+RAIL,pts[0][1]+RAIL);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0]+RAIL,pts[i][1]+RAIL);
       ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=LW+2;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=LW;ctx.stroke();};
+    if(cueElev>.5){curveGuide(line,L);ctx.restore();cueDraw={x:cx,y:cy,a:aimDraw,back:R+6+power*.45,C};return;} /* surum-84: kalkık ıstaka → kavisli yol motorla hesaplanır */
     line([[cue.x+dx*R,cue.y+dy*R],...tp.pts.slice(1)]); // istaka yönü: beyaz topun kenarından temas anındaki beyaz top merkezine
     if(pr.b){
       const ob=pr.b,nx=(ob.x-tp.gx)/(2*R),ny=(ob.y-tp.gy)/(2*R);
@@ -6090,8 +6122,19 @@ try{bbaIz('menü7 kuruldu');}catch(_){}
 (function(){try{const box=document.querySelector('#spinBig .sbx');if(!box||document.getElementById('sbReset'))return;
   const b=document.createElement('button');b.id='sbReset';b.type='button';b.textContent='⟲ Sıfırla';
   b.style.cssText='display:block;margin:10px auto 0;padding:10px 26px;border-radius:22px;border:2px solid #f0c25a;background:linear-gradient(#2a2340,#141022);color:#fff;font:800 16px Roboto,Arial,sans-serif;cursor:pointer;touch-action:manipulation';
-  b.addEventListener('click',e=>{e.stopPropagation();spinX=spinY=0;try{drawSpin();}catch(_){}});
-  const lbl=box.querySelector('.lbl');box.insertBefore(b,lbl||null);}catch(e){try{bbaLog(e,'sbReset');}catch(_){}}})();
+  b.addEventListener('click',e=>{e.stopPropagation();spinX=spinY=0;cueElev=0;try{drawSpin();syncElev();}catch(_){}});
+  /* surum-84: ıstaka açısı + hazır vuruşlar (referans videolar: kavis, massé, güçlü geri) */
+  const w=document.createElement('div');w.id='sbElevW';w.style.cssText='position:fixed;left:1.5vw;top:50%;transform:translateY(-50%);width:27vw;max-height:94vh;overflow-y:auto;padding:10px;border-radius:16px;background:rgba(12,8,28,.82);border:1.5px solid rgba(240,194,90,.6);color:#fff;font:700 13px Roboto,Arial,sans-serif;text-align:center;z-index:6;box-sizing:border-box';
+  w.innerHTML='<div>İstaka açısı: <b id="sbElevV">0°</b></div><div style="opacity:.7;font-size:11px">0° düz · 80° dik (massé)</div><input id="sbElev" type="range" min="0" max="80" step="1" value="0" style="width:100%;accent-color:#f0c25a;height:28px">'
+   +'<div id="sbPre" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px"></div>';
+  const PRE=[['Normal',0,0,0],['Takip',0,-.85,0],['Güçlü geri',0,1,0],['◀ Kavis',-.8,0,25],['Kavis ▶',.8,0,25],['◀ Massé',-.7,.7,75],['Massé ▶',.7,.7,75]];
+  const pre=w.querySelector('#sbPre');for(const [n,x,y,el] of PRE){const c=document.createElement('button');c.type='button';c.textContent=n;c.setAttribute('aria-label',n);
+    c.style.cssText='padding:6px 9px;border-radius:14px;border:1.5px solid #f0c25a;background:#1c1630;color:#ffe9a6;font:800 12px Roboto,Arial,sans-serif;cursor:pointer;touch-action:manipulation';
+    c.addEventListener('click',e=>{e.stopPropagation();spinX=x;spinY=y;cueElev=el;try{drawSpin();syncElev();}catch(_){}});pre.append(c);}
+  const rg=w.querySelector('#sbElev');['click','pointerdown','touchstart'].forEach(ev=>rg.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+  rg.addEventListener('input',e=>{e.stopPropagation();cueElev=+rg.value||0;syncElev();});
+  window.syncElev=function(){const v=Math.round(cueElev||0);const r2=document.getElementById('sbElev'),l=document.getElementById('sbElevV');if(r2)r2.value=v;if(l)l.textContent=v+'°';};
+  b.style.margin='10px auto 0';b.style.padding='8px 22px';w.append(b);w.addEventListener('click',e=>e.stopPropagation());box.append(w);}catch(e){try{bbaLog(e,'sbReset');}catch(_){}}})();
 </script>
 </body>
 </html>
