@@ -487,6 +487,10 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Falso göstergesi: kesikli daire + artı, kırmızı nokta **sağ altta** (alt + sağ falso), istaka kısa ve sert çekilip ("pull back shortly and spike") vuruluyor.
 - Kavis **düz beyaz çizgiyle** gösteriliyor (kesikli değil): önce yana açılıp sonra geri kıvrılan yay.
 
+**V-3 · Video 3 (3 Aralık, BEKLE)** — kareler `docs/bekleyen_gorseller/video3/`. 18,6 sn, mavi çuhalı pool masası.
+- **Massé vuruşu:** istaka neredeyse **dik** tutulup topa yukarıdan vuruluyor. 1) Bant dibindeki beyaz önce uzaklaşıyor, büyük bir yay çizip geri dönüyor. 2) Köşe cebin ağzındaki kırmızının yanındaki beyaz dik istakayla vuruluyor; dışarı açılıp **U çizerek geri geliyor** ve kırmızıyı cebe sokuyor. 3) Yatık istakayla normal vuruşla karşılaştırma.
+- Bizde istaka yüksekliği (açısı) ayarı yok → V-1/V-2 kavisi ve V-3 massé için falso penceresine **istaka yüksekliği** gerekebilir (düz 0° … dik ~80°); yükseldikçe yan falsonun kavis etkisi büyür. Furkan'ın açıklaması bekleniyor.
+
 ### Furkan'dan beklenen cevaplar
 - **G-04 simge: A mı B mi?** (en acil)
 - **Hangi düğmeler çalışmadı?** son sürümü kurup denesin; çalışmayan varsa ekran adı + düğme adı + Hakkında'daki hata raporu (WebView sürümü önemli).
