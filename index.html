@@ -3578,6 +3578,25 @@ function tracePath(x,y,dx,dy,bounces,extra,skip,firstFull){ // döner {pts,b,gx,
 }
 function aimMax(C){const s=cueSt(C)[1];return {s,bounce:s>=SMAX-2?2:s>=6?1:0,extra:90+s*26,tgtB:s>=SMAX-2?1:0};}
 function polyline(pts,fn){ctx.beginPath();ctx.moveTo(pts[0][0]+RAIL,pts[0][1]+RAIL);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0]+RAIL,pts[i][1]+RAIL);fn();}
+
+/* surum-83 nişan yardımcıları: çizgi boyu ekranda ~3 cm; düz çizgi banda ya da başka topa değince biter */
+function guideLen(){try{const k=ctx.canvas.getBoundingClientRect().width/W;if(k>0)return Math.max(70,Math.min(260,189/k));}catch(_){}return 150;}
+function rayLine(x,y,dx,dy,len,skip){const w=rayWall(x,y,dx,dy),hb=rayBall(x,y,dx,dy,skip);let t=Math.min(len,w.t!=null?w.t:Infinity,hb.t);if(!(t>0))t=0;return [[x,y],[x+dx*t,y+dy*t]];}
+/* beyaz topun çarpışmadan sonraki yolu: oyun motorunun aynı kayma/yuvarlanma kuralıyla küçük bir benzetim */
+function predictCue(gx,gy,dx,dy,nx,ny,dist,len,ob){
+  const P=power>0?power:50,C=cueOf(turn),sk=C.spinK||1;let v=pw2v(P)*(C.pow||1),w=v*SPIN_K*sk*(-spinY),d=0;
+  for(let i=0;i<4000&&d<dist&&v>STOP_V;i++){d+=v;if(Math.abs(v-w)>.02){const k=Math.min(MU_S,Math.abs(v-w)/3.5)*Math.sign(v-w);v-=k;w+=2.5*k;}else{v=decel(v);w=v;}}
+  if(v<=STOP_V)return [];
+  let vx=dx*v,vy=dy*v;const vn=vx*nx+vy*ny;vx-=vn*nx*(1+BALL_E)/2;vy-=vn*ny*(1+BALL_E)/2;let wx=dx*w,wy=dy*w,x=gx,y=gy,s=0;const pts=[[x,y]];
+  for(let i=0;i<3000&&s<len;i++){
+    const ux=vx-wx,uy=vy-wy,u=Math.hypot(ux,uy);
+    if(u>.02){const k=Math.min(MU_S,u/3.5);vx-=k*ux/u;vy-=k*uy/u;wx+=2.5*k*ux/u;wy+=2.5*k*uy/u;}else{const sp=Math.hypot(vx,vy),ns=decel(sp);if(sp>0){vx*=ns/sp;vy*=ns/sp;}wx=vx;wy=vy;}
+    const sp=Math.hypot(vx,vy);if(sp<STOP_V&&Math.hypot(wx,wy)<STOP_V)break;
+    const sd=Math.min(sp,len-s);if(sd<=0)break;const ddx=vx/sp,ddy=vy/sp;
+    const wt=rayWall(x,y,ddx,ddy).t,bt=rayBall(x,y,ddx,ddy,ob).t;if(Math.min(wt,bt)<sd){const t=Math.max(0,Math.min(wt,bt));pts.push([x+ddx*t,y+ddy*t]);break;}
+    x+=ddx*sd;y+=ddy*sd;s+=sd;if(i%2===0||s>=len)pts.push([x,y]);
+  }
+  return pts;}
 function drawAim(){
   const C=cueOf(turn),dx=Math.cos(aimDraw),dy=Math.sin(aimDraw),cx=cue.x+RAIL,cy=cue.y+RAIL,AM=aimMax(cueById(save.cue));
   const tp=tracePath(cue.x,cue.y,dx,dy,AM.bounce,AM.extra,null,true),pr={b:tp.b};
@@ -3594,34 +3613,19 @@ function drawAim(){
     ctx.shadowBlur=0;ctx.fillStyle='#f0d78c';ctx.beginPath();ctx.moveTo(mx+Math.cos(a0)*u*1.6,my+Math.sin(a0)*u*1.6);ctx.lineTo(mx+px*u,my+py*u);ctx.lineTo(mx-Math.cos(a0)*u*.4,my-Math.sin(a0)*u*.4);ctx.lineTo(mx-px*u,my-py*u);ctx.closePath();ctx.fill();
     ctx.restore();
   }
-  if(!isAI(turn)&&!gopt.noGuide){
-    ctx.save();ctx.lineCap='round';
-    // gökkuşağı neon nişan çizgisi: kırmızı→turuncu→sarı→yeşil→mavi→mor, ileri doğru hafifçe saydamlaşır
-    // nişan çizgisi istakanın RGB ışığıyla aynı renkte ve aynı anda akar
-    // klasik nişan çizgisi: ince beyaz, ileriye doğru saydamlaşır, hafif koyu kenar
-    ctx.lineJoin='round';
-    // her parça ayrı: ilk parça en parlak, bant sonrası parçalar biraz daha soluk
-    for(let i=1;i<tp.pts.length;i++){const a=i===1?[cue.x+dx*R,cue.y+dy*R]:tp.pts[i-1],b=tp.pts[i],k=i===1?1:i===2?.72:.5,x0=a[0]+RAIL,y0=a[1]+RAIL,x1=b[0]+RAIL,y1=b[1]+RAIL;
-      const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,`rgba(255,250,235,${.95*k})`);g.addColorStop(1,`rgba(255,250,235,${.62*k})`);
-      ctx.strokeStyle='rgba(0,10,30,.35)';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
-      ctx.strokeStyle=`rgba(255,250,235,${.1*k})`;ctx.lineWidth=4;ctx.stroke();
-      ctx.strokeStyle=g;ctx.lineWidth=1.6;ctx.stroke();
-      if(i<tp.pts.length-1){ctx.fillStyle='rgba(255,233,160,.95)';ctx.beginPath();ctx.arc(x1,y1,2.4,0,7);ctx.fill();}} // bant temas noktası
-    if(tp.pk){ctx.strokeStyle='rgba(255,233,160,.8)';ctx.lineWidth=1.6;ctx.setLineDash([4,3]);ctx.beginPath();ctx.arc(tp.pk.x+RAIL,tp.pk.y+RAIL,tp.pk.r*.8,0,7);ctx.stroke();ctx.setLineDash([]);}
-    ctx.shadowBlur=0;
-    ctx.strokeStyle='rgba(0,10,30,.4)';ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(gx,gy,R,0,7);ctx.stroke();
-    ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,246,220,.9)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(gx,gy,R,0,7);ctx.stroke();ctx.shadowBlur=0;
+  if(!isAI(turn)&&!gopt.noGuide){ /* surum-83: kalın düz beyaz nişan; kesikli çizgi ve hayalet halka yok; devam çizgileri fizikle (kayma/dönüş) hesaplanır */
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    const LW=3.2,L=guideLen();
+    const line=pts=>{if(pts.length<2)return;ctx.beginPath();ctx.moveTo(pts[0][0]+RAIL,pts[0][1]+RAIL);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0]+RAIL,pts[i][1]+RAIL);
+      ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=LW+2;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=LW;ctx.stroke();};
+    line([[cue.x+dx*R,cue.y+dy*R],...tp.pts.slice(1)]); // istaka yönü: beyaz topun kenarından temas anındaki beyaz top merkezine
     if(pr.b){
-      const bx=pr.b.x+RAIL,by=pr.b.y+RAIL,nx=(bx-gx)/(2*R),ny=(by-gy)/(2*R),dx=ldx,dy=ldy;
-      if(callRule()&&shots>0&&!callManual){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-pr.b.x,qy=q.y-pr.b.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
-      const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='practice'||G()==='lucky'?(G()!=='9'||lt[0]===pr.b):(!g||groupOf(pr.b.id)===(remaining(g)?g:'eight'))&&(g||pr.b.id!==8);
-      ctx.strokeStyle=ok?'rgba(255,246,220,.85)':'rgba(255,80,80,.85)';ctx.lineWidth=1.2;if(!ok){ctx.save();ctx.strokeStyle='#ff4040';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(gx-6,gy-6);ctx.lineTo(gx+6,gy+6);ctx.moveTo(gx+6,gy-6);ctx.lineTo(gx-6,gy+6);ctx.stroke();ctx.restore();ctx.strokeStyle='rgba(255,80,80,.95)';}
-      {const tt=tracePath(pr.b.x,pr.b.y,nx,ny,AM.tgtB,60*C.aim,pr.b,false);polyline(tt.pts,()=>ctx.stroke()); // hedef topun yolu (MAX istakada banttan bir sekme)
-       if(tt.b){ctx.save();ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(tt.gx+RAIL,tt.gy+RAIL,R,0,7);ctx.stroke();ctx.restore();}}
-      const dot=dx*nx+dy*ny,sk2=C.spinK||1,fw=-spinY*sk2*.62,sd2=spinX*sk2*.16;let tx=dx-dot*nx+dx*fw-dy*sd2,ty=dy-dot*ny+dy*fw+dx*sd2;
-      const tl=Math.hypot(tx,ty);if(tl>1)tx/=tl,ty/=tl;
-      ctx.strokeStyle=Math.hypot(spinX,spinY)>.15?'rgba(240,215,140,.9)':'rgba(255,255,255,.45)';ctx.lineWidth=1.2;
-      {const tl2=Math.hypot(tx,ty);if(tl2>.02){const tc=tracePath(tp.gx,tp.gy,tx/tl2,ty/tl2,0,44*C.aim*Math.min(1,tl2*1.4),pr.b,false);polyline(tc.pts,()=>ctx.stroke());}}
+      const ob=pr.b,nx=(ob.x-tp.gx)/(2*R),ny=(ob.y-tp.gy)/(2*R);
+      if(callRule()&&shots>0&&!callManual){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
+      const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='practice'||G()==='lucky'?(G()!=='9'||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
+      line(rayLine(ob.x+nx*R,ob.y+ny*R,nx,ny,L-R,ob)); // hedef topun gideceği yön (temas normali), kendi kenarından başlar
+      line(predictCue(tp.gx,tp.gy,ldx,ldy,nx,ny,Math.hypot(tp.gx-cue.x,tp.gy-cue.y),L,ob)); // beyaz topun çarpışma sonrası gerçek yolu (falsoya göre eğrilir)
+      if(!ok){ctx.strokeStyle='#ff4040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(tp.gx+RAIL-6,tp.gy+RAIL-6);ctx.lineTo(tp.gx+RAIL+6,tp.gy+RAIL+6);ctx.moveTo(tp.gx+RAIL+6,tp.gy+RAIL-6);ctx.lineTo(tp.gx+RAIL-6,tp.gy+RAIL+6);ctx.stroke();}
     }
     ctx.restore();
   }
@@ -3916,8 +3920,8 @@ function drawCueBall(c,w,ring,guide){ // videodaki gibi: beyaz top yüzü + kır
     c.fillStyle='rgba(40,50,70,.22)';for(const [px,py] of SPIN_PRE){c.beginPath();c.arc(w/2+px*r*.8,w/2+py*r*.8,r*.035,0,7);c.fill();}}
   const x=w/2+spinX*r*.8,y=w/2+spinY*r*.8;
   c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(x+1,y+1.5,ring,0,7);c.fill();
-  const rg=c.createRadialGradient(x-ring*.3,y-ring*.3,ring*.1,x,y,ring);rg.addColorStop(0,'#ff6a6a');rg.addColorStop(1,'#d40f18');
-  c.fillStyle=rg;c.beginPath();c.arc(x,y,ring,0,7);c.fill();
+  const rg=c.createRadialGradient(x-ring*.3,y-ring*.3,ring*.1,x,y,ring);rg.addColorStop(0,'#4a4a4a');rg.addColorStop(1,'#050505');
+  c.fillStyle=rg;c.beginPath();c.arc(x,y,ring,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=Math.max(1,ring*.12);c.stroke(); /* surum-83: siyah hedef noktası */
 }
 const SPIN_PRE=[[0,0],[-1,0],[1,0],[0,-1],[0,1],[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]];
 function spinName(){ // vuruş türü: videodaki adlar + Türkçesi
@@ -6080,6 +6084,14 @@ addEventListener('resize',()=>setTimeout(fit7,60));
 try{build7();}catch(e){try{bbaLog(e,'menü7 kurulum');}catch(_){}}
 try{bbaIz('menü7 kuruldu');}catch(_){}
 })();
+</script>
+<script>
+/* surum-83: falso penceresine "Sıfırla" düğmesi (merkez = normal vuruş) */
+(function(){try{const box=document.querySelector('#spinBig .sbx');if(!box||document.getElementById('sbReset'))return;
+  const b=document.createElement('button');b.id='sbReset';b.type='button';b.textContent='⟲ Sıfırla';
+  b.style.cssText='display:block;margin:10px auto 0;padding:10px 26px;border-radius:22px;border:2px solid #f0c25a;background:linear-gradient(#2a2340,#141022);color:#fff;font:800 16px Roboto,Arial,sans-serif;cursor:pointer;touch-action:manipulation';
+  b.addEventListener('click',e=>{e.stopPropagation();spinX=spinY=0;try{drawSpin();}catch(_){}});
+  const lbl=box.querySelector('.lbl');box.insertBefore(b,lbl||null);}catch(e){try{bbaLog(e,'sbReset');}catch(_){}}})();
 </script>
 </body>
 </html>

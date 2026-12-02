@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-82** (çuha +%15, G-07) · Bekleyen: **G-04** (Furkan yeni amblem gönderecek), sonra **K-00** (bkz. Bölüm 7)
+Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-83** (yeni nişan çizgisi + falso noktası) · Bekleyen: **G-04** (Furkan yeni amblem gönderecek), sonra **K-00** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -357,6 +357,11 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 ### 3 Aralık — surum-82
 - Çuha sürtünmesi %15 arttı: `ROLL_RES` ve `LIN_DAMP` ×1.15 (kayma/falso `MU_S`, nişan aynı). Yapay zekâ aynı `decel`i kullandığı için güç hesabı kendiliğinden uyumlu.
 - G-07: kartlar kayarken tam renk (saydamlık kalktı); dururken (`rest7`) 5'li alanın tamamen dışındaki kartlar gizli.
+
+### 3 Aralık — surum-83 (nişan çizgisi ve falso)
+- `drawAim` yeni: kalın (3.2) düz beyaz çizgi, kesikli çizgi / hayalet top halkası / cep halkası / bant noktaları yok. İstaka çizgisi beyaz top kenarından temas anındaki konuma; hedef topun çizgisi kendi kenarından temas normali yönünde; beyaz topun çarpışma sonrası çizgisi `predictCue` ile motorun aynı kayma/yuvarlanma kuralıyla hesaplanır (alt falsoda geri, üstte ileri kıvrılır; güç çekilmemişken %50 varsayılır). Çizgiler banda/başka topa değince biter. Boy `guideLen()` ≈ ekranda 3 cm (189 dp).
+- Falso noktası siyah (beyaz ince kenar), falso penceresinde "⟲ Sıfırla" düğmesi (`#sbReset`). Sürükleme, çapraz ve merkez zaten vardı; etkisi surum-81 dönüş fiziğinde.
+- Test: `test_nisan_cizgisi_fizikle_uyumlu` (çizginin ucu ile gerçek yol farkı < 14 birim; alt/orta/üst falso).
 
 ### 30 Kasım — Token tasarrufu kuralı
 - Furkan: haftalık kullanım hakkı çabuk bitiyor. Kalıcı kural (Bölüm 1, madde 12): tasarruf et ama işi asla kötü yapma. Claude'un hafızasına da yazıldı.

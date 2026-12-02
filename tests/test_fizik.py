@@ -34,3 +34,17 @@ def test_fizik_falso_guc_bant_acilis(game):
     assert r['break']['spread'] >= 10, r['break']      # %100 açılış üçgeni dağıtır
     assert g.js("[pw2v(50)/pw2v(100)<0.32, Math.abs(v2pw(pw2v(37))-37)<0.01, CUSH_E]") == [True, True, 0.85]
     no_errors(g)
+
+
+def test_nisan_cizgisi_fizikle_uyumlu(game):
+    """surum-83: beyaz topun çarpışma sonrası çizgisi (predictCue) gerçek motorla aynı yere gider."""
+    g = game(); g.login()
+    r = g.js(r"""(()=>{const res=[];for(const sy of [1,0,-1]){startGame('2p');const t=balls.find(b=>b.id===1);for(const b of balls)if(b.id&&b.id!==1){b.pot=true;b.x=-999;}
+      t.x=TW*.55;t.y=TH*.42;t.vx=t.vy=0;cue.x=TW*.3;cue.y=TH*.6;cue.vx=cue.vy=0;aim=aimDraw=Math.atan2(t.y-cue.y+6,t.x-cue.x);spinX=0;spinY=sy;power=60;
+      const tp=tracePath(cue.x,cue.y,Math.cos(aim),Math.sin(aim),0,0,null,true),nx=(t.x-tp.gx)/(2*R),ny=(t.y-tp.gy)/(2*R);
+      const pr=predictCue(tp.gx,tp.gy,Math.cos(aim),Math.sin(aim),nx,ny,Math.hypot(tp.gx-cue.x,tp.gy-cue.y),120,t),end=pr[pr.length-1];
+      shoot();let hit=false,px=0,py=0,s=0,got=null;
+      for(let n=0;n<2000&&!got;n++){for(let i=0;i<10;i++){physStep(.1);if(!hit&&firstHit!==null){hit=true;px=cue.x;py=cue.y;}else if(hit){s+=Math.hypot(cue.x-px,cue.y-py);px=cue.x;py=cue.y;if(s>=120){got=[cue.x,cue.y];break;}}}if(!friction())break;}
+      got=got||[cue.x,cue.y];res.push(Math.hypot(got[0]-end[0],got[1]-end[1]));}return res;})()""")
+    assert max(r) < 14, r
+    no_errors(g)
