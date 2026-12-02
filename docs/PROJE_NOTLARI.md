@@ -398,7 +398,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 **Sıra (2 Aralık itibarıyla):**
 
 **1. G-04 · Uygulama simgesini düzelt** (küçük iş, ilk bu)
-- Furkan "A" ya da "B" diyecek. Sonra:
+- 2 Aralık: Furkan yeni amblem gönderecek (1024×1024, önemli kısım ortada); A/B iptal. Sonra:
   - Uyarlanabilir simge: ön plan ve arka plan katmanı **amblemin kendisi**, görünür alanı tam kaplar; lacivert zemin kalkar.
   - Eski Android simgeleri (`ic_launcher`, `ic_launcher_round`) de tam amblem.
   - `native/res/mipmap-*` ve `mipmap-anydpi-v26` güncellenir; `test_v6.py`'deki simge testi yeni düzene göre değişir.
@@ -437,6 +437,12 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **7.** Kapalı test (12 kişi, 14 gün) → **8.** Türkiye'de yumuşak çıkış → **9.** Global.
 
 - Görev görev ayrıntı: `GOREV_HARITASI.md` → "Sıradaki görev — NEREDE KALDIK".
+
+**G-05 · Yeni ana ekran (2 Aralık, BEKLE)** — görsel `docs/bekleyen_gorseller/ana_ekran_v7.png` (1600×900). Furkan "bekle" dedi.
+- Üst: avatar+isim (düzenle kalemi)+seviye/XP · logo · AC para (10B +) · elmas (10.6B +) · posta (12) · ayar (12) · ARENA PASS.
+- Mod kartları: 8 Top, 9 Top, 10 Top, Snooker, 3 Bant + "Sağa Kaydırın". (10 Top, Snooker, 3 Bant oyunda yok; Arena Pass ve Klan da yok → Furkan'a sorulacak.)
+- Alt çubuk: Arkadaşlar, Klan, İstakalar, Masalar, Ligler, Sıralama, Ödüller, Mağaza.
+- Ekran boyutu kararı: bütün yeni görseller 1600×900 (16:9), yazı/düğme üst-alt 90 px içeride. Simge 1024×1024.
 
 ### Furkan'dan beklenen cevaplar
 - **G-04 simge: A mı B mi?** (en acil)
