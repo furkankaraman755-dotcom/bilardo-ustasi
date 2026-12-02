@@ -16,6 +16,8 @@ SCOPE = {'giriş-pencere': '#login .v6m .v6h', 'üye-pencere': '#login .v6m .v6h
 RESET = """()=>{try{closeDlg()}catch(_){}for(let i=0;i<6;i++){try{if(bbaBack()==='exit')break;}catch(_){break;}}try{closeDlg()}catch(_){}
  for(const id of ['pf4','gf4','avs4'])document.getElementById(id)&&document.getElementById(id).remove();}"""
 
+VIS = "b=>b.offsetParent&&getComputedStyle(b).pointerEvents!=='none'"
+
 def test_butun_v6_dugmeleri_dokunusla_calisir(browser):
     ctx = browser.new_context(viewport={'width': 915, 'height': 412}, device_scale_factor=2.625, has_touch=True, is_mobile=True)
     pg = ctx.new_page(); pg.goto(URL); pg.wait_for_function("typeof save==='object'&&!!window.V6API"); pg.wait_for_timeout(1500)
@@ -24,10 +26,10 @@ def test_butun_v6_dugmeleri_dokunusla_calisir(browser):
     for k, js in SETUP.items():
         sel = SCOPE.get(k, '.screen.show .v6h')
         pg.evaluate(RESET); pg.evaluate(js); pg.wait_for_timeout(300)
-        n = pg.evaluate(f"[...document.querySelectorAll({sel!r})].filter(b=>b.offsetParent).length")
+        n = pg.evaluate(f"[...document.querySelectorAll({sel!r})].filter({VIS}).length")
         for i in range(n):
             pg.evaluate(RESET); pg.evaluate(js); pg.wait_for_timeout(150)
-            r = pg.evaluate(f"""(i)=>{{const b=[...document.querySelectorAll({sel!r})].filter(b=>b.offsetParent)[i];if(!b)return null;window._hit=0;
+            r = pg.evaluate(f"""(i)=>{{const b=[...document.querySelectorAll({sel!r})].filter({VIS})[i];if(!b)return null;window._hit=0;
                 b.addEventListener('click',()=>window._hit=1,{{once:true,capture:true}});const r=b.getBoundingClientRect();return [b.getAttribute('aria-label'),r.left+r.width/2,r.top+r.height/2]}}""", i)
             if not r: continue
             tot += 1; pg.touchscreen.tap(r[1], r[2]); pg.wait_for_timeout(80)
@@ -62,3 +64,19 @@ def test_eski_magaza_hicbir_yoldan_acilmaz(game):
     g.js("document.getElementById('shop').classList.add('show')")
     assert g.js("getComputedStyle(document.getElementById('shopTabs')).display") == 'none'
     no_errors(g)
+
+
+def test_menu7_kartlari_dokunusla_calisir(browser):
+    """surum-79: yeni ana ekrandaki görünen 5 oyun kartı gerçek parmak dokunuşunu almalı."""
+    ctx = browser.new_context(viewport={'width': 915, 'height': 412}, device_scale_factor=2.625, has_touch=True, is_mobile=True)
+    pg = ctx.new_page(); pg.goto(URL); pg.wait_for_function("typeof save==='object'&&!!window.MENU7"); pg.wait_for_timeout(1200)
+    pg.evaluate("save.name='Ali';save.pid=1;persist();show('menu')"); pg.wait_for_timeout(400)
+    bad = []
+    for i in range(5):
+        pg.evaluate("show('menu')"); pg.wait_for_timeout(150)
+        r = pg.evaluate("""(i)=>{const b=document.querySelectorAll('#menu .m7c')[i];window._hit=0;b.addEventListener('click',e=>{window._hit=1;e.stopImmediatePropagation();},{once:true,capture:true});
+            const r=b.getBoundingClientRect();return [b.getAttribute('aria-label'),r.left+r.width/2,r.top+r.height/2]}""", i)
+        pg.touchscreen.tap(r[1], r[2]); pg.wait_for_timeout(80)
+        if not pg.evaluate("window._hit"): bad.append(r[0])
+    ctx.close()
+    assert not bad, bad

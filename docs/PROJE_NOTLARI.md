@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-78** · Bekleyen: **G-04** (Furkan'ın A/B seçimi), sonra **K-00** (bkz. Bölüm 7)
+Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-79** (yeni ana ekran) · Bekleyen: **G-04** (Furkan yeni amblem gönderecek), sonra **K-00** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -331,6 +331,15 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Furkan: "Bu uygulama amblemi olacak, yanlış yapmışsın." Gönderdiği amblem öncekiyle piksel piksel aynı (görsel doğru, yerleştirme yanlış).
 - İki seçenek hazırlanıp gösterildi: **A** amblemin tamamı daireyi doldurur (gümüş çerçeve kenarda ince görünür, köşeleri kesilir) · **B** biraz yakın çekim (çerçeve neredeyse yok, 8 topu ve yazı daha büyük). Furkan'ın seçimi bekleniyor.
 
+### 2 Aralık — surum-79 (G-05: yeni ana ekran)
+- Furkan'ın kartsız salon görseli + 7 mod kartı (8 Top, 9 Top, 10 Top, Snooker, 3 Bant, Turnuva, Egzersiz). Önce önizleme sayfasında (claude.ai artifact) birlikte ayarlandı.
+- Kod: dosya sonunda `/* ===== MENU7 */` bloğu (`window.MENU7`). Eski V6 menüsü silinmedi, `#menu.m7on>.v6{display:none}` ile gizli.
+- **Ölçekleme:** tek oran (`min(genişlik/1600, yükseklik/900)`), görsel asla gerilmez. 20:9 telefonda yanlardaki boşluğa salon aynalanır (üst/alt çubuk hizası saydam geçişle gizli).
+- **Kartlar:** şeffaf yatay kaydırma penceresi (sol 56, üst 283.5, 1488×279), 5 kart 279.744 + 4 boşluk 22.32 = %100. Parmakla kaydırma (scroll-snap, sadece 2 durak) + "Sağa Kaydırın / Sola Kaydır" düğmeleri (0,75 sn). Kayma sesi Web Audio, oyunun ses ayarına bağlı.
+- Bağlantılar: 8 Top → ülke odaları · 9 Top → 9 Top maçı · Turnuva · Egzersiz · 10 Top/Snooker/3 Bant → "yakında". Üst: profil, çip (AC) → mağaza, elmas → bilgi, posta, ayarlar, Arena Pass → yakında. Alt: Arkadaşlar → Özel Oyun, Klan → yakında, İstakalar, Masalar, Ligler, Sıralama (→ lig), Ödüller (→ Hediyeler, rozetli), Mağaza.
+- Görselden silinip canlı yazılanlar: isim, seviye, XP çubuğu, çip, elmas, posta rozeti; Furkan'ın fotoğrafı yerine oyuncunun avatarı (yoksa adının baş harfi).
+- Testler 47: `test_menu7_kaydirma_ve_kartlar`, `test_menu7_kartlari_dokunusla_calisir`; dokunuş testi görünmez (pointer-events:none) düğmeleri saymıyor.
+
 ### 30 Kasım — Token tasarrufu kuralı
 - Furkan: haftalık kullanım hakkı çabuk bitiyor. Kalıcı kural (Bölüm 1, madde 12): tasarruf et ama işi asla kötü yapma. Claude'un hafızasına da yazıldı.
 - K-00 büyük ve pahalı bir iş; Furkan'a haftalık hak yenilenince yapılması önerildi.
@@ -438,11 +447,8 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 - Görev görev ayrıntı: `GOREV_HARITASI.md` → "Sıradaki görev — NEREDE KALDIK".
 
-**G-05 · Yeni ana ekran (2 Aralık, BEKLE)** — görsel `docs/bekleyen_gorseller/ana_ekran_v7.png` (1600×900). Furkan "bekle" dedi.
-- Üst: avatar+isim (düzenle kalemi)+seviye/XP · logo · AC para (10B +) · elmas (10.6B +) · posta (12) · ayar (12) · ARENA PASS.
-- Mod kartları: 8 Top, 9 Top, 10 Top, Snooker, 3 Bant + "Sağa Kaydırın". (10 Top, Snooker, 3 Bant oyunda yok; Arena Pass ve Klan da yok → Furkan'a sorulacak.)
-- Alt çubuk: Arkadaşlar, Klan, İstakalar, Masalar, Ligler, Sıralama, Ödüller, Mağaza.
-- Ekran boyutu kararı: bütün yeni görseller 1600×900 (16:9), yazı/düğme üst-alt 90 px içeride. Simge 1024×1024.
+**G-05 · Yeni ana ekran — ✅ surum-79.** Bekleyen: Görevler ve Başarılar menüden kalktı (yeri Furkan'a sorulacak); 10 Top, Snooker, 3 Bant, Klan, Arena Pass "yakında".
+- **Görsel ölçü kararı (2 Aralık):** yeni görseller **2400×1080** (Furkan'ın telefonu 20:9). Kart 408×374, kaydırma düğmesi 450×100, büyük düğme 500×140, küçük simge 160×160, para simgesi 256×256, sandık/avatar 512×512, masa 2400×1200, ıstaka 2400×120, simge 1024×1024, Play tanıtım 1024×500. Önemli öğeler kenardan 120 px içeride. **Görseller asla gerilmez/sıkıştırılmaz.**
 
 ### Furkan'dan beklenen cevaplar
 - **G-04 simge: A mı B mi?** (en acil)

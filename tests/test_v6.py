@@ -39,12 +39,14 @@ def test_misafir_ve_dil(game):
 def test_ana_menu_dugmeleri(game):
     g = game(); g.login()
     g.js("show('menu')"); g.wait(300)
-    assert g.js("document.querySelector('#menu .v6').textContent").count('Test') >= 1
-    for lab, scr in [('Masalar', 'tbl6'), ('Mağaza', 'shop6'), ('Dünya Çapında Oyna', 'rooms'), ('Turnuva', 'events'), ('Arkadaşla Oyna', 'priv')]:
+    assert g.js("document.querySelector('#menu .m7').textContent").count('Test') >= 1
+    for lab, scr in [('Masalar', 'tbl6'), ('Mağaza', 'shop6'), ('Arkadaşlar', 'priv'), ('İstakalar', 'cues')]:
         g.js("show('menu')"); g.wait(150); ui(g, lab); g.wait(250)
         assert g.js("document.querySelector('.screen.show').id") == scr, lab
-    g.js("show('menu')"); ui(g, 'İstakalar'); g.wait(300)
-    assert g.js("document.querySelector('.screen.show').id") == 'cues'
+    for lab, scr in [('8 Top', 'rooms'), ('Turnuva', 'events')]:
+        g.js("show('menu')"); g.wait(150)
+        g.js(f"[...document.querySelectorAll('#menu .m7c')].find(b=>b.getAttribute('aria-label')=={lab!r}).click()"); g.wait(250)
+        assert g.js("document.querySelector('.screen.show').id") == scr, lab
     g.js("show('menu')"); ui(g, 'Ayarlar'); g.wait(300)
     assert g.js("!!document.querySelector('.st4')")
     no_errors(g)
@@ -99,3 +101,20 @@ def test_amblem_giris_efekti_ve_simgeler():
         assert fg.mode == 'RGBA' and fg.getpixel((0, 0))[3] == 0  # köşeler saydam (maskede kesilmesin)
     for x in ['ic_launcher.xml', 'ic_launcher_round.xml']:
         assert '@mipmap/ic_launcher_background' in (root / 'native/res/mipmap-anydpi-v26' / x).read_text()
+
+
+def test_menu7_kaydirma_ve_kartlar(game):
+    g = game(); g.login(); g.js("show('menu')"); g.wait(300)
+    assert g.js("document.querySelectorAll('#menu .m7c').length") == 7
+    assert g.js("getComputedStyle(document.querySelector('#menu .v6')).display") == 'none'
+    vp = "document.querySelector('#menu .m7vp')"
+    assert g.js(f"{vp}.scrollLeft") == 0
+    ui(g, 'Sağa Kaydırın'); g.wait(1200)
+    assert abs(g.js(f"{vp}.scrollLeft") - 604.128) < 2
+    assert g.js("document.querySelector('#menu [aria-label=\"Sola Kaydır\"]').classList.contains('off')") is False
+    ui(g, 'Sola Kaydır'); g.wait(1200)
+    assert g.js(f"{vp}.scrollLeft") < 2
+    for lab in ['10 Top', 'Snooker', '3 Bant']:
+        g.js(f"[...document.querySelectorAll('#menu .m7c')].find(b=>b.getAttribute('aria-label')=={lab!r}).click()"); g.wait(100)
+        assert 'yakında' in g.js("(document.querySelector('#menu .v6tst')||{}).textContent||''"), lab
+    no_errors(g)
