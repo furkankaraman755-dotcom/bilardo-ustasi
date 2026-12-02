@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-80** (ana ekran 2400×1080) · Bekleyen: **G-04** (Furkan yeni amblem gönderecek), sonra **K-00** (bkz. Bölüm 7)
+Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-81** (yeni fizik + G-06) · Bekleyen: **G-04** (Furkan yeni amblem gönderecek), sonra **K-00** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -344,6 +344,16 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - surum-79'da 1600×900 görsel 20:9 telefonda yüksekliğe sığınca yanlarda 240 px kaldı; aynalı dolgu kötü göründü. Furkan **2400×1080** kartsız arka plan (değişen yazılar boş) + yeni Turnuvaya Katıl / Egzersiz kartları (408×374) gönderdi.
 - MENU7 tasarım ölçüsü 2400×1080, tek oran, aynalama kaldırıldı. Kartlar 408×374, aralık 30, pencere sol 120 / üst 340 / 2160×374, kayma 876 px. Yeni kartların siyah köşeleri ışıltı korunarak saydam yapıldı.
 
+### 3 Aralık — surum-81 (fizik yenilendi + G-06)
+- **Güç:** `pw2v` = MAXV·(P0 + (1−P0)·oran^1.8), P0=0.016 (%5'te bile top yürür). MAXV 23→27 (açılış patlayıcı). `v2pw` tersi; yapay zekâ aynı eğriyi kullanır.
+- **Falso (gerçek dönüş):** her topta `wx,wy` (R·ω, hız biriminde) ve `wz` (yan). Kayma v≠w çuha sürtünmesiyle (`MU_S`=0.035) kapanır: v −= k·û, w += 2.5k·û. Vuruşta w = yön·hız·`SPIN_K`(1.7)·(−spinY)·spinK, wz = hız·1.7·spinX·spinK. Ortadan vuruş w=0 (kayar). Alt falso geri çeker, üst falso takip eder, açılışta da aynı. Eski `spinContact`/`curve` devre dışı (kod duruyor).
+- **Yan falso:** bantta `sideKick` bant boyunca itme (wz·0.5, en fazla hız·0.45); sekme açısı ±10° kadar değişir. wz çuhada yavaşça söner.
+- **Bant:** geri tepme sabit 0.85 (`CUSH_E`); bantta w'nin normal bileşeni de döner. **Çuha:** `decel` yavaşladıkça yumuşar, STOP_V 0.035.
+- **Çarpışma:** top-top 10 geçiş (eskiden 3), e=0.98. Alt adım hıza göre 10–40 (eskiden sabit 10). Dizilim teğet + 0.001.
+- Yapay zekâ `speedAfter` kayma evresini hesaba katıyor. Görsel dönüş artık w'ye göre (geri falsolu top geriye döner görünür).
+- **G-06:** kart penceresi ekran genişliğinde; kartlar 5'li alanın dışına çıkarken masa/ağacın üstünden geçip yumuşakça kayboluyor (durunca sadece 5 kart). Telefonda yarıda kalan kaydırma en yakın durağa oturuyor.
+- Test: `tests/test_fizik.py` (geri çekme, takip, yan falso açısı, düşük güç, açılış dağılımı, eğri). Toplam 48.
+
 ### 30 Kasım — Token tasarrufu kuralı
 - Furkan: haftalık kullanım hakkı çabuk bitiyor. Kalıcı kural (Bölüm 1, madde 12): tasarruf et ama işi asla kötü yapma. Claude'un hafızasına da yazıldı.
 - K-00 büyük ve pahalı bir iş; Furkan'a haftalık hak yenilenince yapılması önerildi.
@@ -454,9 +464,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 **G-05 · Yeni ana ekran — ✅ surum-79.** Bekleyen: Görevler ve Başarılar menüden kalktı (yeri Furkan'a sorulacak); 10 Top, Snooker, 3 Bant, Klan, Arena Pass "yakında".
 - **Görsel ölçü kararı (2 Aralık):** yeni görseller **2400×1080** (Furkan'ın telefonu 20:9). Kart 408×374, kaydırma düğmesi 450×100, büyük düğme 500×140, küçük simge 160×160, para simgesi 256×256, sandık/avatar 512×512, masa 2400×1200, ıstaka 2400×120, simge 1024×1024, Play tanıtım 1024×500. Önemli öğeler kenardan 120 px içeride. **Görseller asla gerilmez/sıkıştırılmaz.**
 
-**G-06 · Ana ekran kart kenarları (3 Aralık, BEKLE)** — görsel `docs/bekleyen_gorseller/menu7_kenar_kesik.jpg`.
-- Kartlar kayarken pencerenin sol (x 120) ve sağ (x 2280) kenarında dümdüz kesiliyor; masa ve ağaç kesik görünüyor. İstenen: kaydırma penceresi ekranın tam genişliği olsun, kartlar masa/ağacın **üstünden** geçip ekran kenarından çıksın. Duruş konumları aynı kalır.
-- Aynı görüntüde kartlar yarı yolda durmuş (8 Top yarım): telefonda scroll-snap oturmuyor → kaydırma bitince en yakın durağa (0 / 876) JS ile oturt.
+**G-06 · Ana ekran kart kenarları — ✅ surum-81.**
 
 ### Furkan'dan beklenen cevaplar
 - **G-04 simge: A mı B mi?** (en acil)

@@ -283,3 +283,4 @@ Kozmetik dondurma burada kalkar.
 - 25.11.2026 — Defter oluşturuldu. surum-72 kararları işlendi: paket adı, 1'e 1 ülke masası, Özel Teklif 11/31. Sıradaki iş: **Faz G (görseller)**, ardından Faz 1.1.
 
 - 2 Aralık 2026 · **surum-79**: G-05 yeni ana ekran (kayan 7 mod kartı) ✅. Yeni görsel ölçüsü 2400×1080 (bkz. PROJE_NOTLARI Bölüm 7).
+- 3 Aralık 2026 · **surum-81**: fizik yenilendi (güç oran^1.8, gerçek falso, bant 0.85, 10 geçişli çarpışma) + G-06 ✅.

@@ -2348,7 +2348,7 @@ $('mMini').onclick=()=>{
 $('sback').onclick=()=>show('menu');
 
 /* ================= OYUN SABİTLERİ ================= */
-const TW=760,TH=380,RAIL=42,CW=15.6,R=11.75,W=TW+2*RAIL,H=TH+2*RAIL,MAXV=23;
+const TW=760,TH=380,RAIL=42,CW=15.6,R=11.75,W=TW+2*RAIL,H=TH+2*RAIL,MAXV=27; /* surum-81: açılış daha patlayıcı (23→27) */
 const cv=$('c');let ctx=cv.getContext('2d');
 let scale=1,dprK=1;
 /* ---- cep geometrisi: köşe ağzı ≈2,3 top, orta ağzı ≈1,7 top; ağızdan içeri daralan çene, arkasında yuvarlak çukur ---- */
@@ -2368,8 +2368,9 @@ function segHit(b,sg){
   const d=Math.sqrt(d2),nx=dx/d,ny=dy/d;b.x=px+nx*R;b.y=py+ny*R;
   const vn=b.vx*nx+b.vy*ny;if(vn>=0)return;
   side(b);const e=cushE(vn);b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;
+  {const wn=(b.wx||0)*nx+(b.wy||0)*ny;if(wn<0){b.wx=(b.wx||0)-1.5*wn*nx;b.wy=(b.wy||0)-1.5*wn*ny;}}
   {const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,lo=Math.min(Math.abs(vt),-vn*.06)*Math.sign(vt);b.vx-=lo*tx;b.vy-=lo*ty;} // bant boyunca kayma sürtünmesi
-  sideKick(b);snd(-vn,600,.05);
+  sideKick(b,nx,ny);snd(-vn,600,.05);
 }
 // çukurun ağzına iyice yaklaşan top kenarda asılı kalmaz, içeri süzülür
 function pocketPull(b){if(Math.hypot(b.vx,b.vy)>1.2)return null;for(const p of POCKETS){const dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);if(d<p.r+5&&d>.01)return {x:dx/d,y:dy/d};}return null;} // sadece dudağa yavaşça gelen topu içeri alır
@@ -2522,7 +2523,7 @@ function newGame(){
   const flip=Math.random()<.5;order[10]=flip?solids.pop():stripes.pop();order[14]=flip?stripes.pop():solids.pop();
   const rest=shuffle([...solids,...stripes]);
   for(let i=0;i<15;i++)if(!order[i])order[i]=rest.pop();
-  let k=0;const gap=2*R*1.005,rowH=Math.sqrt(3)*R*1.005;
+  let k=0;const gap=2*R+.001,rowH=Math.sqrt(3)*(R+.0005); /* surum-81: teğet dizilim, ilk çarpışmada iç içe geçme/enerji kaybı yok */
   if(G()==='9'){ // elmas dizilim: 1 önde, 9 ortada
     const ids=shuffle([2,3,4,5,6,7,8]),pos=[[0,0],[1,-.5],[1,.5],[2,-1],[2,0],[2,1],[3,-.5],[3,.5],[4,0]],ord=[1,ids[0],ids[1],ids[2],9,ids[3],ids[4],ids[5],ids[6]];
     pos.forEach(([r,c],i)=>balls.push({id:ord[i],x:TW*0.72+r*rowH,y:TH/2+c*gap,vx:0,vy:0,pot:false}));
@@ -2542,24 +2543,30 @@ function newGame(){
 }
 
 /* ================= FİZİK ================= */
-function pot(b){if(b.pot)return;b.pot=true;b.vx=b.vy=0;shotPotted.push(b.id);if(b.id)potOrder.push(b.id);snd(12,180,.18);startSink(b);}
+function pot(b){if(b.pot)return;b.pot=true;b.vx=b.vy=0;b.wx=b.wy=b.wz=0;shotPotted.push(b.id);if(b.id)potOrder.push(b.id);snd(12,180,.18);startSink(b);}
 // güç eğrisi: az çekiş yumuşak/kısa, çok çekiş sert/uzun
-const GEXP=1.15,pw2v=p=>MAXV*Math.pow(Math.max(0,p)/100,GEXP),v2pw=v=>100*Math.pow(Math.min(1,Math.max(0,v)/MAXV),1/GEXP);
+/* surum-81: karesel güç eğrisi (oran^1.8) + çok küçük taban (P0): %5'te bile top hissedilir şekilde yürür */
+const GEXP=1.8,P0=.016,pw2v=p=>p<=0?0:MAXV*(P0+(1-P0)*Math.pow(Math.min(100,p)/100,GEXP)),v2pw=v=>v<=0?0:100*Math.pow(Math.min(1,Math.max(0,(v/MAXV-P0)/(1-P0))),1/GEXP);
 // çuha sürtünmesi: sabit yuvarlanma direnci + hızla artan kısım (yavaş top yumuşak durur)
 // yuvarlanma direnci (sabit, gerçek çuhaya yakın) + hafif hız sönümü: toplar akıcı ilerler, sonunda yumuşakça durur
-const ROLL_RES=0.0065,LIN_DAMP=0.0045,STOP_V=0.05;
-const decel=v=>Math.max(0,v-(ROLL_RES+v*LIN_DAMP));
+const ROLL_RES=0.0065,LIN_DAMP=0.0045,STOP_V=0.035;
+/* surum-81: yavaşladıkça direnç yumuşakça azalır, top aniden durmaz */
+const decel=v=>Math.max(0,v-(ROLL_RES*(.45+.55*Math.min(1,v/1.2))+v*LIN_DAMP));
+/* surum-81 falso fiziği: her topun 'yuvarlanma hızı' w (R·ω, hız biriminde) ve yan dönüşü wz var.
+   Kayma (v≠w) çuha sürtünmesiyle (MU_S) giderilir: v -= k·û, w += 2.5·k·û (katı küre). Alt falso w'yi geriye, üst falso ileriye verir. */
+const MU_S=0.035,SPIN_K=1.7,BALL_E=.98,CUSH_E=.85;
 // bant sekmesi: sert gelen top daha güçlü seker
-const cushE=v=>Math.max(.74,Math.min(.9,.91-Math.abs(v)*.0075)); // gerçek bant: yavaş topta canlı, sert vuruşta daha çok enerji kaybı
+const cushE=v=>CUSH_E; /* surum-81: bant geri tepme 0.85 */ // gerçek bant: yavaş topta canlı, sert vuruşta daha çok enerji kaybı
 let potOrder=[];
 // falso: yan falso bant dönüşünü, üst/alt falso ilk çarpışmadan sonrasını etkiler
 let inDir=null;
-function side(b){inDir=b===cue&&shotSpin&&Math.abs(shotSpin.x)>.02?{x:b.vx,y:b.vy}:null;}
+function side(b){inDir=Math.abs(b.wz||0)>.05?{x:b.vx,y:b.vy}:null;}
 function cush(b){b.cush=(b.cush||0)+1;}
-function sideKick(b){cush(b);
+function sideKick(b,nx,ny){cush(b);
   if(!inDir)return;const sp=Math.hypot(inDir.x,inDir.y);if(sp<.05)return;
-  const rx=-inDir.y/sp,ry=inDir.x/sp,k=shotSpin.x*sp*.32;
-  b.vx+=rx*k;b.vy+=ry*k;shotSpin.x*=.45;inDir=null;
+  let rx=-inDir.y/sp,ry=inDir.x/sp;const k=Math.max(-sp*.45,Math.min(sp*.45,b.wz*.5));
+  if(nx!==undefined){const tx=-ny,ty=nx,d=rx*tx+ry*ty;rx=tx*d;ry=ty*d;} /* surum-81: yan falso bant boyunca etki eder → sekme açısı genişler/daralır */
+  b.vx+=rx*k;b.vy+=ry*k;b.wz*=.45;inDir=null;
 }
 /* ---- top dönüşü (3B yön matrisi) ---- */
 function rotBall(b,ax,ay,az,th){ // b.M = Döndür(eksen,açı) × b.M
@@ -2585,8 +2592,12 @@ function spinContact(cb,sp0){
 }
 function physStep(f){
   if(shotSpin&&!shotSpin.used&&cue&&!cue.pot)shotSpin.dist=(shotSpin.dist||0)+Math.hypot(cue.vx,cue.vy)*f;
-  if(cue&&cue.curve){if(cue.pot)cue.curve=null;else{const a=Math.min(1,f*.18),c=cue.curve;cue.vx+=c.vx*a;cue.vy+=c.vy*a;c.vx*=1-a;c.vy*=1-a;if(Math.abs(c.vx)+Math.abs(c.vy)<.01)cue.curve=null;}}
-  for(const b of balls){if(b.pot)continue;b.x+=b.vx*f;b.y+=b.vy*f;rollBall(b,b.vx*f,b.vy*f);}
+  if(cue&&cue.curve)cue.curve=null; /* eski eğri yöntemi yerine gerçek dönüş (w) */
+  for(const b of balls){if(b.pot)continue;
+    if(b.wx===undefined){b.wx=b.vx;b.wy=b.vy;}
+    const ux=b.vx-b.wx,uy=b.vy-b.wy,u=Math.hypot(ux,uy);
+    if(u>1e-4){const k=Math.min(MU_S*f,u/3.5),nx=ux/u,ny=uy/u;b.vx-=k*nx;b.vy-=k*ny;b.wx+=2.5*k*nx;b.wy+=2.5*k*ny;}
+    b.x+=b.vx*f;b.y+=b.vy*f;rollBall(b,b.wx*f,b.wy*f);if(b.wz)rotBall(b,0,0,1,b.wz*f/R*.6);}
   for(const b of balls){
     if(b.pot)continue;
     for(const p of POCKETS){const rr=p.r-R*.2;if((b.x-p.x)**2+(b.y-p.y)**2<rr*rr){b.pk=POCKETS.indexOf(p);pot(b);break;}} // merkez dudağı geçince düşer
@@ -2599,7 +2610,7 @@ function physStep(f){
     if(b.x<-3*R||b.x>TW+3*R||b.y<-3*R||b.y>TH+3*R)pot(b);
   }
   // top-top çarpışması: kümelerde (açış, yapışık toplar) iç içe geçme kalmasın diye 3 geçişe kadar çözülür
-  for(let pass=0;pass<3;pass++){let hit=false;
+  for(let pass=0;pass<10;pass++){let hit=false; /* surum-81: 8-12 geçiş → şok dalgası üçgenin içine yayılır */
   for(let i=0;i<balls.length;i++){const a=balls[i];if(a.pot)continue;
     for(let j=i+1;j<balls.length;j++){const b=balls[j];if(b.pot)continue;
       const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
@@ -2609,11 +2620,11 @@ function physStep(f){
         const rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
         if(rel>0){
           const cb=a===cue?a:b===cue?b:null,sp0=cb?Math.hypot(cb.vx,cb.vy):0;
-          const j2=rel*.982;a.vx-=j2*nx;a.vy-=j2*ny;b.vx+=j2*nx;b.vy+=j2*ny;
+          const j2=rel*(1+BALL_E)/2;a.vx-=j2*nx;a.vy-=j2*ny;b.vx+=j2*nx;b.vy+=j2*ny;
           // kesme atışında temas sürtünmesi: hedef top hafifçe kesme yönüne "fırlar" (gerçek bilardodaki throw, ~1-3°)
           const tx=-ny,ty=nx,vt=(a.vx-b.vx)*tx+(a.vy-b.vy)*ty,jt=Math.sign(vt)*Math.min(.055*j2,Math.abs(vt)/7);
           if(jt){a.vx-=jt*tx;a.vy-=jt*ty;b.vx+=jt*tx;b.vy+=jt*ty;}
-          if(cb&&shotSpin&&!shotSpin.used){shotSpin.used=1;spinContact(cb,sp0);}
+          if(cb&&shotSpin&&!shotSpin.used)shotSpin.used=1; /* takip/geri çekme artık w'den kendiliğinden doğar */
           if(firstHit===null){if(a.id===0)firstHit=b.id;else if(b.id===0)firstHit=a.id;}
           snd(rel,1900,.05);
         }
@@ -2624,12 +2635,14 @@ function physStep(f){
 }
 function friction(){
   let any=false;
-  if(cue&&cue.sv&&!cue.pot){const sv=cue.sv,sp=Math.hypot(cue.vx,cue.vy),dx=sp>.05?cue.vx/sp:sv.dx,dy=sp>.05?cue.vy/sp:sv.dy;
-    rotBall(cue,-dy,dx,0,sv.t);rotBall(cue,0,0,1,sv.s);sv.t*=.955;sv.s*=.97;if(Math.abs(sv.t)+Math.abs(sv.s)<.004)cue.sv=null;}
-  for(const b of balls){if(b.pot)continue;
-    const s=Math.hypot(b.vx,b.vy);
-    if(s<STOP_V){if(pocketPull(b)||b.curve){any=true;continue;}b.vx=b.vy=0;continue;}
-    const ns=decel(s);b.vx*=ns/s;b.vy*=ns/s;any=true;
+  if(cue)cue.sv=null;
+  for(const b of balls){if(b.pot){b.wx=b.wy=b.wz=0;continue;}
+    if(b.wx===undefined){b.wx=b.vx;b.wy=b.vy;}
+    if(b.wz){b.wz=Math.abs(b.wz)<.02?0:b.wz*.997-Math.sign(b.wz)*.002;}
+    const s=Math.hypot(b.vx,b.vy),ws=Math.hypot(b.wx,b.wy),slip=Math.hypot(b.vx-b.wx,b.vy-b.wy);
+    if(s<STOP_V&&ws<STOP_V){if(pocketPull(b)){any=true;continue;}b.vx=b.vy=b.wx=b.wy=0;b.wz=0;continue;}
+    any=true;if(slip>.02)continue; /* kayıyor: çuha sürtünmesi physStep'te */
+    const ns=decel(s);if(s>0){b.vx*=ns/s;b.vy*=ns/s;}b.wx=b.vx;b.wy=b.vy;
   }
   return any;
 }
@@ -2646,7 +2659,8 @@ function shoot(){
   cue.vx=Math.cos(aim)*sp;cue.vy=Math.sin(aim)*sp;
   power=0;pDrag=false;drawPbar();syncPbar(true); // atış anında güç çubuğu sıfırlanır ve kaybolur
   const sk=cueOf(turn).spinK;shotSpin=isAI(turn)?null:{x:spinX*sk,y:spinY*sk,dx:Math.cos(aim),dy:Math.sin(aim),used:0};if(!isAI(turn)&&Math.hypot(spinX,spinY)>.25&&mode==='ai')track('spin',1);
-  cue.sv=isAI(turn)||(!spinX&&!spinY)?null:{t:-spinY*sk*.45*(.4+sp/MAXV),s:spinX*sk*.35*(.4+sp/MAXV),dx:Math.cos(aim),dy:Math.sin(aim)};
+  cue.sv=null;{const ai=isAI(turn),ty=ai?0:-spinY*sk,tx=ai?0:spinX*sk; /* ortadan vuruş: w=0 (durdurma/kayma); üst: w ileri, alt: w geri */
+    cue.wx=Math.cos(aim)*sp*SPIN_K*ty;cue.wy=Math.sin(aim)*sp*SPIN_K*ty;cue.wz=sp*SPIN_K*tx;}
   if(!isAI(turn)){spinX=spinY=0;drawSpin();}
   $('spinBig').style.display='none';
   const g=groups[turn];
@@ -2827,7 +2841,7 @@ function updateHud(){
 }
 
 /* ================= YAPAY ZEKÂ ================= */
-function speedAfter(v,d){let s=0;while(v>0.05&&s<d){s+=v;v=decel(v);}return s>=d?v:0;}
+function speedAfter(v,d){let s=0,w=0;while((v>0.05||Math.abs(w)>.05)&&s<d){s+=v;if(v-w>.02){const k=Math.min(MU_S,(v-w)/3.5);v-=k;w+=2.5*k;}else{v=decel(v);w=v;}}return s>=d?v:0;} /* surum-81: ortadan vurulan top önce kayar */
 function neededStart(dist,vEnd){for(let v=0.5;v<=40;v+=0.25)if(speedAfter(v,dist)>=vEnd)return v;return 99;}
 function clearPath(ax,ay,bx,by,ignore){
   const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1;
@@ -3685,7 +3699,7 @@ function loop(ts){
   if($('game').classList.contains('show')){
     if(moving&&performance.now()<strikeAt)acc=0; // istaka henüz topa değmedi
     else if(moving){acc+=dt;let n=0;
-      while(acc>=STEP&&moving&&n<15){for(let i=0;i<10;i++)physStep(.1);if(!friction()){moving=false;endShot();}acc-=STEP;n++;}
+      while(acc>=STEP&&moving&&n<15){let vm=0;for(const b of balls)if(!b.pot)vm=Math.max(vm,Math.abs(b.vx)+Math.abs(b.vy));const ns=Math.max(10,Math.min(40,Math.ceil(vm/2.2)));for(let i=0;i<ns;i++)physStep(1/ns);if(!friction()){moving=false;endShot();}acc-=STEP;n++;} /* surum-81: hızlı toplarda daha çok alt adım, iç içe geçme yok */
       if(n>=15)acc=Math.min(acc,STEP*2);}
     else{acc=0;if(timerOn()&&!over&&!aiBusy&&!isAI(turn)&&tMax){if($('dlg').style.display!=='flex'){tLeft-=dt/1000;if(tLeft<=0){tMax=0;timeUp();}}}}
     if(ts-tUi>120){tUi=ts;for(let i=0;i<2;i++){const el=$('p'+i);if(el)el.style.setProperty('--t',i===turn&&timerOn()&&tMax&&!moving&&!isAI(turn)?Math.max(0,tLeft/tMax).toFixed(3):1);}}
@@ -5968,11 +5982,11 @@ const st=document.createElement('style');st.textContent=`
 .m7av img{width:100%;height:100%;object-fit:cover}
 .m7xp{position:absolute;left:266px;top:122px;height:15px;border-radius:8px;background:linear-gradient(#8bff6a,#1fc236 55%,#14962a);box-shadow:0 0 8px rgba(70,255,90,.6);pointer-events:none}
 .m7bd{position:absolute;min-width:38px;height:38px;padding:0 8px;border-radius:19px;background:radial-gradient(circle at 40% 35%,#ff5b5b,#c90d0d);border:2px solid #fff;color:#fff;font:900 22px Roboto,Arial,sans-serif;display:none;align-items:center;justify-content:center;pointer-events:none;box-sizing:border-box;z-index:3}
-.m7 .m7vp{position:absolute;left:120px;top:340px;width:2160px;height:374px;background:transparent;display:flex;align-items:center;gap:30px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
+.m7 .m7vp{position:absolute;left:0;top:340px;width:2400px;height:374px;box-sizing:border-box;padding:0 120px;scroll-padding-left:120px;background:transparent;display:flex;align-items:center;gap:30px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
 .m7 .m7vp::-webkit-scrollbar{display:none}
 .m7 .m7c,.m7 button.m7c{flex:0 0 408px!important;width:408px!important;height:374px!important;border-radius:24px!important;overflow:visible!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;min-width:0!important;min-height:0!important;scroll-snap-align:none;transform:none!important;filter:none!important;cursor:pointer;touch-action:pan-x;-webkit-tap-highlight-color:transparent;position:relative!important;display:block!important}
 .m7 .m7c:nth-child(1),.m7 .m7c:nth-child(3){scroll-snap-align:start}
-.m7 .m7c img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.m7 .m7c{will-change:opacity}.m7 .m7c img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
 .m7 .m7c:active img{filter:brightness(1.12)}
 .m7 .m7p{transition:opacity .45s ease}
 .m7 .m7p img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
@@ -5994,7 +6008,12 @@ function swoosh(dir){try{
   const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(70,t+.18);
   og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.22*vol+.0001,t+.02);og.gain.exponentialRampToValueAtTime(.0001,t+.2);
   o.connect(og).connect(out);o.start(t);o.stop(t+.22);}catch(_){}}
-function syncP(){if(!R.vp)return;const p2=R.vp.scrollLeft>STEP;R.sag.classList.toggle('off',p2);R.sol.classList.toggle('off',!p2);}
+function syncP(){if(!R.vp)return;const sl=R.vp.scrollLeft,p2=sl>STEP;R.sag.classList.toggle('off',p2);R.sol.classList.toggle('off',!p2);
+  /* surum-81 (G-06): kartlar 5'li alanın dışına taşarken masa/ağacın üstünden geçer ve yumuşakça kaybolur; durunca sadece 5 kart görünür */
+  R.vp.querySelectorAll('.m7c').forEach((c,i)=>{const l=120+i*STEP-sl,r=l+408,out=Math.max(0,120-l)+Math.max(0,r-2280);c.style.opacity=Math.max(0,1-out/300).toFixed(3);});}
+/* telefonda kaydırma yarıda kalırsa en yakın durağa oturt */
+let touching=false,idleT=0;
+function settle(){if(!R.vp||touching||anim)return;const sl=R.vp.scrollLeft;if(Math.abs(sl)<1||Math.abs(sl-END)<1)return;slide(sl>END/2?END:0);}
 function slide(to){const vp=R.vp;cancelAnimationFrame(raf);const from=vp.scrollLeft,max=vp.scrollWidth-vp.clientWidth;to=Math.max(0,Math.min(max,to));
   const t0=performance.now(),D=750,ease=t=>1-Math.pow(1-t,5);vp.style.scrollSnapType='none';anim=true;
   const step=n=>{const t=Math.min(1,(n-t0)/D);vp.scrollLeft=from+(to-from)*ease(t);if(t<1)raf=requestAnimationFrame(step);else{vp.style.scrollSnapType='x mandatory';anim=false;sl0=vp.scrollLeft;syncP();}};
@@ -6023,8 +6042,9 @@ function build7(){
   const vp=el('div','m7vp');R.vp=vp;V.append(vp);
   MODES.forEach(([n,f],i)=>{const b=el('button','m7c');b.setAttribute('aria-label',n);b.innerHTML=`<img src="${I7.c[i]}" alt="" draggable="false">`;
     b.onclick=e=>{e.stopPropagation();try{ensureAudio();play('click',.4,1.4);}catch(_){}try{f();}catch(er){try{bbaLog(er,'menü7 '+n);}catch(_){}}};vp.append(b);});
-  vp.addEventListener('scroll',()=>{syncP();if(anim)return;const v=vp.scrollLeft;if(Math.abs(v-sl0)>25){swoosh(v>sl0?1:-1);sl0=v;}clearTimeout(sT);sT=setTimeout(()=>{sl0=vp.scrollLeft;},160);},{passive:true});
-  vp.addEventListener('touchstart',()=>{cancelAnimationFrame(raf);anim=false;vp.style.scrollSnapType='x mandatory';},{passive:true});
+  vp.addEventListener('scroll',()=>{syncP();clearTimeout(idleT);idleT=setTimeout(settle,140);if(anim)return;const v=vp.scrollLeft;if(Math.abs(v-sl0)>25){swoosh(v>sl0?1:-1);sl0=v;}clearTimeout(sT);sT=setTimeout(()=>{sl0=vp.scrollLeft;},160);},{passive:true});
+  vp.addEventListener('touchstart',()=>{touching=true;cancelAnimationFrame(raf);anim=false;vp.style.scrollSnapType='x mandatory';},{passive:true});
+  const tEnd=()=>{touching=false;clearTimeout(idleT);idleT=setTimeout(settle,160);};vp.addEventListener('touchend',tEnd,{passive:true});vp.addEventListener('touchcancel',tEnd,{passive:true});
   R.sag=hot(V,1830,730,450,101,'Sağa Kaydırın',()=>go7(END),50);R.sag.classList.add('m7p');R.sag.innerHTML=`<img src="${I7.sag}" alt="">`;
   R.sol=hot(V,120,730,450,112,'Sola Kaydır',()=>go7(0),50);R.sol.classList.add('m7p','off');R.sol.innerHTML=`<img src="${I7.sol}" alt="">`;
   /* üst çubuk */
