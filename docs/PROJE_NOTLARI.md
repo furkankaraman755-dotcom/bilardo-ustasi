@@ -454,6 +454,10 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 **G-05 · Yeni ana ekran — ✅ surum-79.** Bekleyen: Görevler ve Başarılar menüden kalktı (yeri Furkan'a sorulacak); 10 Top, Snooker, 3 Bant, Klan, Arena Pass "yakında".
 - **Görsel ölçü kararı (2 Aralık):** yeni görseller **2400×1080** (Furkan'ın telefonu 20:9). Kart 408×374, kaydırma düğmesi 450×100, büyük düğme 500×140, küçük simge 160×160, para simgesi 256×256, sandık/avatar 512×512, masa 2400×1200, ıstaka 2400×120, simge 1024×1024, Play tanıtım 1024×500. Önemli öğeler kenardan 120 px içeride. **Görseller asla gerilmez/sıkıştırılmaz.**
 
+**G-06 · Ana ekran kart kenarları (3 Aralık, BEKLE)** — görsel `docs/bekleyen_gorseller/menu7_kenar_kesik.jpg`.
+- Kartlar kayarken pencerenin sol (x 120) ve sağ (x 2280) kenarında dümdüz kesiliyor; masa ve ağaç kesik görünüyor. İstenen: kaydırma penceresi ekranın tam genişliği olsun, kartlar masa/ağacın **üstünden** geçip ekran kenarından çıksın. Duruş konumları aynı kalır.
+- Aynı görüntüde kartlar yarı yolda durmuş (8 Top yarım): telefonda scroll-snap oturmuyor → kaydırma bitince en yakın durağa (0 / 876) JS ile oturt.
+
 ### Furkan'dan beklenen cevaplar
 - **G-04 simge: A mı B mi?** (en acil)
 - **Hangi düğmeler çalışmadı?** son sürümü kurup denesin; çalışmayan varsa ekran adı + düğme adı + Hakkında'daki hata raporu (WebView sürümü önemli).
