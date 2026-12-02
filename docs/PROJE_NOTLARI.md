@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-79** (yeni ana ekran) · Bekleyen: **G-04** (Furkan yeni amblem gönderecek), sonra **K-00** (bkz. Bölüm 7)
+Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-80** (ana ekran 2400×1080) · Bekleyen: **G-04** (Furkan yeni amblem gönderecek), sonra **K-00** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -339,6 +339,10 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Bağlantılar: 8 Top → ülke odaları · 9 Top → 9 Top maçı · Turnuva · Egzersiz · 10 Top/Snooker/3 Bant → "yakında". Üst: profil, çip (AC) → mağaza, elmas → bilgi, posta, ayarlar, Arena Pass → yakında. Alt: Arkadaşlar → Özel Oyun, Klan → yakında, İstakalar, Masalar, Ligler, Sıralama (→ lig), Ödüller (→ Hediyeler, rozetli), Mağaza.
 - Görselden silinip canlı yazılanlar: isim, seviye, XP çubuğu, çip, elmas, posta rozeti; Furkan'ın fotoğrafı yerine oyuncunun avatarı (yoksa adının baş harfi).
 - Testler 47: `test_menu7_kaydirma_ve_kartlar`, `test_menu7_kartlari_dokunusla_calisir`; dokunuş testi görünmez (pointer-events:none) düğmeleri saymıyor.
+
+### 3 Aralık — surum-80 (ana ekran 2400×1080)
+- surum-79'da 1600×900 görsel 20:9 telefonda yüksekliğe sığınca yanlarda 240 px kaldı; aynalı dolgu kötü göründü. Furkan **2400×1080** kartsız arka plan (değişen yazılar boş) + yeni Turnuvaya Katıl / Egzersiz kartları (408×374) gönderdi.
+- MENU7 tasarım ölçüsü 2400×1080, tek oran, aynalama kaldırıldı. Kartlar 408×374, aralık 30, pencere sol 120 / üst 340 / 2160×374, kayma 876 px. Yeni kartların siyah köşeleri ışıltı korunarak saydam yapıldı.
 
 ### 30 Kasım — Token tasarrufu kuralı
 - Furkan: haftalık kullanım hakkı çabuk bitiyor. Kalıcı kural (Bölüm 1, madde 12): tasarruf et ama işi asla kötü yapma. Claude'un hafızasına da yazıldı.

@@ -5952,25 +5952,25 @@ try{bbaIz('free6 kuruldu');}catch(_){}
 })();
 </script>
 <script>
-/* ===== MENU7 (surum-79, G-05): yeni ana ekran — kartsız salon + kayan 7 mod kartı. Eski V6 menüsü silinmedi, gizli. */
+/* ===== MENU7 (surum-79/80, G-05): yeni ana ekran — kartsız salon + kayan 7 mod kartı. Tasarım ölçüsü 2400×1080 (20:9), görsel asla gerilmez. Eski V6 menüsü silinmedi, gizli. */
 (function(){
 const U=window.V6UI;if(!U)return;const {el,box,hot,txt,toast}=U;const $$=id=>document.getElementById(id);
-const I7={"bg":"a/72cfe2eb128d.webp","c":["a/d17bc05dc313.webp","a/e3c572716634.webp","a/93a09844ee6a.webp","a/ee7b3f4c225b.webp","a/3aaa1b19b763.webp","a/b65ce47c4f7b.webp","a/b94d9affbc2f.webp"],"sag":"a/86a764d79249.webp","sol":"a/4ffc373cc165.webp"};
+const I7={"bg":"a/e46a589323f7.webp","c":["a/7036712ea6d4.webp","a/e576257a8f07.webp","a/3821923abe90.webp","a/a43791e9db22.webp","a/d45488bf070d.webp","a/0dcc5c3d1b99.webp","a/c5c073a5ee65.webp"],"sag":"a/eb989a0b3143.webp","sol":"a/90b3f9c53976.webp"};
 const st=document.createElement('style');st.textContent=`
 #menu.m7on>.v6,#menu.m7on>.m4{display:none!important}#menu.m7on{overflow:hidden!important;background:#05070d}
-.m7{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;font-family:'Roboto Condensed','sans-serif-condensed',Roboto,Arial,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;z-index:5}
-.m7 .m7bg{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;display:block}
+.m7{position:absolute;left:0;top:0;width:2400px;height:1080px;transform-origin:0 0;font-family:'Roboto Condensed','sans-serif-condensed',Roboto,Arial,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;z-index:5}
+.m7 .m7bg{position:absolute;left:0;top:0;width:2400px;height:1080px;pointer-events:none;display:block}
 .m7 .m7mx{position:absolute;width:1600px;height:900px;pointer-events:none;display:block;-webkit-mask-image:linear-gradient(to bottom,transparent 17%,#000 25%,#000 75%,transparent 81%);mask-image:linear-gradient(to bottom,transparent 17%,#000 25%,#000 75%,transparent 81%)}
 .m7 .m7mx.v{-webkit-mask-image:none;mask-image:none;opacity:0}
 .m7 .v6h,.m7 button.v6h{position:absolute!important;display:block!important;background:transparent!important;border:0!important;box-shadow:none!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;filter:none!important;transform:none!important;color:transparent!important;font-size:0!important;opacity:1!important;animation:none!important;pointer-events:auto!important;touch-action:manipulation}
 .m7 .v6h:active{background:rgba(255,255,255,.10)!important}
-.m7av{position:absolute;left:32px;top:21px;width:116px;height:116px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:62px;font-weight:900;color:#ffd75a;pointer-events:none}
+.m7av{position:absolute;left:47px;top:27px;width:176px;height:136px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:84px;font-weight:900;color:#ffd75a;pointer-events:none}
 .m7av img{width:100%;height:100%;object-fit:cover}
-.m7xp{position:absolute;left:173px;top:102px;height:13px;border-radius:7px;background:linear-gradient(#8bff6a,#1fc236 55%,#14962a);box-shadow:0 0 8px rgba(70,255,90,.6);pointer-events:none}
-.m7bd{position:absolute;min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:radial-gradient(circle at 40% 35%,#ff5b5b,#c90d0d);border:2px solid #fff;color:#fff;font:900 17px Roboto,Arial,sans-serif;display:none;align-items:center;justify-content:center;pointer-events:none;box-sizing:border-box;z-index:3}
-.m7 .m7vp{position:absolute;left:56px;top:283.5px;width:1488px;height:279px;background:transparent;display:flex;align-items:center;gap:22.32px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
+.m7xp{position:absolute;left:266px;top:122px;height:15px;border-radius:8px;background:linear-gradient(#8bff6a,#1fc236 55%,#14962a);box-shadow:0 0 8px rgba(70,255,90,.6);pointer-events:none}
+.m7bd{position:absolute;min-width:38px;height:38px;padding:0 8px;border-radius:19px;background:radial-gradient(circle at 40% 35%,#ff5b5b,#c90d0d);border:2px solid #fff;color:#fff;font:900 22px Roboto,Arial,sans-serif;display:none;align-items:center;justify-content:center;pointer-events:none;box-sizing:border-box;z-index:3}
+.m7 .m7vp{position:absolute;left:120px;top:340px;width:2160px;height:374px;background:transparent;display:flex;align-items:center;gap:30px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
 .m7 .m7vp::-webkit-scrollbar{display:none}
-.m7 .m7c,.m7 button.m7c{flex:0 0 279.744px!important;width:279.744px!important;height:256px!important;border-radius:24px!important;overflow:hidden!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;min-width:0!important;min-height:0!important;scroll-snap-align:none;transform:none!important;filter:none!important;cursor:pointer;touch-action:pan-x;-webkit-tap-highlight-color:transparent;position:relative!important;display:block!important}
+.m7 .m7c,.m7 button.m7c{flex:0 0 408px!important;width:408px!important;height:374px!important;border-radius:24px!important;overflow:visible!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;min-width:0!important;min-height:0!important;scroll-snap-align:none;transform:none!important;filter:none!important;cursor:pointer;touch-action:pan-x;-webkit-tap-highlight-color:transparent;position:relative!important;display:block!important}
 .m7 .m7c:nth-child(1),.m7 .m7c:nth-child(3){scroll-snap-align:start}
 .m7 .m7c img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
 .m7 .m7c:active img{filter:brightness(1.12)}
@@ -5979,9 +5979,9 @@ const st=document.createElement('style');st.textContent=`
 .m7 .m7p.off{opacity:0!important;pointer-events:none!important}
 `;document.head.append(st);
 let V=null,R={},raf=0,anim=false,lastSnd=0,sl0=0,sT=0;
-const STEP=279.744+22.32,END=2*STEP;
+const STEP=408+30,END=2*STEP;
 function fit7(){if(!V)return;const vw=innerWidth||document.documentElement.clientWidth,vh=innerHeight||document.documentElement.clientHeight;if(!(vw>40&&vh>40))return;
-  const s=Math.min(vw/1600,vh/900),x=(vw-1600*s)/2,y=(vh-900*s)/2;V.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(5)})`;}
+  const s=Math.min(vw/2400,vh/1080),x=(vw-2400*s)/2,y=(vh-1080*s)/2;V.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(5)})`;}
 /* kayma sesi: oyunun ses ayarına (sessiz/ses düzeyi) bağlı */
 function swoosh(dir){try{
   const now=performance.now();if(now-lastSnd<450)return;lastSnd=now;ensureAudio();if(!ac)return;const sv=save.set||{};if(sv.mute)return;
@@ -6010,40 +6010,39 @@ const MODES=[
 function build7(){
   const S=$$('menu');if(!S)return;let o=S.querySelector('.m7');if(o)o.remove();
   V=el('div','m7');S.append(V);S.classList.add('m7on');R={};
-  for(const [x,y,f] of [[-1600,0,'scaleX(-1)'],[1600,0,'scaleX(-1)']]){const m=el('img','m7mx',`left:${x}px;top:${y}px;transform:${f}`);m.src=I7.bg;m.alt='';V.append(m);}
   const bg=el('img','m7bg');bg.src=I7.bg;bg.alt='';V.append(bg);
   R.av=el('div','m7av');V.append(R.av);
-  R.nm=txt(V,172,28,186,36,30,'l v6sh');
-  R.lv=txt(V,172,66,200,32,28,'l v6sh','color:#f6e27a');
+  R.nm=txt(V,264,30,280,44,38,'l v6sh');
+  R.lv=txt(V,264,76,300,38,34,'l v6sh','color:#f6e27a');
   R.xp=el('div','m7xp');V.append(R.xp);
-  R.chip=txt(V,1151,34,56,34,25,'l v6sh');R.gem=txt(V,1316,34,72,34,25,'l v6sh');
-  R.mail=el('div','m7bd',box(1483,15,30,30));V.append(R.mail);
-  R.cue=el('div','m7bd',box(598,716,30,30));R.cue.textContent='!';V.append(R.cue);
-  R.gift=el('div','m7bd',box(1344,716,30,30));V.append(R.gift);
+  R.chip=txt(V,1724,38,84,46,34,'l v6sh');R.gem=txt(V,1976,38,104,46,34,'l v6sh');
+  R.mail=el('div','m7bd',box(2228,14,38,38));V.append(R.mail);
+  R.cue=el('div','m7bd',box(906,850,38,38));R.cue.textContent='!';V.append(R.cue);
+  R.gift=el('div','m7bd',box(2034,850,38,38));V.append(R.gift);
   /* oyun kartları: kayan pencere */
   const vp=el('div','m7vp');R.vp=vp;V.append(vp);
   MODES.forEach(([n,f],i)=>{const b=el('button','m7c');b.setAttribute('aria-label',n);b.innerHTML=`<img src="${I7.c[i]}" alt="" draggable="false">`;
     b.onclick=e=>{e.stopPropagation();try{ensureAudio();play('click',.4,1.4);}catch(_){}try{f();}catch(er){try{bbaLog(er,'menü7 '+n);}catch(_){}}};vp.append(b);});
   vp.addEventListener('scroll',()=>{syncP();if(anim)return;const v=vp.scrollLeft;if(Math.abs(v-sl0)>25){swoosh(v>sl0?1:-1);sl0=v;}clearTimeout(sT);sT=setTimeout(()=>{sl0=vp.scrollLeft;},160);},{passive:true});
   vp.addEventListener('touchstart',()=>{cancelAnimationFrame(raf);anim=false;vp.style.scrollSnapType='x mandatory';},{passive:true});
-  R.sag=hot(V,1246,566,302,68,'Sağa Kaydırın',()=>go7(END),34);R.sag.classList.add('m7p');R.sag.innerHTML=`<img src="${I7.sag}" alt="">`;
-  R.sol=hot(V,56,563,296,74,'Sola Kaydır',()=>go7(0),34);R.sol.classList.add('m7p','off');R.sol.innerHTML=`<img src="${I7.sol}" alt="">`;
+  R.sag=hot(V,1830,730,450,101,'Sağa Kaydırın',()=>go7(END),50);R.sag.classList.add('m7p');R.sag.innerHTML=`<img src="${I7.sag}" alt="">`;
+  R.sol=hot(V,120,730,450,112,'Sola Kaydır',()=>go7(0),50);R.sol.classList.add('m7p','off');R.sol.innerHTML=`<img src="${I7.sol}" alt="">`;
   /* üst çubuk */
-  hot(V,18,8,340,140,'Profil',()=>openProfile(),40);
-  hot(V,360,20,52,48,'Adı düzenle',()=>openProfile(),12);
-  hot(V,1086,16,164,66,'Çip',()=>openShop6('cip'),33);
-  hot(V,1256,16,174,66,'Elmas',()=>toast(V,'Elmas, lig dönemi sonunda ödül olarak gelir.'),33);
-  hot(V,1440,16,68,62,'Gelen kutusu',()=>openInbox(),14);
-  hot(V,1516,12,72,68,'Ayarlar',()=>openSettings(),14);
-  hot(V,1318,98,268,72,'Arena Pass',soon('Arena Pass'),36);
+  hot(V,28,8,516,172,'Profil',()=>openProfile(),60);
+  hot(V,544,20,70,62,'Adı düzenle',()=>openProfile(),14);
+  hot(V,1630,20,240,80,'Çip',()=>openShop6('cip'),40);
+  hot(V,1890,20,254,80,'Elmas',()=>toast(V,'Elmas, lig dönemi sonunda ödül olarak gelir.'),33);
+  hot(V,2160,18,100,86,'Gelen kutusu',()=>openInbox(),16);
+  hot(V,2276,14,100,90,'Ayarlar',()=>openSettings(),16);
+  hot(V,1980,116,396,88,'Arena Pass',soon('Arena Pass'),44);
   /* alt menü */
-  const nav=[[38,210,'Arkadaşlar',()=>{try{$$('pmsg').textContent='';renderPriv();}catch(_){}show('priv');}],[258,178,'Klan',soon('Klan')],[446,176,'İstakalar',()=>openCues()],
-    [634,182,'Masalar',()=>openTables6()],[826,176,'Ligler',()=>openLead()],[1012,176,'Sıralama',()=>openLead()],[1196,176,'Ödüller',()=>openGifts()],[1382,184,'Mağaza',()=>openShop6('ozel')]];
-  for(const [x,w,n,f] of nav)hot(V,x,720,w,142,n,f,26);
+  const nav=[[56,315,'Arkadaşlar',()=>{try{$$('pmsg').textContent='';renderPriv();}catch(_){}show('priv');}],[384,272,'Klan',soon('Klan')],[669,267,'İstakalar',()=>openCues()],
+    [949,275,'Masalar',()=>openTables6()],[1237,267,'Ligler',()=>openLead()],[1517,267,'Sıralama',()=>openLead()],[1795,266,'Ödüller',()=>openGifts()],[2074,278,'Mağaza',()=>openShop6('ozel')]];
+  for(const [x,w,n,f] of nav)hot(V,x,859,w,176,n,f,34);
   refresh7();fit7();}
 function refresh7(){if(!V||!V.isConnected)return;try{
   R.nm.textContent=save.name||'Oyuncu';R.lv.textContent='SEVİYE '+save.level;
-  const need=xpNeed(save.level),pc=Math.max(0,Math.min(1,save.xp/need));R.xp.style.width=(232*pc)+'px';R.xp.style.display=pc>0?'block':'none';
+  const need=xpNeed(save.level),pc=Math.max(0,Math.min(1,save.xp/need));R.xp.style.width=(342*pc)+'px';R.xp.style.display=pc>0?'block':'none';
   R.chip.textContent=bigN(save.coins);R.gem.textContent=bigN(save.gems||0);
   const a=save.avatar;if(a&&(a.img||a.e)){R.av.style.background=myAvC();R.av.innerHTML=myAvT();}else{R.av.style.background='transparent';R.av.textContent=((save.name||'O').trim()[0]||'O').toLocaleUpperCase('tr');}
   const bd=(e,n)=>{e.style.display=n?'flex':'none';if(e!==R.cue)e.textContent=n;};

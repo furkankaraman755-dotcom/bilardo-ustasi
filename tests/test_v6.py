@@ -110,7 +110,7 @@ def test_menu7_kaydirma_ve_kartlar(game):
     vp = "document.querySelector('#menu .m7vp')"
     assert g.js(f"{vp}.scrollLeft") == 0
     ui(g, 'Sağa Kaydırın'); g.wait(1200)
-    assert abs(g.js(f"{vp}.scrollLeft") - 604.128) < 2
+    assert abs(g.js(f"{vp}.scrollLeft") - 876) < 2
     assert g.js("document.querySelector('#menu [aria-label=\"Sola Kaydır\"]').classList.contains('off')") is False
     ui(g, 'Sola Kaydır'); g.wait(1200)
     assert g.js(f"{vp}.scrollLeft") < 2
