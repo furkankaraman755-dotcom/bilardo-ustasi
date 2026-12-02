@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-84** (kavis, massé, güçlü geri — V-1/2/3) · Bekleyen: **G-04** (Furkan yeni amblem gönderecek), sonra **K-00** (bkz. Bölüm 7)
+Son güncelleme: 3 Aralık 2026 · Son sürüm: **surum-84** · Sıradaki: **Özel falso arayüzü (F-01)**, **G-04 simge** (yeni amblem bekleniyor), Görevler/Başarılar'ın yeri (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -100,11 +100,32 @@ Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-84** (kavis, massé, gü
 - **Eski `#shop` ekranı artık hiçbir yoldan açılmaz.** Kodda duruyor (silinmedi), sekme çubuğu `#shop #shopTabs,#shopTabs{display:none!important}` ile gizli.
 - Görsel temizleme araçları (Claude'un çalışma klasöründe, depoda değil): `sil.py` (silme / yatay-dikey doldurma), `warp.py`, `assets.py`, `map.json`.
 
+### Görsel ölçü standardı (3 Aralık kararı)
+- Yeni görseller **2400×1080** (Furkan'ın telefonu 20:9). Görseller **asla gerilmez/sıkıştırılmaz**; tek oranla sığdırılır.
+- Kart 408×374 · kaydırma düğmesi 450×100 · büyük düğme 500×140 · küçük simge 160×160 · para simgesi 256×256 · sandık/avatar 512×512 · masa 2400×1200 · ıstaka 2400×120 · uygulama simgesi 1024×1024 · Play tanıtım 1024×500.
+- Önemli öğeler kenardan 120 px içeride. Değişen yazılar (isim, seviye, para, rozet sayısı) görselde **boş** bırakılır, oyun canlı yazar.
+
+### Yeni ana ekran — MENU7 (surum-79…82)
+- Kod: dosya sonunda `/* ===== MENU7 */` bloğu, `window.MENU7={build,refresh,fit,go}`. Eski V6 menüsü silinmedi: `#menu.m7on>.v6{display:none}`.
+- Tasarım 2400×1080, `fit7`: tek oran `min(gen/2400, yük/1080)`, ortalı; farklı oranlı telefonda kenarda koyu şerit.
+- Kaydırma: `.m7vp` ekran genişliğinde, iç boşluk 120; 7 kart 408×374, aralık 30, `STEP`=438, `END`=876 (2 kart). Doğal kaydırma + scroll-snap (2 durak) + `settle()` (yarıda kalırsa en yakın durağa) + düğmelerle 0,75 sn `slide()`. Kayarken tüm kartlar tam renk, dururken (`rest7`) 5'li alan dışındakiler gizli. Kayma sesi Web Audio (oyunun sessiz/ses ayarına bağlı).
+- Canlı: avatar (yoksa baş harf), isim, SEVİYE, XP, çip (AC), elmas, posta rozeti, Ödüller rozeti, İstakalar "!".
+- Bağlantılar: 8 Top → ülke odaları · 9 Top → 9 Top maçı · 10 Top/Snooker/3 Bant → "yakında" · Turnuvaya Katıl → turnuva · Egzersiz → egzersiz · profil/kalem → profil · çip + → mağaza · elmas → bilgi · posta · ayarlar · Arena Pass → "yakında" · Arkadaşlar → Özel Oyun · Klan → "yakında" · İstakalar · Masalar · Ligler ve Sıralama → lig · Ödüller → Hediyeler · Mağaza.
+- Görseller `a/` içinde (sha1 adlı webp); kaynaklar `docs/bekleyen_gorseller/`.
+
+### Fizik motoru (surum-81…84)
+- **Güç:** `pw2v(p)=MAXV·(P0+(1−P0)·(p/100)^1.8)`, `P0`=0.016, `MAXV`=27; `v2pw` tersi (yapay zekâ da kullanır).
+- **Dönüş modeli:** her topta `wx,wy` (R·ω, hız biriminde) ve `wz` (yan). `physStep`: kayma u=v−w varsa `MU_S`=0.035 ile v −= k·û, w += 2.5k·û (katı küre). Yuvarlanırken `friction()` → `decel` (ROLL_RES 0.0065×1.15, LIN_DAMP 0.0045×1.15, yavaşta yumuşak), STOP_V 0.035. Görsel dönüş w'ye göre.
+- **Vuruş:** `strikeState(sp,aim,spinX,spinY,cueElev,spinK)`; `SPIN_K`=1.7. Ortadan vuruş w=0 (kayar), üst takip, alt geri çeker. `cueElev` (0–80°): yatay hız ×(1−0.72·sin e), ileri/geri dönüş ×(1+1.2·sin e), yan falso → w'ye yan bileşen (sin e^1.6·2) = kavis/massé; `wz` ×cos e.
+- **Bant:** geri tepme 0.85 (`CUSH_E`); `sideKick` yan falsoyu bant boyunca uygular (±10° kadar); w'nin normal bileşeni de döner. **Top-top:** e=0.98 (`BALL_E`), 10 geçiş, temas sürtünmesi (throw). **Alt adım:** hıza göre 10–40. **Dizilim:** teğet + 0.001.
+- **Nişan çizgisi (`drawAim`):** kalın düz beyaz, kesikli çizgi/halka yok. Düz vuruşta `tracePath` + hedef yönü (`rayLine`) + beyazın sonrası (`predictCue`); ıstaka kalkıkken `curveGuide`/`simPath` (kavisli yol). Devam çizgileri ekranda ~3 cm (`guideLen`), banda/topa değince biter. Güç çekilmeden %50 varsayılır.
+- **Falso penceresi:** siyah nokta (sürüklenir, çapraz, merkez = normal), sol panelde İstaka açısı + hazır vuruşlar (Normal, Takip, Güçlü geri, ◀/▶ Kavis, ◀/▶ Massé) + ⟲ Sıfırla. Atıştan sonra falso ve açı sıfırlanır.
+
 ### Test modu
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **45 test**)
+### Testler (`tests/`, pytest + Playwright, **50 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -118,6 +139,7 @@ Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-84** (kavis, massé, gü
 | `test_devmode` | Test modu açık/kapalı farkı |
 | `test_gorunus` + `gorunus.py` | Ekranlar önceki commit'le piksel piksel karşılaştırılır (eşik 25 piksel). Bilerek görünüş değiştiren commit'e **`[görünüş]`** yazılır |
 | `test_v6` | Yeni giriş, menü, mağaza, masalar ekranlarının işlevleri; pot çipi görseli ve miktarı; amblem/giriş efekti ve Android simge boyutları |
+| `test_fizik` | Geri çekme/takip/yan falso açısı, düşük güç, açılış dağılımı, güç eğrisi; nişan çizgisinin gerçek yolla uyumu; kavis, massé, güçlü geri |
 | `test_dokunus` | **Gerçek parmak dokunuşu** (`touchscreen.tap`): yeni ekranlardaki 108+ düğmenin her biri; her dokunuştan önce ekran sıfırlanır. Efsane Sandıklar toplama akışı ve "eski mağaza hiçbir yoldan açılmaz" testi |
 - Ayrıntı: `tests/OKU.md`. Yeni düzeltilen her hataya bir test eklenir.
 
@@ -331,6 +353,10 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Furkan: "Bu uygulama amblemi olacak, yanlış yapmışsın." Gönderdiği amblem öncekiyle piksel piksel aynı (görsel doğru, yerleştirme yanlış).
 - İki seçenek hazırlanıp gösterildi: **A** amblemin tamamı daireyi doldurur (gümüş çerçeve kenarda ince görünür, köşeleri kesilir) · **B** biraz yakın çekim (çerçeve neredeyse yok, 8 topu ve yazı daha büyük). Furkan'ın seçimi bekleniyor.
 
+### 30 Kasım — Token tasarrufu kuralı
+- Furkan: haftalık kullanım hakkı çabuk bitiyor. Kalıcı kural (Bölüm 1, madde 12): tasarruf et ama işi asla kötü yapma. Claude'un hafızasına da yazıldı.
+- K-00 büyük ve pahalı bir iş; Furkan'a haftalık hak yenilenince yapılması önerildi.
+
 ### 2 Aralık — surum-79 (G-05: yeni ana ekran)
 - Furkan'ın kartsız salon görseli + 7 mod kartı (8 Top, 9 Top, 10 Top, Snooker, 3 Bant, Turnuva, Egzersiz). Önce önizleme sayfasında (claude.ai artifact) birlikte ayarlandı.
 - Kod: dosya sonunda `/* ===== MENU7 */` bloğu (`window.MENU7`). Eski V6 menüsü silinmedi, `#menu.m7on>.v6{display:none}` ile gizli.
@@ -371,18 +397,16 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Test: `test_kavis_masse_guclu_geri`. Toplam 50.
 - Sıradaki: özel falso arayüzünün tasarımı (Furkan görsel gönderebilir).
 
-### 30 Kasım — Token tasarrufu kuralı
-- Furkan: haftalık kullanım hakkı çabuk bitiyor. Kalıcı kural (Bölüm 1, madde 12): tasarruf et ama işi asla kötü yapma. Claude'un hafızasına da yazıldı.
-- K-00 büyük ve pahalı bir iş; Furkan'a haftalık hak yenilenince yapılması önerildi.
-
 ---
 
-## BÖLÜM 4 — Oyunun içeriği (surum-78 itibarıyla)
+## BÖLÜM 4 — Oyunun içeriği (surum-84 itibarıyla)
+- **Ana ekran modları:** 8 Top, 9 Top, Turnuva, Egzersiz çalışıyor; 10 Top, Snooker, 3 Bant "yakında" (oyun kuralları yok).
+- **Vuruş türleri:** normal, takip, geri çekme (güçlü geri), yan falso, kavis (ıstaka ~25°), massé (ıstaka ~75°). Yapay zekâ falsosuz/düz vurur.
 - **Ülke masaları (1'e 1):** 17 oda. Ödül = 2 × giriş, net kazanç = giriş. 1'e 1'de ülkenin kendi masası kullanılır.
   - Portekiz 250 · İtalya 1K · Fransa 4K · Hollanda 5K · Brezilya 10K · Japonya 50K · Mısır 100K
   - İspanya 250K · Almanya 500K · İngiltere 1M · Rusya 2,5M · Kore 5M · Amerika 10M
   - Dubai 25M · Monako 50M · Las Vegas 100M · İstanbul 250M
-- **OYNA düğmesi:** ücret ≤ bakiyenin %15'i olan en yüksek açık masa.
+- **OYNA (quickPlay):** ücret ≤ bakiyenin %15'i olan en yüksek açık masa. Yeni ana ekranda büyük OYNA yok; 8 Top ülke listesini açar.
 - **Turnuva:** Giriş 1.000, ödül 7.500, 3 tur.
 - **Masalar (13, hepsi şu an bedava / seçilebilir):**
   - Klasik 3: Turnuva (varsayılan), Saray Halısı, Mor Saray
@@ -418,6 +442,12 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 | **Mağaza düğmeleri parmakla çalışmıyordu (surum-77)** | Tam ekran görünmez katman dokunuşu yutuyordu; `.click()` testleri bunu göremez | `pointer-events:none`; **ders: düğme testleri gerçek dokunuşla yapılır** (`test_dokunus.py`) |
 | Dokunuş testinde yalancı hatalar | Önceki dokunuşun açtığı pencere sonrakini kapatıyordu | Her dokunuştan önce ekranı sıfırla (`bbaBack` döngüsü) |
 
+| Ana ekran telefonda yanlarda aynalı kenarlar (surum-79) | 1600×900 (16:9) görsel 20:9 telefona yükseklikten sığdırıldı | Görseller telefonun oranında (2400×1080) istenir; aynalama kaldırıldı |
+| Kartlar pencere kenarında dümdüz kesildi, sonra soluklaştı | Dar kaydırma penceresi / saydamlık | Pencere ekran genişliğinde; kayarken tam renk, dururken dışarıdakiler gizli |
+| Telefonda kaydırma yarıda kaldı | Android'de scroll-snap güvenilmez | `settle()`: bırakınca en yakın durağa JS ile oturt |
+| Dokunuş testi görünmez düğmeye dokunuyordu | `opacity:0` düğme `offsetParent` ile görünür sayıldı | Testte `pointer-events:none` olanlar sayılmaz |
+| İlk geri falso etkisizdi (surum-81 ayarı) | Kayma sürtünmesi (MU_S) gerçek değerde çok güçlüydü, dönüş temastan önce bitiyordu | MU_S 0.16→0.035, SPIN_K 1.7; ölçüm testleri (`test_fizik`) |
+
 > Siyah ekran, bozuk ekran ya da çalışmayan düğme olursa: **Ayarlar → Hakkında → 📋 Hata raporunu kopyala**, sohbete yapıştır (ya da ekran görüntüsü). Oyunu silmeden önce yapılmalı.
 
 ---
@@ -435,83 +465,56 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
-**Sıra (2 Aralık itibarıyla):**
+**Sıra (3 Aralık itibarıyla):**
 
-**1. G-04 · Uygulama simgesini düzelt** (küçük iş, ilk bu)
-- 2 Aralık: Furkan yeni amblem gönderecek (1024×1024, önemli kısım ortada); A/B iptal. Sonra:
-  - Uyarlanabilir simge: ön plan ve arka plan katmanı **amblemin kendisi**, görünür alanı tam kaplar; lacivert zemin kalkar.
-  - Eski Android simgeleri (`ic_launcher`, `ic_launcher_round`) de tam amblem.
-  - `native/res/mipmap-*` ve `mipmap-anydpi-v26` güncellenir; `test_v6.py`'deki simge testi yeni düzene göre değişir.
-- Telefonda kontrol: ana ekran, uygulama listesi, Uygulama bilgisi. **Son onay Furkan'ın.**
+**1. F-01 · Özel falso arayüzü** (Furkan: "önce mekanikler, sonra özel falso arayüzü" — mekanikler surum-84'te bitti)
+- Şimdiki falso penceresi işlevsel ama sade (siyah noktalı top + solda açı kaydırıcısı ve hazır vuruş düğmeleri).
+- Yapılacak: Furkan'ın göndereceği görsele göre (2400×1080 tam ekran ya da parçalar) yeni tasarım; aynı işlevler korunur (`spinX/spinY/cueElev`, hazır vuruşlar, Sıfırla).
+- Ekleneceği düşünülenler: ıstakanın ekranda açıya göre yükselmiş çizimi; köşede videolardaki gibi küçük falso göstergesi; hazır vuruşların simgeli kartları.
 
-**2. K-00 · Profesyonellik denetimi** (büyük iş; Furkan'ın haftalık hakkı yeterliyken)
-- Oyun 8 Ball Pool ile ekran ekran karşılaştırılır. Başlıklar:
-  - Oynanış hissi: nişan, güç, falso, ses, vuruş anı.
-  - Ekran tutarlılığı: hangi ekranlar yeni görsellerden, hangileri eski mor.
-  - Canlılık: geçişler, düğme tepkisi, kutlama, müzik.
-  - İlk 5 dakika: eğitim var mı.
-  - Ucuz telefonda akıcılık.
-  - Ekonomi dengesi ve mağaza vitrini.
-- Her madde puanlanır: 🔴 amatör / 🟡 idare eder / 🟢 profesyonel.
-- Çıktı `docs/KALITE_DENETIMI.md`. Eksikler K-01, K-02… görevleri olur.
-- Denetçi bağımsız göz olarak kullanılır (token tasarrufuyla: sadece ilgili kısım).
+**2. G-04 · Uygulama simgesi** — Furkan yeni amblem gönderecek (1024×1024, önemli kısım ortadaki dairede). Gelince:
+- Uyarlanabilir simgenin ön ve arka katmanı amblemin kendisi, lacivert zemin kalkar; eski `ic_launcher`/`ic_launcher_round` da tam amblem; `native/res/mipmap-*` + `test_v6.py` simge testi. Son onay Furkan'ın (telefonda ana ekran ve uygulama listesi).
 
-**3. K görevleri** — K-00'ın çıkardığı sırayla. En olası ilkler:
-- **Eski mor ekranlar:** ödül penceresi, Günlük Hazine, Çark, Gizemli Kartlar, Görevler, Başarımlar, Gelen Kutusu, Altın Atış, Hediyeler paneli, Profil. Yeni mavi tasarıma geçecek; Furkan görsel gönderirse görselden yapılır.
-- **Aynı yere giden düğmeler:** Lig/Sezon, Gelişim/Profil, Mağaza/Özel Teklif. Her biri kendi işini yapacak.
+**3. Ana ekrandan düşenlerin yeri** (G-05'ten kalan soru)
+- Yeni menüde **Görevler, Başarılar, Günlük Sandık, Özel Teklif, Sezon süresi, büyük OYNA** yok. Kod duruyor; Furkan nereye konacağını söyleyecek (örneğin Ödüller'in içi).
+- **Ligler ve Sıralama** ikisi de ligi açıyor → Sıralama'ya ayrı ekran gerekecek.
+
+**4. Fizik his ayarı** (Furkan telefonda deneyince)
+- Ayar sayıları: `MU_S` (falsonun ömrü), `SPIN_K` (falso gücü), `GEXP`/`P0`/`MAXV` (güç), `CUSH_E` (bant), `ROLL_RES`/`LIN_DAMP` (çuha), kavis katsayısı `strikeState` içinde. Her biri tek sayı; değişince `test_fizik` sınırları da gözden geçirilir.
+- Yapay zekânın isabeti yeni fizikle oyunda gözlenmedi; ıskalar fazla olursa güç hesabı (`neededStart`) ayarlanır.
+
+**5. Yeni oyun modları** (kartları var, kuralları yok): 10 Top, Snooker, 3 Bant. Her biri ayrı iş (dizilim, kurallar, puanlama; 3 Bant ceplersiz masa).
+
+**6. K-00 · Profesyonellik denetimi** (büyük iş; haftalık hak yeterliyken). 8 Ball Pool ile ekran ekran karşılaştırma (oynanış hissi, ekran tutarlılığı, canlılık, ilk 5 dakika/eğitim, ucuz telefonda akıcılık, ekonomi). 🔴/🟡/🟢 puan, çıktı `docs/KALITE_DENETIMI.md`, eksikler K-01… görevleri.
+
+**7. K görevleri** (K-00 sonrası, en olası ilkler)
+- **Eski mor ekranlar:** ödül penceresi, Günlük Hazine, Çark, Gizemli Kartlar, Görevler, Başarımlar, Gelen Kutusu, Altın Atış, Hediyeler paneli, Profil, oyun ekranı çerçevesi → yeni mavi tasarım (Furkan 2400×1080 görsel gönderirse görselden).
 - **Etkisiz ödüller:** VIP ve tebeşir gerçek etki kazanacak.
-- **780×360'ta Gizemli Kartlar düğmeleri:** kenara yapışık, düzeltilecek.
+- **780×360'ta Gizemli Kartlar düğmeleri** kenara yapışık.
 
-**4. Teknik sıra (Aşama 1)**
-- **1-10** bütçe kontrolleri: bellek, APK boyutu, açılış süresi sınırları testlere bağlanır.
-- **1-04** metinler tek yerde: bütün oyun 6 dile çevrilebilir olur (şu an sadece giriş ekranları).
-- **1-05** CSS ayrı dosyaya.
-- Eski ekranlardaki `inset` kullanımı da temizlenecek (WebView < 87 riski).
+**8. Teknik sıra (Aşama 1)**
+- **1-10** bütçe kontrolleri (bellek, APK boyutu, açılış süresi testleri) · **1-04** bütün metinler 6 dile · **1-05** CSS ayrı dosya · eski ekranlarda `inset` temizliği (WebView < 87).
 
-**5. Büyük aşamalar** (ayrıntı `docs/YOL_HARITASI.md`)
-- **2.** Giriş ve bulut kayıt (Hetzner; Firebase'in rolü önce konuşulacak).
-- **3.** Ekonomi sunucuda (yedek koduyla bakiye değiştirme açığı burada kapanır).
-- **4.** Online 1'e 1.
-- **5.** Gelir: AdMob reklam, Google Play ödeme (TL paketleri açılır).
-- **6.** Play Store hazırlığı: imza, mağaza sayfası, 512 simge hazır (`docs/magaza/`), isim kontrolü (TÜRKPATENT/WIPO).
-- **7.** Kapalı test (12 kişi, 14 gün) → **8.** Türkiye'de yumuşak çıkış → **9.** Global.
+**9. Büyük aşamalar** (ayrıntı `docs/YOL_HARITASI.md`)
+- **2.** Giriş ve bulut kayıt (Hetzner; Firebase'in rolü konuşulacak) · **3.** Ekonomi sunucuda (yedek koduyla bakiye açığı kapanır) · **4.** Online 1'e 1 · **5.** Gelir: AdMob + Google Play ödeme · **6.** Play Store hazırlığı (imza, mağaza sayfası, isim kontrolü TÜRKPATENT/WIPO) · **7.** Kapalı test (12 kişi, 14 gün) · **8.** Türkiye'de yumuşak çıkış · **9.** Global.
 
-- Görev görev ayrıntı: `GOREV_HARITASI.md` → "Sıradaki görev — NEREDE KALDIK".
-
-**G-05 · Yeni ana ekran — ✅ surum-79.** Bekleyen: Görevler ve Başarılar menüden kalktı (yeri Furkan'a sorulacak); 10 Top, Snooker, 3 Bant, Klan, Arena Pass "yakında".
-- **Görsel ölçü kararı (2 Aralık):** yeni görseller **2400×1080** (Furkan'ın telefonu 20:9). Kart 408×374, kaydırma düğmesi 450×100, büyük düğme 500×140, küçük simge 160×160, para simgesi 256×256, sandık/avatar 512×512, masa 2400×1200, ıstaka 2400×120, simge 1024×1024, Play tanıtım 1024×500. Önemli öğeler kenardan 120 px içeride. **Görseller asla gerilmez/sıkıştırılmaz.**
-
-**G-06 · Ana ekran kart kenarları — ✅ surum-81.**
-
-**G-07 · Kartlar kayarken tam renk — ✅ surum-82.**
-
-**V-1 · Video 1 (3 Aralık, ✅ surum-84)** — kareler `docs/bekleyen_gorseller/video1/`. 17,6 sn, gerçek snooker masası.
-- Her vuruştan önce köşede falso göstergesi (beyaz daire + artı + kırmızı nokta).
-- 1) Nokta üstte: takip vuruşu (beyaz hedefin arkasından cebe gider). 2) Nokta sol-üst: beyaz top **kavisli yol** çizip aradaki kırmızı topun yanından dolanarak uzaktaki siyaha/cebe gider (kesikli kavis gösteriliyor). 3) Nokta sol-alt: beyaz bant boyunca kavis çizip köşedeki siyahı cebe sokar.
-- Yani istenen: **yan falso + yükseltilmiş istaka ile kavisli vuruş (swerve/massé)**. Bizim motorda wz şu an sadece bantta etkili; düz yolda kavis yok → kayma sırasında wz'ye bağlı yan ivme eklenecek ve nişan çizgisi bu kavisi gösterecek.
-
-**V-2 · Video 2 (3 Aralık, ✅ surum-84)** — kareler `docs/bekleyen_gorseller/video2/`. 16,5 sn.
-- Aynı konu: **kavisli vuruş**. Beyaz, hedef (siyah) ile arasındaki engel topu (14 / siyah) düz çizgide olduğu halde topun yanından dolanıp hedefi cebe sokuyor.
-- Falso göstergesi: kesikli daire + artı, kırmızı nokta **sağ altta** (alt + sağ falso), istaka kısa ve sert çekilip ("pull back shortly and spike") vuruluyor.
-- Kavis **düz beyaz çizgiyle** gösteriliyor (kesikli değil): önce yana açılıp sonra geri kıvrılan yay.
-
-**V-3 · Video 3 (3 Aralık, ✅ surum-84)** — kareler `docs/bekleyen_gorseller/video3/`. 18,6 sn, mavi çuhalı pool masası.
-- **Massé vuruşu:** istaka neredeyse **dik** tutulup topa yukarıdan vuruluyor. 1) Bant dibindeki beyaz önce uzaklaşıyor, büyük bir yay çizip geri dönüyor. 2) Köşe cebin ağzındaki kırmızının yanındaki beyaz dik istakayla vuruluyor; dışarı açılıp **U çizerek geri geliyor** ve kırmızıyı cebe sokuyor. 3) Yatık istakayla normal vuruşla karşılaştırma.
-- Bizde istaka yüksekliği (açısı) ayarı yok → V-1/V-2 kavisi ve V-3 massé için falso penceresine **istaka yüksekliği** gerekebilir (düz 0° … dik ~80°); yükseldikçe yan falsonun kavis etkisi büyür. Furkan'ın açıklaması bekleniyor.
+### Tamamlanan görsel/video işleri (kayıt)
+- **G-05** yeni ana ekran ✅ surum-79/80 · **G-06** kart kenarları ✅ surum-81 · **G-07** kayarken tam renk ✅ surum-82.
+- **V-1/V-2/V-3** referans videolar (kavis, massé, güçlü geri) ✅ surum-84 — kareler `docs/bekleyen_gorseller/video1-3/`.
 
 ### Furkan'dan beklenen cevaplar
-- **G-04 simge: A mı B mi?** (en acil)
-- **Hangi düğmeler çalışmadı?** son sürümü kurup denesin; çalışmayan varsa ekran adı + düğme adı + Hakkında'daki hata raporu (WebView sürümü önemli).
-- **Masalar satılık olsun mu?** Şu an 13 masanın hepsi bedava.
-- **İki APK** (test ve yayın) aynı paket adıyla üst üste kuruluyor; ikisini yan yana istiyor mu?
-- **Yayın APK'sında** çip sayacına dokununca mağaza açılsın mı?
-- **Eski mor ekranlar** (10 ekran, liste aşağıda) için yeni görsel gönderecek mi?
-- **Firebase** kullanılacak mı (sunucu Hetzner; konuşulacak).
+- **Özel falso arayüzü** için görsel (F-01).
+- **Yeni amblem** (G-04).
+- **Görevler / Başarılar / Günlük Sandık / Özel Teklif** yeni ana ekranda nereye?
+- Telefonda **fizik hissi**: geri çekme, takip, kavis, güç, durma süresi yeterli mi?
+- **Masalar satılık olsun mu?** (13 masanın hepsi bedava.)
+- **İki APK** (test/yayın) aynı paket adıyla üst üste kuruluyor; yan yana mı istenir?
+- **Eski mor ekranlar** için yeni görsel gelecek mi? · **Firebase** kullanılacak mı?
 
 ### Denetçinin eksikler listesi (surum-77 taraması)
 - **Sadece "yakında" mesajı veren düğmeler:** VIP, Arkadaşlar, Google/Facebook/Apple girişi, Şifremi Unuttum (e-posta), Lig'deki Arkadaş/Ülke/Dünya sekmeleri, Hesap bağla, yayında TL paketleri. → Sunucu (Hetzner) ve ödeme gelince çalışacak.
-- **Aynı yere giden düğmeler:** Lig ve Sezon; Gelişim ve Profil; Mağaza ve Özel Teklif.
-- **Adıyla tam uyuşmayan hedefler:** Arkadaşla Oyna → eski "Özel Oyun" ekranı.
+- **Aynı yere giden düğmeler:** (yeni ana ekranda) Ligler ve Sıralama.
+- **Adıyla tam uyuşmayan hedefler:** Arkadaşlar → eski "Özel Oyun" ekranı (2 kişilik, 9 Top, kılavuzsuz).
 - **Eski mor tasarımda kalan ekranlar** (yeni mavi/3B görsellerle uyumsuz): ödül penceresi (showLoot), Günlük Hazine, Çark, Gizemli Kartlar, Görevler, Başarımlar, Gelen Kutusu, Altın Atış, Hediyeler paneli, Profil. Eski mağaza G-03 ile kapandı.
 - **Etkisiz ödüller:** VIP ve tebeşir sadece kayda yazılıyor.
 - **Dil:** sadece giriş ekranları çevrili (1-04 ile çözülecek).
@@ -520,7 +523,8 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **780×360 ekranda** Gizemli Kartlar düğmeleri kenara yapışık.
 
 ### Denetçi alt ajan
-- surum-77 denetimini, 27 Kasım'da G-01/G-02/G-03 hazırlık taramasını ve onaylarını yaptı. **Kapatılmadı**; K-00'da aynı ajan devam edecek (token tasarrufu: sadece değişen kısım, kısa rapor). Furkan'a haber vermeden kapatılmaz.
+- surum-77 denetimini, 27 Kasım'da G-01/G-02/G-03 hazırlık taramasını ve onaylarını yaptı. O ajan önceki sohbette kaldı; yeni sohbette yeniden başlatılır.
+- surum-79…84 (2–3 Aralık) token tasarrufu için denetçisiz yapıldı; kontrol gerçek dokunuş testleri, fizik ölçüm testleri (`test_fizik`) ve ekran görüntüleriyle. K-00 ve büyük işlerde denetçi yeniden çalıştırılır.
 
 ### Büyük plan (ayrıntı `docs/YOL_HARITASI.md`)
 - **0.** Kararlar (çoğu verildi) · **G.** Görsel paketi · **K.** Kalite ve profesyonellik
