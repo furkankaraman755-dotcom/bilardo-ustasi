@@ -482,6 +482,11 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - 1) Nokta üstte: takip vuruşu (beyaz hedefin arkasından cebe gider). 2) Nokta sol-üst: beyaz top **kavisli yol** çizip aradaki kırmızı topun yanından dolanarak uzaktaki siyaha/cebe gider (kesikli kavis gösteriliyor). 3) Nokta sol-alt: beyaz bant boyunca kavis çizip köşedeki siyahı cebe sokar.
 - Yani istenen: **yan falso + yükseltilmiş istaka ile kavisli vuruş (swerve/massé)**. Bizim motorda wz şu an sadece bantta etkili; düz yolda kavis yok → kayma sırasında wz'ye bağlı yan ivme eklenecek ve nişan çizgisi bu kavisi gösterecek.
 
+**V-2 · Video 2 (3 Aralık, BEKLE)** — kareler `docs/bekleyen_gorseller/video2/`. 16,5 sn.
+- Aynı konu: **kavisli vuruş**. Beyaz, hedef (siyah) ile arasındaki engel topu (14 / siyah) düz çizgide olduğu halde topun yanından dolanıp hedefi cebe sokuyor.
+- Falso göstergesi: kesikli daire + artı, kırmızı nokta **sağ altta** (alt + sağ falso), istaka kısa ve sert çekilip ("pull back shortly and spike") vuruluyor.
+- Kavis **düz beyaz çizgiyle** gösteriliyor (kesikli değil): önce yana açılıp sonra geri kıvrılan yay.
+
 ### Furkan'dan beklenen cevaplar
 - **G-04 simge: A mı B mi?** (en acil)
 - **Hangi düğmeler çalışmadı?** son sürümü kurup denesin; çalışmayan varsa ekran adı + düğme adı + Hakkında'daki hata raporu (WebView sürümü önemli).
