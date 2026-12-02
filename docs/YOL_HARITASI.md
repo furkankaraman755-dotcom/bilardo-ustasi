@@ -284,3 +284,4 @@ Kozmetik dondurma burada kalkar.
 
 - 2 Aralık 2026 · **surum-79**: G-05 yeni ana ekran (kayan 7 mod kartı) ✅. Yeni görsel ölçüsü 2400×1080 (bkz. PROJE_NOTLARI Bölüm 7).
 - 3 Aralık 2026 · **surum-81**: fizik yenilendi (güç oran^1.8, gerçek falso, bant 0.85, 10 geçişli çarpışma) + G-06 ✅.
+- 3 Aralık 2026 · **surum-82**: çuha sürtünmesi +%15, G-07 ✅.

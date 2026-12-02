@@ -2549,7 +2549,7 @@ function pot(b){if(b.pot)return;b.pot=true;b.vx=b.vy=0;b.wx=b.wy=b.wz=0;shotPott
 const GEXP=1.8,P0=.016,pw2v=p=>p<=0?0:MAXV*(P0+(1-P0)*Math.pow(Math.min(100,p)/100,GEXP)),v2pw=v=>v<=0?0:100*Math.pow(Math.min(1,Math.max(0,(v/MAXV-P0)/(1-P0))),1/GEXP);
 // çuha sürtünmesi: sabit yuvarlanma direnci + hızla artan kısım (yavaş top yumuşak durur)
 // yuvarlanma direnci (sabit, gerçek çuhaya yakın) + hafif hız sönümü: toplar akıcı ilerler, sonunda yumuşakça durur
-const ROLL_RES=0.0065,LIN_DAMP=0.0045,STOP_V=0.035;
+const ROLL_RES=0.0065*1.15,LIN_DAMP=0.0045*1.15,STOP_V=0.035; /* surum-82: çuha sürtünmesi %15 arttı (toplar daha kısa sürede durur); kayma sürtünmesi MU_S/falso aynı */
 /* surum-81: yavaşladıkça direnç yumuşakça azalır, top aniden durmaz */
 const decel=v=>Math.max(0,v-(ROLL_RES*(.45+.55*Math.min(1,v/1.2))+v*LIN_DAMP));
 /* surum-81 falso fiziği: her topun 'yuvarlanma hızı' w (R·ω, hız biriminde) ve yan dönüşü wz var.
@@ -6010,13 +6010,15 @@ function swoosh(dir){try{
   o.connect(og).connect(out);o.start(t);o.stop(t+.22);}catch(_){}}
 function syncP(){if(!R.vp)return;const sl=R.vp.scrollLeft,p2=sl>STEP;R.sag.classList.toggle('off',p2);R.sol.classList.toggle('off',!p2);
   /* surum-81 (G-06): kartlar 5'li alanın dışına taşarken masa/ağacın üstünden geçer ve yumuşakça kaybolur; durunca sadece 5 kart görünür */
-  R.vp.querySelectorAll('.m7c').forEach((c,i)=>{const l=120+i*STEP-sl,r=l+408,out=Math.max(0,120-l)+Math.max(0,r-2280);c.style.opacity=Math.max(0,1-out/300).toFixed(3);});}
+  /* surum-82 (G-07): kayarken bütün kartlar tam renk; dururken 5'li alanın tamamen dışındakiler gizli (6. kartın ucu görünmez) */
+  R.vp.querySelectorAll('.m7c').forEach((c,i)=>{const l=120+i*STEP-sl,r=l+408,out=Math.max(0,120-l)+Math.max(0,r-2280);c.style.opacity=rest7&&out>=400?'0':'1';});}
+let rest7=true;
 /* telefonda kaydırma yarıda kalırsa en yakın durağa oturt */
 let touching=false,idleT=0;
-function settle(){if(!R.vp||touching||anim)return;const sl=R.vp.scrollLeft;if(Math.abs(sl)<1||Math.abs(sl-END)<1)return;slide(sl>END/2?END:0);}
+function settle(){if(!R.vp||touching||anim)return;const sl=R.vp.scrollLeft;if(Math.abs(sl)<1||Math.abs(sl-END)<1){rest7=true;syncP();return;}slide(sl>END/2?END:0);}
 function slide(to){const vp=R.vp;cancelAnimationFrame(raf);const from=vp.scrollLeft,max=vp.scrollWidth-vp.clientWidth;to=Math.max(0,Math.min(max,to));
-  const t0=performance.now(),D=750,ease=t=>1-Math.pow(1-t,5);vp.style.scrollSnapType='none';anim=true;
-  const step=n=>{const t=Math.min(1,(n-t0)/D);vp.scrollLeft=from+(to-from)*ease(t);if(t<1)raf=requestAnimationFrame(step);else{vp.style.scrollSnapType='x mandatory';anim=false;sl0=vp.scrollLeft;syncP();}};
+  const t0=performance.now(),D=750,ease=t=>1-Math.pow(1-t,5);vp.style.scrollSnapType='none';anim=true;rest7=false;syncP();
+  const step=n=>{const t=Math.min(1,(n-t0)/D);vp.scrollLeft=from+(to-from)*ease(t);if(t<1)raf=requestAnimationFrame(step);else{vp.style.scrollSnapType='x mandatory';anim=false;sl0=vp.scrollLeft;rest7=true;syncP();}};
   raf=requestAnimationFrame(step);}
 function go7(to){if(!R.vp)return;const d=to-R.vp.scrollLeft;if(Math.abs(d)>5)swoosh(d>0?1:-1);slide(to);}
 const soon=n=>()=>toast(V,n+' yakında geliyor!');
@@ -6042,7 +6044,7 @@ function build7(){
   const vp=el('div','m7vp');R.vp=vp;V.append(vp);
   MODES.forEach(([n,f],i)=>{const b=el('button','m7c');b.setAttribute('aria-label',n);b.innerHTML=`<img src="${I7.c[i]}" alt="" draggable="false">`;
     b.onclick=e=>{e.stopPropagation();try{ensureAudio();play('click',.4,1.4);}catch(_){}try{f();}catch(er){try{bbaLog(er,'menü7 '+n);}catch(_){}}};vp.append(b);});
-  vp.addEventListener('scroll',()=>{syncP();clearTimeout(idleT);idleT=setTimeout(settle,140);if(anim)return;const v=vp.scrollLeft;if(Math.abs(v-sl0)>25){swoosh(v>sl0?1:-1);sl0=v;}clearTimeout(sT);sT=setTimeout(()=>{sl0=vp.scrollLeft;},160);},{passive:true});
+  vp.addEventListener('scroll',()=>{if(!(anim===false&&rest7&&(Math.abs(vp.scrollLeft)<1||Math.abs(vp.scrollLeft-END)<1)))rest7=false;syncP();clearTimeout(idleT);idleT=setTimeout(settle,140);if(anim)return;const v=vp.scrollLeft;if(Math.abs(v-sl0)>25){swoosh(v>sl0?1:-1);sl0=v;}clearTimeout(sT);sT=setTimeout(()=>{sl0=vp.scrollLeft;},160);},{passive:true});
   vp.addEventListener('touchstart',()=>{touching=true;cancelAnimationFrame(raf);anim=false;vp.style.scrollSnapType='x mandatory';},{passive:true});
   const tEnd=()=>{touching=false;clearTimeout(idleT);idleT=setTimeout(settle,160);};vp.addEventListener('touchend',tEnd,{passive:true});vp.addEventListener('touchcancel',tEnd,{passive:true});
   R.sag=hot(V,1830,730,450,101,'Sağa Kaydırın',()=>go7(END),50);R.sag.classList.add('m7p');R.sag.innerHTML=`<img src="${I7.sag}" alt="">`;

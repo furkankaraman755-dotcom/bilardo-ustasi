@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-81** (yeni fizik + G-06) · Bekleyen: **G-04** (Furkan yeni amblem gönderecek), sonra **K-00** (bkz. Bölüm 7)
+Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-82** (çuha +%15, G-07) · Bekleyen: **G-04** (Furkan yeni amblem gönderecek), sonra **K-00** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -354,6 +354,10 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **G-06:** kart penceresi ekran genişliğinde; kartlar 5'li alanın dışına çıkarken masa/ağacın üstünden geçip yumuşakça kayboluyor (durunca sadece 5 kart). Telefonda yarıda kalan kaydırma en yakın durağa oturuyor.
 - Test: `tests/test_fizik.py` (geri çekme, takip, yan falso açısı, düşük güç, açılış dağılımı, eğri). Toplam 48.
 
+### 3 Aralık — surum-82
+- Çuha sürtünmesi %15 arttı: `ROLL_RES` ve `LIN_DAMP` ×1.15 (kayma/falso `MU_S`, nişan aynı). Yapay zekâ aynı `decel`i kullandığı için güç hesabı kendiliğinden uyumlu.
+- G-07: kartlar kayarken tam renk (saydamlık kalktı); dururken (`rest7`) 5'li alanın tamamen dışındaki kartlar gizli.
+
 ### 30 Kasım — Token tasarrufu kuralı
 - Furkan: haftalık kullanım hakkı çabuk bitiyor. Kalıcı kural (Bölüm 1, madde 12): tasarruf et ama işi asla kötü yapma. Claude'un hafızasına da yazıldı.
 - K-00 büyük ve pahalı bir iş; Furkan'a haftalık hak yenilenince yapılması önerildi.
@@ -466,7 +470,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 **G-06 · Ana ekran kart kenarları — ✅ surum-81.**
 
-**G-07 · Kartlar kayarken soluk olmasın (3 Aralık, BEKLE)** — surum-81'de 5'li alanın dışına çıkan kart saydamlaşıyor (`syncP` opacity). Furkan: kutu kayarken de tam renginde olsun. Yapılacak: opacity kaldırılır, kartlar tam renkle ekran kenarına kadar kayar. Dikkat: durunca 6. kartın ucu (x 2310–2400) görünmesin → durakta 5'li alanın tamamen dışındaki kartlar gizlenir, kayma başlayınca tam renkle görünür.
+**G-07 · Kartlar kayarken tam renk — ✅ surum-82.**
 
 ### Furkan'dan beklenen cevaplar
 - **G-04 simge: A mı B mi?** (en acil)
