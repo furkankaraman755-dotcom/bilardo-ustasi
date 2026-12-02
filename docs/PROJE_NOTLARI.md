@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 27 Kasım 2026 · Son sürüm: **surum-78** · Sıradaki iş: **K-00 Profesyonellik denetimi** (bkz. Bölüm 7)
+Son güncelleme: 2 Aralık 2026 · Son sürüm: **surum-78** · Bekleyen: **G-04** (Furkan'ın A/B seçimi), sonra **K-00** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -45,8 +45,8 @@ Son güncelleme: 27 Kasım 2026 · Son sürüm: **surum-78** · Sıradaki iş: *
 8. Furkan görsel üretir (kendi yapay zekâ aracıyla). Claude resim üretmez; görselleri oyuna yerleştirir, temizler, parçalar ve hizalar.
 9. Büyük işlerde **denetçi alt ajan** çalışır, işi adım adım izler, hata görünce uyarır. **Denetçi Furkan'a haber verilmeden asla kapatılmaz;** görevi bitince Furkan'a söylenir.
 10. "✅ işareti yetmez": görev bitti demek, oyunun o kısmının **eksiksiz ve profesyonel** olması demek (AŞAMA K bunun için var).
-12. **Token tasarrufu (30.11.2026):** kısa cevap; denetçi ajan sadece büyük işlerde ve Furkan izin verirse; az ekran görüntüsü; sadece ilgili testler (tam takım CI'da).
 11. Her işten sonra: test → commit → push → CI (`surum-N`) → indirme bağlantısı. Sonra bu defter ve `YOL_HARITASI.md` güncellenir. Başka sohbet de çalışıyor olabilir: işe başlamadan `git pull`.
+12. **Token tasarrufu (30.11.2026, kalıcı):** kısa cevap, gereksiz tekrar yok (aynı dosyayı tekrar tekrar okuma yok, az ekran görüntüsü), alt ajanlara sadece değişen kısım verilir ve kısa rapor istenir. **Ama iş asla kötü yapılmaz:** test, denetçi onayı ve kalite kontrolünden ödün verilmez. Tam test takımı CI'da çalışır.
 
 ---
 
@@ -326,6 +326,15 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
   - Play Store için `docs/magaza/play_ikon_512.png`.
 - Testler: 45 (yeni: Efsane Sandıklar toplama, eski mağaza kapalı, pot görseli/miktarı, simge boyutları).
 
+### 27 Kasım (gece) — Simge yanlış çıktı (G-04, beklemede)
+- Furkan surum-78'i telefona kurdu: simge, lacivert dairenin içinde küçük bir amblem olarak görünüyor (telefonu simgeyi daire olarak kesiyor). Ben çerçeve kesilmesin diye amblemi 54 dp'ye küçültüp lacivert zemine koymuştum → yanlış.
+- Furkan: "Bu uygulama amblemi olacak, yanlış yapmışsın." Gönderdiği amblem öncekiyle piksel piksel aynı (görsel doğru, yerleştirme yanlış).
+- İki seçenek hazırlanıp gösterildi: **A** amblemin tamamı daireyi doldurur (gümüş çerçeve kenarda ince görünür, köşeleri kesilir) · **B** biraz yakın çekim (çerçeve neredeyse yok, 8 topu ve yazı daha büyük). Furkan'ın seçimi bekleniyor.
+
+### 30 Kasım — Token tasarrufu kuralı
+- Furkan: haftalık kullanım hakkı çabuk bitiyor. Kalıcı kural (Bölüm 1, madde 12): tasarruf et ama işi asla kötü yapma. Claude'un hafızasına da yazıldı.
+- K-00 büyük ve pahalı bir iş; Furkan'a haftalık hak yenilenince yapılması önerildi.
+
 ---
 
 ## BÖLÜM 4 — Oyunun içeriği (surum-78 itibarıyla)
@@ -386,19 +395,57 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
-**Sıradaki işler (27 Kasım, surum-78'den sonra):**
-1. **K-00 Profesyonellik denetimi** (oyun 8 Ball Pool ile ekran ekran karşılaştırılır → ekran görüntülü eksikler listesi → K görevleri).
-2. Teknik sıra: **1-10** (bütçe kontrolleri) → **1-04** (metinleri tek yerde topla; bütün oyun 6 dile çevrilebilsin) → **1-05** (CSS'i ayır). Son biten: 1-03 / surum-75.
-3. Görseller (Faz G) Furkan gönderince araya alınır. (G-01, G-02, G-03 surum-78'de bitti.)
-   - **Bekleyen: G-04** — telefon simgesi yanlış: surum-78'de amblem lacivert dairenin içinde küçük kaldı. Furkan simgenin amblemin kendisi olmasını istiyor (tam dolduracak). Başlamadan sorulacak: dairede çerçeve köşeleri kesilsin mi?
-- Ayrıntı: `GOREV_HARITASI.md` → "Sıradaki görev — NEREDE KALDIK".
+**Sıra (2 Aralık itibarıyla):**
+
+**1. G-04 · Uygulama simgesini düzelt** (küçük iş, ilk bu)
+- Furkan "A" ya da "B" diyecek. Sonra:
+  - Uyarlanabilir simge: ön plan ve arka plan katmanı **amblemin kendisi**, görünür alanı tam kaplar; lacivert zemin kalkar.
+  - Eski Android simgeleri (`ic_launcher`, `ic_launcher_round`) de tam amblem.
+  - `native/res/mipmap-*` ve `mipmap-anydpi-v26` güncellenir; `test_v6.py`'deki simge testi yeni düzene göre değişir.
+- Telefonda kontrol: ana ekran, uygulama listesi, Uygulama bilgisi. **Son onay Furkan'ın.**
+
+**2. K-00 · Profesyonellik denetimi** (büyük iş; Furkan'ın haftalık hakkı yeterliyken)
+- Oyun 8 Ball Pool ile ekran ekran karşılaştırılır. Başlıklar:
+  - Oynanış hissi: nişan, güç, falso, ses, vuruş anı.
+  - Ekran tutarlılığı: hangi ekranlar yeni görsellerden, hangileri eski mor.
+  - Canlılık: geçişler, düğme tepkisi, kutlama, müzik.
+  - İlk 5 dakika: eğitim var mı.
+  - Ucuz telefonda akıcılık.
+  - Ekonomi dengesi ve mağaza vitrini.
+- Her madde puanlanır: 🔴 amatör / 🟡 idare eder / 🟢 profesyonel.
+- Çıktı `docs/KALITE_DENETIMI.md`. Eksikler K-01, K-02… görevleri olur.
+- Denetçi bağımsız göz olarak kullanılır (token tasarrufuyla: sadece ilgili kısım).
+
+**3. K görevleri** — K-00'ın çıkardığı sırayla. En olası ilkler:
+- **Eski mor ekranlar:** ödül penceresi, Günlük Hazine, Çark, Gizemli Kartlar, Görevler, Başarımlar, Gelen Kutusu, Altın Atış, Hediyeler paneli, Profil. Yeni mavi tasarıma geçecek; Furkan görsel gönderirse görselden yapılır.
+- **Aynı yere giden düğmeler:** Lig/Sezon, Gelişim/Profil, Mağaza/Özel Teklif. Her biri kendi işini yapacak.
+- **Etkisiz ödüller:** VIP ve tebeşir gerçek etki kazanacak.
+- **780×360'ta Gizemli Kartlar düğmeleri:** kenara yapışık, düzeltilecek.
+
+**4. Teknik sıra (Aşama 1)**
+- **1-10** bütçe kontrolleri: bellek, APK boyutu, açılış süresi sınırları testlere bağlanır.
+- **1-04** metinler tek yerde: bütün oyun 6 dile çevrilebilir olur (şu an sadece giriş ekranları).
+- **1-05** CSS ayrı dosyaya.
+- Eski ekranlardaki `inset` kullanımı da temizlenecek (WebView < 87 riski).
+
+**5. Büyük aşamalar** (ayrıntı `docs/YOL_HARITASI.md`)
+- **2.** Giriş ve bulut kayıt (Hetzner; Firebase'in rolü önce konuşulacak).
+- **3.** Ekonomi sunucuda (yedek koduyla bakiye değiştirme açığı burada kapanır).
+- **4.** Online 1'e 1.
+- **5.** Gelir: AdMob reklam, Google Play ödeme (TL paketleri açılır).
+- **6.** Play Store hazırlığı: imza, mağaza sayfası, 512 simge hazır (`docs/magaza/`), isim kontrolü (TÜRKPATENT/WIPO).
+- **7.** Kapalı test (12 kişi, 14 gün) → **8.** Türkiye'de yumuşak çıkış → **9.** Global.
+
+- Görev görev ayrıntı: `GOREV_HARITASI.md` → "Sıradaki görev — NEREDE KALDIK".
 
 ### Furkan'dan beklenen cevaplar
-- **Hangi düğmeler çalışmadı?** surum-77'yi kurup denesin; çalışmayan varsa ekran adı + düğme adı + Hakkında'daki hata raporu (WebView sürümü önemli).
+- **G-04 simge: A mı B mi?** (en acil)
+- **Hangi düğmeler çalışmadı?** son sürümü kurup denesin; çalışmayan varsa ekran adı + düğme adı + Hakkında'daki hata raporu (WebView sürümü önemli).
 - **Masalar satılık olsun mu?** Şu an 13 masanın hepsi bedava.
 - **İki APK** (test ve yayın) aynı paket adıyla üst üste kuruluyor; ikisini yan yana istiyor mu?
 - **Yayın APK'sında** çip sayacına dokununca mağaza açılsın mı?
-- **Eski mor ekranlar** (9 ekran) için yeni görsel gönderecek mi?
+- **Eski mor ekranlar** (10 ekran, liste aşağıda) için yeni görsel gönderecek mi?
+- **Firebase** kullanılacak mı (sunucu Hetzner; konuşulacak).
 
 ### Denetçinin eksikler listesi (surum-77 taraması)
 - **Sadece "yakında" mesajı veren düğmeler:** VIP, Arkadaşlar, Google/Facebook/Apple girişi, Şifremi Unuttum (e-posta), Lig'deki Arkadaş/Ülke/Dünya sekmeleri, Hesap bağla, yayında TL paketleri. → Sunucu (Hetzner) ve ödeme gelince çalışacak.
@@ -412,7 +459,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **780×360 ekranda** Gizemli Kartlar düğmeleri kenara yapışık.
 
 ### Denetçi alt ajan
-- surum-77 denetimini, 27 Kasım'da G-01/G-02/G-03 hazırlık taramasını ve onaylarını yaptı. **Kapatılmadı**; K-00'da aynı ajan devam edecek. Furkan'a haber vermeden kapatılmaz.
+- surum-77 denetimini, 27 Kasım'da G-01/G-02/G-03 hazırlık taramasını ve onaylarını yaptı. **Kapatılmadı**; K-00'da aynı ajan devam edecek (token tasarrufu: sadece değişen kısım, kısa rapor). Furkan'a haber vermeden kapatılmaz.
 
 ### Büyük plan (ayrıntı `docs/YOL_HARITASI.md`)
 - **0.** Kararlar (çoğu verildi) · **G.** Görsel paketi · **K.** Kalite ve profesyonellik
@@ -423,7 +470,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ### Her sürümde izlenen yol
 1. `git pull`; istenen iş yapılır (başka ayar bozulmaz).
-2. Testler: eski + yeni testler; düğmeler gerçek dokunuşla; ekran görüntüsüyle kontrol. Büyük işlerde denetçi onayı.
+2. Testler: değişen kısmın testleri yerelde, tam takım CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
 3. Commit → push → CI → `surum-N`.
 4. Furkan'a: indirme bağlantısı (test + yayın APK), kısa değişiklik listesi.
 5. `PROJE_NOTLARI.md`, `YOL_HARITASI.md` ve `GOREV_HARITASI.md` güncellenir.

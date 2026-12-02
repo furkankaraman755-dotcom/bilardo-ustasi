@@ -488,7 +488,7 @@ Claude kod yazarken Furkan bunları hazırlayabilir. Böylece hiçbir aşama bek
 ## Sıradaki görev — NEREDE KALDIK (27.11.2026)
 - **Durum:** Furkan "devam et" dedi (27.11.2026 20:28). G-03 → G-01 → G-02 yapıldı, surum-78 yayınlandı.
 - **Yeni not (27.11.2026 21:26):** Uygulama simgesi yanlış (amblem küçük, lacivert dairede) → **G-04**. Furkan "bekle" dedi.
-- **Sıradaki iş: K-00 Profesyonellik denetimi** (yukarıda, AŞAMA K). Sonuçlarına göre K görevleri haritaya yerleştirilir.
+- **Önce G-04** (Furkan A/B seçimini bekliyor), **sonra K-00 Profesyonellik denetimi** (yukarıda, AŞAMA K). Sonuçlarına göre K görevleri haritaya yerleştirilir.
 - **Ondan sonra kaldığımız teknik sıra:** 1-10 (bütçe kontrolleri) → 1-04 (metinleri tek yerde topla) → 1-05 (CSS'i ayır). Son biten: 1-03 / surum-75.
 - **Furkan'ın vereceği kararlar** (denetçinin surum-75 notları):
   1. 13 masa yayında da herkese bedava. Satılık mı olsun?
@@ -500,6 +500,7 @@ Claude kod yazarken Furkan bunları hazırlayabilir. Böylece hiçbir aşama bek
 - **Sunucu kararı (Furkan, 26.11.2026):** Oyun sunucusu **Hetzner**'de olacak. Firebase'in de kullanılıp kullanılmayacağı sonra konuşulacak. Aşama 3–5 bu karara göre yeniden düzenlenecek.
 
 ## Değişiklik günlüğü
+- 02.12.2026 — Not defteri güncellendi; token tasarrufu kuralı (30.11) eklendi. Sıra: G-04 → K-00 → K görevleri → 1-10 → 1-04 → 1-05.
 - 27.11.2026 21:26 — G-04 eklendi (simge amblemin kendisi olmalı; surum-78'deki küçük/lacivert daire yanlış). Beklemede.
 - 27.11.2026 — surum-78: G-01 ✅ (pot çipi yeni görsel), G-02 ✅ (amblem + giriş efekti + Android simgeleri), G-03 ✅ (Efsane Sandıklar yeni ekran; eski mor mağazaya bütün yollar kapandı; sandık yuvaları yeni ekranda — yeni menüde hiç yoktu, denetçi buldu).
 - 26.11.2026 21:13 — G-03 eklendi (ödül alırken eski mor mağaza; eski sekme çubuğu CSS hatası bulundu). Beklemede.
