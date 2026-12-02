@@ -466,6 +466,8 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 **G-06 · Ana ekran kart kenarları — ✅ surum-81.**
 
+**G-07 · Kartlar kayarken soluk olmasın (3 Aralık, BEKLE)** — surum-81'de 5'li alanın dışına çıkan kart saydamlaşıyor (`syncP` opacity). Furkan: kutu kayarken de tam renginde olsun. Yapılacak: opacity kaldırılır, kartlar tam renkle ekran kenarına kadar kayar. Dikkat: durunca 6. kartın ucu (x 2310–2400) görünmesin → durakta 5'li alanın tamamen dışındaki kartlar gizlenir, kayma başlayınca tam renkle görünür.
+
 ### Furkan'dan beklenen cevaplar
 - **G-04 simge: A mı B mi?** (en acil)
 - **Hangi düğmeler çalışmadı?** son sürümü kurup denesin; çalışmayan varsa ekran adı + düğme adı + Hakkında'daki hata raporu (WebView sürümü önemli).
