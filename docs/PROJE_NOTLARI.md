@@ -477,6 +477,11 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 **G-07 · Kartlar kayarken tam renk — ✅ surum-82.**
 
+**V-1 · Video 1 (3 Aralık, BEKLE — 3 video + açıklama gelecek, sonra "başla")** — kareler `docs/bekleyen_gorseller/video1/`. 17,6 sn, gerçek snooker masası.
+- Her vuruştan önce köşede falso göstergesi (beyaz daire + artı + kırmızı nokta).
+- 1) Nokta üstte: takip vuruşu (beyaz hedefin arkasından cebe gider). 2) Nokta sol-üst: beyaz top **kavisli yol** çizip aradaki kırmızı topun yanından dolanarak uzaktaki siyaha/cebe gider (kesikli kavis gösteriliyor). 3) Nokta sol-alt: beyaz bant boyunca kavis çizip köşedeki siyahı cebe sokar.
+- Yani istenen: **yan falso + yükseltilmiş istaka ile kavisli vuruş (swerve/massé)**. Bizim motorda wz şu an sadece bantta etkili; düz yolda kavis yok → kayma sırasında wz'ye bağlı yan ivme eklenecek ve nişan çizgisi bu kavisi gösterecek.
+
 ### Furkan'dan beklenen cevaplar
 - **G-04 simge: A mı B mi?** (en acil)
 - **Hangi düğmeler çalışmadı?** son sürümü kurup denesin; çalışmayan varsa ekran adı + düğme adı + Hakkında'daki hata raporu (WebView sürümü önemli).
