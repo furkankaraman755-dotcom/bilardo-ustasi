@@ -3,7 +3,7 @@ from conftest import no_errors
 
 SIM = r"""((cfg)=>{
  startGame('2p');
- const run=()=>{let n=0;while(n<3000){let vm=0;for(const b of balls)if(!b.pot)vm=Math.max(vm,Math.abs(b.vx)+Math.abs(b.vy));const ns=Math.max(10,Math.min(40,Math.ceil(vm/2.2)));for(let i=0;i<ns;i++)physStep(1/ns);n++;if(!friction())break;}return n;};
+ const run=()=>{let n=0;while(n<3000){n++;if(!stepFrame())break;}return n;}; /* surum-90: oyunla aynı sabit adım */
  const out={};
  // 1) açılış %100
  aim=0;power=100;spinX=0;spinY=0;cue.x=TW*.25;cue.y=TH/2;strikeAt=0;shoot();let fr=run();
@@ -32,7 +32,7 @@ def test_fizik_falso_guc_bant_acilis(game):
     assert r['bank_left'] - r['bank_none'] >= 6 and r['bank_none'] - r['bank_right'] >= 4, r  # yan falso sekme açısını değiştirir
     assert r['low5'][0] - 190 >= 8 and r['low20'][0] > r['low5'][0] + 40, r  # düşük güç: hassas ama hissedilir
     assert r['break']['spread'] >= 10, r['break']      # %100 açılış üçgeni dağıtır
-    assert g.js("[pw2v(50)/pw2v(100)<0.32, Math.abs(v2pw(pw2v(37))-37)<0.01, CUSH_E]") == [True, True, 0.85]
+    assert g.js("[pw2v(50)/pw2v(100)<0.32, Math.abs(v2pw(pw2v(37))-37)<0.01, CUSH_E]") == [True, True, 0.78]
     no_errors(g)
 
 

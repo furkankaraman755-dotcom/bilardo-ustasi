@@ -2363,23 +2363,44 @@ const CUSH=(()=>{const S=[];
     S.push([cx+ix*CJ,cy,cx+ix*12.4,cy-iy*CW],[cx,cy+iy*CJ,cx-ix*CW,cy+iy*12.4]);}
   for(const cy of [0,TH]){const o=cy?1:-1;S.push([TW/2-SJ,cy,TW/2-19.8,cy+o*CW],[TW/2+SJ,cy,TW/2+19.8,cy+o*CW]);}
   return S;})();
-function segHit(b,sg){
-  const ex=sg[2]-sg[0],ey=sg[3]-sg[1];let t=((b.x-sg[0])*ex+(b.y-sg[1])*ey)/(ex*ex+ey*ey);t=t<0?0:t>1?1:t;
-  const px=sg[0]+ex*t,py=sg[1]+ey*t,dx=b.x-px,dy=b.y-py,d2=dx*dx+dy*dy;
-  if(d2>=R*R||d2<1e-9)return;
-  const d=Math.sqrt(d2),nx=dx/d,ny=dy/d;b.x=px+nx*R;b.y=py+ny*R;
-  const vn=b.vx*nx+b.vy*ny;if(vn>=0)return;
-  side(b);cushBounce(b,nx,ny,vn);
-  sideKick(b,nx,ny);if(!_bbaSim)snd(-vn,600,.05);
+/* surum-90: BANT ÇARPIŞMASI — çarpışma çizgisi = çizilen bandın iç kenarı (CUSH, drawCushions aynı diziyi çizer).
+   Top merkezi çizgiye tam R uzaklıkta seker. Her parçanın masaya bakan normali önceden hesaplanır (CUSHN): işaretli uzaklık kullanılır,
+   böylece bandın içine giren top her zaman masaya doğru dışarı itilir (yanlış tarafa itilme yok). Uçlar (çene burnu) yuvarlak.
+   Aynı alt adımda birden çok temas varsa en derindeki önce çözülür; çift sekme olmaz. */
+const CUSHN=CUSH.map((sg,i)=>{const ex=sg[2]-sg[0],ey=sg[3]-sg[1],L=Math.hypot(ex,ey);let nx=-ey/L,ny=ex/L;
+  let tx=TW/2,ty=TH/2;if(i>=6){let best=1e9;for(const p of POCKETS){const d=Math.hypot(p.x-(sg[0]+sg[2])/2,p.y-(sg[1]+sg[3])/2);if(d<best){best=d;tx=p.x;ty=p.y;}}}
+  if((tx-sg[0])*nx+(ty-sg[1])*ny<0){nx=-nx;ny=-ny;}return {nx,ny,L,ux:ex/L,uy:ey/L,jaw:i>=6};});
+function segContact(b,i){ /* döner {pen,nx,ny,jaw} veya null; pen = içeri girme miktarı (>0) */
+  const sg=CUSH[i],N=CUSHN[i],rx=b.x-sg[0],ry=b.y-sg[1],u=rx*N.ux+ry*N.uy,sd=rx*N.nx+ry*N.ny;
+  if(sd<=-R||sd>=R+1e-9&&u>=0&&u<=N.L)return null;
+  if(u>=0&&u<=N.L){if(sd>=R)return null;return {pen:R-sd,nx:N.nx,ny:N.ny,jaw:N.jaw};}
+  if(sd<0)return null; /* bandın arkası: uç bölgesi değil */
+  const ex=u<0?sg[0]:sg[2],ey=u<0?sg[1]:sg[3],dx=b.x-ex,dy=b.y-ey,d2=dx*dx+dy*dy;if(d2>=R*R||d2<1e-12)return null;
+  const d=Math.sqrt(d2);return {pen:R-d,nx:dx/d,ny:dy/d,jaw:true}; /* çene burnu: yumuşak */
 }
-/* surum-89: bant yansıması — geliş açısı = yansıma açısı (temas normaline göre ayna). Hız kaybı dik gelişte CUSH_E (0.85),
-   sıyırarak gelişte ~1 (eski normal 0.85 + bant boyu sürtünmesiyle aynı enerji). Yuvarlanan top yuvarlanarak döner (w de aynalanır),
-   böylece banttan sonra yol düz kalır. Yan falso (sideKick) ayrıca açıyı değiştirir. Nişan çizgisi de bu fonksiyonu kullanır. */
+function cushResolve(b,list){
+  for(let it=0;it<3;it++){let best=null;
+    for(const i of list){const c=segContact(b,i);if(c&&(!best||c.pen>best.pen))best=c;}
+    if(!best)return;
+    b.x+=best.nx*best.pen;b.y+=best.ny*best.pen; /* dışarı it: merkez tam R uzaklıkta */
+    const vn=b.vx*best.nx+b.vy*best.ny;if(vn>=0)continue;
+    side(b);cushBounce(b,best.nx,best.ny,vn,best.jaw);
+    if(best.jaw){if(_bbaSim)b.cush=(b.cush||0)+1;else cush(b);inDir=null;b.wz=(b.wz||0)*.45;} /* çenede yan falso uygulanmaz ama bant gibi azalır */else sideKick(b,best.nx,best.ny);
+    if(!_bbaSim)snd(-vn,600,.05);
+  }
+}
+function segHit(b,sg){const i=CUSH.indexOf(sg);if(i>=0)cushResolve(b,[i]);} /* eski imza */
+/* surum-90: sekme — dik bileşen ters döner. Katsayı: dik gelişte 0.78 (CUSH_E), sıyırarak gelişte 0.95'e kadar (CUSH_T); iki bileşen aynı
+   katsayıyla çarpılır → geliş açısı = yansıma açısı (sabit 0.78/0.95 ayrımı açıyı %22'ye kadar yatırıyor ve açış isabetini 0.6→0.1'e düşürüyordu).
+   Çene/burun ayrı ve yumuşak: 0.60 … 0.85, yan falso uygulanmaz.
+   Dönüş (w) da aynı katsayılarla döner: yuvarlanan top banttan sonra da yuvarlanır (yol düz kalır). Çıkış hızı girişten büyük olamaz. */
 let _bbaSim=false;
-function cushBounce(b,nx,ny,vn){
-  const sp=Math.hypot(b.vx,b.vy)||1,k=1-(1-cushE(vn))*Math.min(1,-vn/sp);
-  b.vx=(b.vx-2*vn*nx)*k;b.vy=(b.vy-2*vn*ny)*k;
-  const wn=(b.wx||0)*nx+(b.wy||0)*ny;let wx=b.wx||0,wy=b.wy||0;if(wn<0){wx-=2*wn*nx;wy-=2*wn*ny;}b.wx=wx*k;b.wy=wy*k;
+const CUSH_T=.95,JAW_E=.6,JAW_T=.85;
+function cushBounce(b,nx,ny,vn,jaw){ /* ayna: dik ve paralel aynı katsayı → geliş açısı = yansıma açısı. Katsayı dik gelişte 0.78 (çene 0.60), açı yatıklaştıkça artar, en çok 0.95 (çene 0.85) */
+  const sp=Math.hypot(b.vx,b.vy)||1,c=Math.min(1,-vn/sp),k=jaw?Math.min(JAW_T,1-(1-JAW_E)*c):Math.min(CUSH_T,1-(1-cushE(vn))*c),en=k,et=k,tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;
+  b.vx=-vn*en*nx+vt*et*tx;b.vy=-vn*en*ny+vt*et*ty;
+  const wx=b.wx||0,wy=b.wy||0,wn=wx*nx+wy*ny,wt=wx*tx+wy*ty,wn2=wn<0?-wn*en:wn*en;
+  b.wx=wn2*nx+wt*et*tx;b.wy=wn2*ny+wt*et*ty;
 }
 // çukurun ağzına iyice yaklaşan top kenarda asılı kalmaz, içeri süzülür
 function pocketPull(b){if(Math.hypot(b.vx,b.vy)>1.2)return null;for(const p of POCKETS){const dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);if(d<p.r+5&&d>.01)return {x:dx/d,y:dy/d};}return null;} // sadece dudağa yavaşça gelen topu içeri alır
@@ -2558,14 +2579,15 @@ function pot(b){if(b.pot)return;b.pot=true;b.vx=b.vy=0;b.wx=b.wy=b.wz=0;shotPott
 const GEXP=1.8,P0=.016,pw2v=p=>p<=0?0:MAXV*(P0+(1-P0)*Math.pow(Math.min(100,p)/100,GEXP)),v2pw=v=>v<=0?0:100*Math.pow(Math.min(1,Math.max(0,(v/MAXV-P0)/(1-P0))),1/GEXP);
 // çuha sürtünmesi: sabit yuvarlanma direnci + hızla artan kısım (yavaş top yumuşak durur)
 // yuvarlanma direnci (sabit, gerçek çuhaya yakın) + hafif hız sönümü: toplar akıcı ilerler, sonunda yumuşakça durur
-const ROLL_RES=0.0065*1.15,LIN_DAMP=0.0045*1.15,STOP_V=0.035; /* surum-82: çuha sürtünmesi %15 arttı (toplar daha kısa sürede durur); kayma sürtünmesi MU_S/falso aynı */
+const ROLL_RES=0.0065*1.15,LIN_DAMP=0.0045*1.15,STOP_V=0.05; /* surum-90: durma eşiği 0.035→0.05 */ /* surum-82: çuha sürtünmesi %15 arttı (toplar daha kısa sürede durur); kayma sürtünmesi MU_S/falso aynı */
 /* surum-81: yavaşladıkça direnç yumuşakça azalır, top aniden durmaz */
-const decel=v=>Math.max(0,v-(ROLL_RES*(.45+.55*Math.min(1,v/1.2))+v*LIN_DAMP));
+/* surum-90: yavaş topta direnç artık azalmıyor → top çok yavaşlayınca kısa sürede durur, sürünmez */
+const decel=v=>Math.max(0,v-(ROLL_RES+v*LIN_DAMP));
 /* surum-81 falso fiziği: her topun 'yuvarlanma hızı' w (R·ω, hız biriminde) ve yan dönüşü wz var.
    Kayma (v≠w) çuha sürtünmesiyle (MU_S) giderilir: v -= k·û, w += 2.5·k·û (katı küre). Alt falso w'yi geriye, üst falso ileriye verir. */
-const MU_S=0.035,SPIN_K=1.7,BALL_E=.98,CUSH_E=.85;
+const MU_S=0.035,SPIN_K=1.7,BALL_E=.95,CUSH_E=.78; /* surum-90: top-top 0.95, bant dik bileşen 0.78 (paralel 0.95: CUSH_T) */
 // bant sekmesi: sert gelen top daha güçlü seker
-const cushE=v=>CUSH_E; /* surum-81: bant geri tepme 0.85 */ // gerçek bant: yavaş topta canlı, sert vuruşta daha çok enerji kaybı
+const cushE=v=>CUSH_E; /* surum-90: bant geri tepme 0.78 */ // gerçek bant: yavaş topta canlı, sert vuruşta daha çok enerji kaybı
 let potOrder=[];
 // falso: yan falso bant dönüşünü, üst/alt falso ilk çarpışmadan sonrasını etkiler
 let inDir=null;
@@ -2605,12 +2627,13 @@ function slipStep(b,f){
   const ux=b.vx-b.wx,uy=b.vy-b.wy,u=Math.hypot(ux,uy);
   if(u>1e-4){const k=Math.min(MU_S*f,u/3.5),nx=ux/u,ny=uy/u;b.vx-=k*nx;b.vy-=k*ny;b.wx+=2.5*k*nx;b.wy+=2.5*k*ny;}
 }
+const CUSH_ALL=CUSH.map((_,i)=>i);
 function railStep(b,f){ /* döner: cep no (top düştü), -2 masadan çıktı, -1 devam */
   for(let i=0;i<POCKETS.length;i++){const p=POCKETS[i],rr=p.r-R*.2;if((b.x-p.x)**2+(b.y-p.y)**2<rr*rr)return i;} // merkez dudağı geçince düşer
-  if(b.x<CJ+R||b.x>TW-CJ-R||b.y<CJ+R||b.y>TH-CJ-R||Math.abs(b.x-TW/2)<SJ+R)for(const sg of CUSH)segHit(b,sg);
+  if(b.x<CJ+R||b.x>TW-CJ-R||b.y<CJ+R||b.y>TH-CJ-R||Math.abs(b.x-TW/2)<SJ+R)cushResolve(b,CUSH_ALL);
   else{ // düz bant (hızlı yol)
-    if(b.x<R)segHit(b,CUSH[4]);else if(b.x>TW-R)segHit(b,CUSH[5]);
-    if(b.y<R)segHit(b,b.x<TW/2?CUSH[0]:CUSH[1]);else if(b.y>TH-R)segHit(b,b.x<TW/2?CUSH[2]:CUSH[3]);}
+    const l=[];if(b.x<R)l.push(4);else if(b.x>TW-R)l.push(5);
+    if(b.y<R)l.push(b.x<TW/2?0:1);else if(b.y>TH-R)l.push(b.x<TW/2?2:3);if(l.length)cushResolve(b,l);}
   const pl=pocketPull(b);if(pl){b.vx+=pl.x*.02*f;b.vy+=pl.y*.02*f;}
   if(b.x<-3*R||b.x>TW+3*R||b.y<-3*R||b.y>TH+3*R)return -2;
   return -1;
@@ -3604,7 +3627,7 @@ function simTrace(x,y,st,o){
   const out=(r)=>{r.pts=pts;r.bn=bn;r.vx=b.vx;r.vy=b.vy;r.wx=b.wx;r.wy=b.wy;r.aid=aid;r.aidAt=aidAt;if(r.gx==null){r.gx=b.x;r.gy=b.y;}return r;};
   try{
     for(let fr=0;fr<8000;fr++){
-      const ns=Math.max(10,Math.min(40,Math.ceil((Math.abs(b.vx)+Math.abs(b.vy))/2.2)));
+      const ns=NSUB;
       for(let i=0;i<ns;i++){const f=1/ns,px=b.x,py=b.y;
         slipStep(b,f);b.x+=b.vx*f;b.y+=b.vy*f;
         const c0=b.cush,pk=railStep(b,f);
@@ -3768,6 +3791,7 @@ function draw(){
   ctx.setTransform(dprK,0,0,dprK,0,0);
   if(G()==='lucky'){ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
     POCKETS.forEach((p,i)=>{const x=p.x+RAIL+(p.x<TW/2-1?28:p.x>TW/2+1?-28:0),y=p.y+RAIL+(p.y<TH/2?30:-30);ctx.fillStyle='rgba(0,0,0,.65)';rrp(ctx,x-26,y-10,52,20,8);ctx.fill();ctx.fillStyle='#f3d77a';ctx.fillText(fmt(luckyPr[i]),x,y+.5);});}
+  if(BANT_DEBUG)drawBantDebug(ctx);
   for(const b of balls)if(!b.pot)drawBall(b);
   drawSinks();
   if(callRule()&&shots>0&&!moving&&!over)drawCall();
@@ -3777,6 +3801,15 @@ function draw(){
   }
 }
 
+/* surum-90: geçici bant debug modu (kapalı). Açınca: kırmızı = çarpışma çizgisi (CUSH, bandın iç kenarı), sarı = top merkezinin
+   sekme sınırı (R uzaklık, çene burunlarında yay), yeşil = cebe düşme çemberi. Açmak için BANT_DEBUG=true. */
+let BANT_DEBUG=false;
+function drawBantDebug(c){c.save();c.lineWidth=1;
+  CUSH.forEach((sg,i)=>{const N=CUSHN[i];c.strokeStyle='#ff2a2a';c.beginPath();c.moveTo(sg[0]+RAIL,sg[1]+RAIL);c.lineTo(sg[2]+RAIL,sg[3]+RAIL);c.stroke();
+    c.strokeStyle='#ffe100';c.beginPath();c.moveTo(sg[0]+N.nx*R+RAIL,sg[1]+N.ny*R+RAIL);c.lineTo(sg[2]+N.nx*R+RAIL,sg[3]+N.ny*R+RAIL);c.stroke();
+    for(const e of [[sg[0],sg[1]],[sg[2],sg[3]]]){c.beginPath();c.arc(e[0]+RAIL,e[1]+RAIL,R,0,7);c.stroke();}});
+  c.strokeStyle='#2bff6a';for(const p of POCKETS){c.beginPath();c.arc(p.x+RAIL,p.y+RAIL,p.r-R*.2,0,7);c.stroke();}
+  c.restore();}
 function drawCall(){ // seçilen cep: parlayan halka + ok; diğer cepler dokunulabilir soluk halka
   const col=(gopt.room&&gopt.room.theme&&gopt.room.theme.n)||'#22f2e0',t=performance.now()/300;
   POCKETS.forEach((q,k)=>{const x=q.x+RAIL,y=q.y+RAIL;ctx.save();
@@ -3789,13 +3822,17 @@ function drawCall(){ // seçilen cep: parlayan halka + ok; diğer cepler dokunul
 let lastDeg='',lastTs=0,acc=0,tUi=0,aimDraw=0,strikeAt=0,cueIntroT=0;
 const angDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)); // -π..π, 0/360 geçişinde güvenli
 const STEP=1000/60;
+/* surum-90: sabit zaman adımı — her 1/60 sn karede NSUB=20 eşit alt adım (1/1200 sn). En hızlı topta bile alt adımda 1,35 birim (yarıçap 11,75):
+   top banttan/toptan geçemez (tunneling yok). Oyun, nişan benzetimi ve testler aynı stepFrame'i kullanır. */
+const NSUB=20;
+function stepFrame(){for(let i=0;i<NSUB;i++)physStep(1/NSUB);return friction();}
 function loop(ts){
   ts=ts||performance.now();const dt=Math.min(250,lastTs?ts-lastTs:STEP);lastTs=ts;
   sndCount=0;
   if($('game').classList.contains('show')){
     if(moving&&performance.now()<strikeAt)acc=0; // istaka henüz topa değmedi
     else if(moving){acc+=dt;let n=0;
-      while(acc>=STEP&&moving&&n<15){let vm=0;for(const b of balls)if(!b.pot)vm=Math.max(vm,Math.abs(b.vx)+Math.abs(b.vy));const ns=Math.max(10,Math.min(40,Math.ceil(vm/2.2)));for(let i=0;i<ns;i++)physStep(1/ns);if(!friction()){moving=false;endShot();}acc-=STEP;n++;} /* surum-81: hızlı toplarda daha çok alt adım, iç içe geçme yok */
+      while(acc>=STEP&&moving&&n<15){if(!stepFrame()){moving=false;endShot();}acc-=STEP;n++;} /* surum-90: sabit alt adım */
       if(n>=15)acc=Math.min(acc,STEP*2);}
     else{acc=0;if(timerOn()&&!over&&!aiBusy&&!isAI(turn)&&tMax){if($('dlg').style.display!=='flex'){tLeft-=dt/1000;if(tLeft<=0){tMax=0;timeUp();}}}}
     if(ts-tUi>120){tUi=ts;for(let i=0;i<2;i++){const el=$('p'+i);if(el)el.style.setProperty('--t',i===turn&&timerOn()&&tMax&&!moving&&!isAI(turn)?Math.max(0,tLeft/tMax).toFixed(3):1);}}

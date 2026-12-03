@@ -292,4 +292,5 @@ Kozmetik dondurma burada kalkar.
 - 3 Aralık 2026 · **surum-87**: açılışta amblem efekti yerine yükleme ekranı; ıstakalar silindi (sadece Başlangıç).
 - 3 Aralık 2026 · **surum-88**: 10 Top modu (WPA 10-Ball kuralları); masa görseli bekleniyor.
 - 3 Aralık 2026 · **surum-89**: Bant yansıma hatası düzeltildi — bant fiziği ayna yansıması, nişan çizgisi gerçek motorla aynı benzetim (çeneler/cep ağızları dahil).
+- 3 Aralık 2026 · **surum-90**: Profesyonel fizik — bant 0.78 (ayna, ≤0.95), yumuşak çene, top-top 0.95/stop atış, sabit alt adım (tunneling yok), sürünme yok, bant debug modu (kapalı).
 - **Sıradaki (3 Aralık akşamı):** 10 Top masa görseli (Furkan) → yeni ıstakalar (Furkan üretecek; ödüller bağlanacak) → F-01 özel falso arayüzü → ana ekrandan düşenlerin yeri → fizik his ayarı → Snooker / 3 Bant → K-00. Ayrıntı: PROJE_NOTLARI Bölüm 7.

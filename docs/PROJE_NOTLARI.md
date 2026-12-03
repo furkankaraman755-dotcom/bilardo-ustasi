@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 3 Aralık 2026 (akşam) · Son sürüm: **surum-89** · Sıradaki: **10 Top masa görseli** (Furkan gönderecek) → **yeni ıstakalar** (Furkan üretecek) → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
+Son güncelleme: 3 Aralık 2026 (akşam) · Son sürüm: **surum-90** · Sıradaki: **10 Top masa görseli** (Furkan gönderecek) → **yeni ıstakalar** (Furkan üretecek) → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -150,7 +150,8 @@ Son güncelleme: 3 Aralık 2026 (akşam) · Son sürüm: **surum-89** · Sırada
 - **Güç:** `pw2v(p)=MAXV·(P0+(1−P0)·(p/100)^1.8)`, `P0`=0.016, `MAXV`=27; `v2pw` tersi (yapay zekâ da kullanır).
 - **Dönüş modeli:** her topta `wx,wy` (R·ω, hız biriminde) ve `wz` (yan). `physStep`: kayma u=v−w varsa `MU_S`=0.035 ile v −= k·û, w += 2.5k·û (katı küre). Yuvarlanırken `friction()` → `decel` (ROLL_RES 0.0065×1.15, LIN_DAMP 0.0045×1.15, yavaşta yumuşak), STOP_V 0.035. Görsel dönüş w'ye göre.
 - **Vuruş:** `strikeState(sp,aim,spinX,spinY,cueElev,spinK)`; `SPIN_K`=1.7. Ortadan vuruş w=0 (kayar), üst takip, alt geri çeker. `cueElev` (0–80°): yatay hız ×(1−0.72·sin e), ileri/geri dönüş ×(1+1.2·sin e), yan falso → w'ye yan bileşen (sin e^1.6·2) = kavis/massé; `wz` ×cos e.
-- **Bant (surum-89):** `cushBounce` = ayna yansıması (geliş açısı = yansıma açısı), hız ×k, k = 1−0.15·(dik bileşen oranı) → dik gelişte 0.85 (`CUSH_E`), sıyırarak ~1; w de aynalanır (yuvarlanan top banttan sonra düz gider). `sideKick` yan falsoyu bant boyunca uygular. Bant parçaları `CUSH` (çeneler dahil), temas = merkez parçaya R uzaklıkta. **Top-top:** e=0.98 (`BALL_E`), 10 geçiş, temas sürtünmesi (throw). **Alt adım:** hıza göre 10–40. **Dizilim:** teğet + 0.001.
+- **Bant (surum-90):** çarpışma çizgisi = çizilen bandın iç kenarı (`CUSH`, `drawCushions` aynı diziyi çizer); `CUSHN` = her parçanın masaya (çenede cebe) bakan normali, işaretli uzaklık → banda giren top hep masaya doğru itilir. `segContact`/`cushResolve`: en derin temas önce, alt adımda en çok 3 çözüm (çift sekme yok); çene burunları yuvarlak. `cushBounce`: ayna (dik ve paralel aynı k) → geliş açısı = yansıma açısı; k = min(0.95, 1−0.22·cos) → dik gelişte 0.78 (`CUSH_E`), sıyırarak 0.95 (`CUSH_T`). Çene/burun: k = min(0.85, 1−0.4·cos) (`JAW_E` 0.60/`JAW_T` 0.85), yan falso yok. w de aynı katsayıyla döner. Ayrı 0.78/0.95 denendi: açıyı yatırıp açışta top sokmayı %57→%9'a düşürdü, ayna ile %43. Debug: `BANT_DEBUG=true` (kırmızı çarpışma çizgisi, sarı merkez sınırı, yeşil düşme çemberi) — kapalı.
+- **Top-top (surum-90):** `BALL_E` 0.95, kütleler eşit; kayan beyaz tam vuruşta durur (stop), yuvarlanan beyaz doğal olarak biraz takip eder. **Adım:** `stepFrame()` = kare başına `NSUB`=20 eşit alt adım (1/1200 sn) + `friction()`; oyun döngüsü, `simTrace` ve testler bunu kullanır. En hızlı topta alt adım 1,35 birim (R=11,75) → tunneling yok. **Çuha:** `decel` = ROLL_RES + v·LIN_DAMP (yavaşta azalmaz), `STOP_V` 0.05 → sürünme yok. Kayma `MU_S` 0.035 > yuvarlanma 0.0075.
 - **Nişan = motor (surum-89):** top başına adımlar ortak fonksiyon: `slipStep`, `railStep` (cep → bant/çene → cep çekimi → masa dışı), `fricBall`; `physStep`/`friction` bunları çağırır. `simTrace(x,y,st,o)` beyaz topu aynı alt adım sayısı ve aynı fonksiyonlarla yürütür (`_bbaSim`: ses yok, `cush` sarmalayıcısı çağrılmaz). `aimTrace` ana çizgi: gerçek güç (çekilmediyse %50), falso, ıstaka açısı → `strikeState` → `simTrace`; girdiler değişmezse önbellek (`_aimC`). Top gerçekte durursa çizgi nişan yardımı olarak yuvarlanan top gibi sürer (`aid`). Cebe giren yol cepte biter (cep ağzı bant değil). `rayWall` de gerçek bant parçaları + cep çemberleri. `tracePath`/`simPath` eski imzayla `simTrace`'i çağırır. `predictCue` temas anındaki gerçek hızı (`st0`) kullanır. `aimMax`: her ıstakada en az 1 yansıma.
 - **Nişan çizgisi (`drawAim`):** kalın düz beyaz, kesikli çizgi/halka yok. Düz vuruşta `tracePath` + hedef yönü (`rayLine`) + beyazın sonrası (`predictCue`); ıstaka kalkıkken `curveGuide`/`simPath` (kavisli yol). Devam çizgileri ekranda ~3 cm (`guideLen`), banda/topa değince biter. Güç çekilmeden %50 varsayılır.
 - **Falso penceresi:** siyah nokta (sürüklenir, çapraz, merkez = normal), sol panelde İstaka açısı + hazır vuruşlar (Normal, Takip, Güçlü geri, ◀/▶ Kavis, ◀/▶ Massé) + ⟲ Sıfırla. Atıştan sonra falso ve açı sıfırlanır.
@@ -159,7 +160,7 @@ Son güncelleme: 3 Aralık 2026 (akşam) · Son sürüm: **surum-89** · Sırada
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **69 test**)
+### Testler (`tests/`, pytest + Playwright, **75 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -174,6 +175,7 @@ Son güncelleme: 3 Aralık 2026 (akşam) · Son sürüm: **surum-89** · Sırada
 | `test_gorunus` + `gorunus.py` | Ekranlar önceki commit'le piksel piksel karşılaştırılır (eşik 25 piksel). Bilerek görünüş değiştiren commit'e **`[görünüş]`** yazılır |
 | `test_v6` | LOGIN8 (üye ol + e-posta doğrulama + giriş, misafir, dil, ses, 14 dilde yazı taşmaması, dil↔ses geri döngüsü), açılış yükleme ekranı, sadece Başlangıç ıstakası; menü, mağaza, masalar; pot çipi; amblem ve Android simgeleri (G-04) |
 | `test_on_top` | 10 Top: dizilim, sıralı vuruş faulü, seçilen cep → devam, şans eseri girme → devam/pas, 10 ile kazanma + ödül, 10'un geri konması, bant faulü, dokunarak seçim nişanı bozmaz, ana menü kartı |
+| `test_fizik2` | surum-90 fizik: bant 0.78/≤0.95 ve temas R, çene 0.60 doğru yöne, yan falso sadece bantta, top-top 0.95 + stop atış, kayma→yuvarlanma→durma, tunneling yok + banttan dışarı itme, debug kapalı |
 | `test_bant` | Bant: 4 bantta geliş = yansıma açısı, temas noktası R; nişan noktaları gerçek yolda (<0,001 birim; çoklu bant, falso, cep ağızları); cep açıklığı bant sayılmaz; ekran ölçüsünden bağımsız |
 | `test_fizik` | Geri çekme/takip/yan falso açısı, düşük güç, açılış dağılımı, güç eğrisi; nişan çizgisinin gerçek yolla uyumu; kavis, massé, güçlü geri |
 | `test_dokunus` | **Gerçek parmak dokunuşu** (`touchscreen.tap`): yeni ekranlardaki düğmelerin her biri (giriş ekranı + 12 giriş penceresi dahil); her dokunuştan önce ekran sıfırlanır. Efsane Sandıklar toplama akışı ve "eski mağaza hiçbir yoldan açılmaz" testi |
@@ -454,6 +456,12 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Masa görseli: Furkan'ın mesajında ek yoktu → şimdilik oyuncunun seçili masası. Görsel gelince 10 Top masası olarak eklenecek.
 - Bilerek yapılmayanlar (Furkan istemedi): açılış sonrası "push-out", üç ardışık faul kaybı, açılışta 4 top banda kuralı.
 - Testler: `tests/test_on_top.py` (10 test, gerçek fizikle). Denetçi alt ajan bağımsız denetledi.
+
+### 3 Aralık — surum-90 (profesyonel top/masa fiziği)
+- İstek: bant 0.78 + paralel 0.95 + açı eşit, yumuşak çene, yan falso sadece bantta, top-top 0.95 + stop atış, kayma→yuvarlanma, sürünme yok, sabit adım/tunneling yok, debug modu. Ayrıntı Bölüm 2 → Fizik motoru.
+- Karar: "dik 0.78, paralel 0.95" ile "geliş = giden açı" aynı anda olamaz; ayna seçildi (katsayı açıyla 0.78→0.95). Ölçüm: 120 açışta top sokma eski %57, ayrı katsayılarla %9, ayna ile %43.
+- Debug modu ekran görüntüsüyle kontrol edildi (kırmızı çizgi bandın iç kenarında), sonra kapatıldı. Denetçi ONAY (3000 rastgele atış: hız artışı, NaN, kaçan/takılan top 0); notu üzerine çenede de wz ×0.45.
+- Testler: `tests/test_fizik2.py` (6). `test_fizik`/`test_bant` yeni adım ve katsayılara uyarlandı.
 
 ### 3 Aralık — surum-89 (bant yansıma hatası)
 - Furkan'ın videosu: köşe cebinin yanına giden çizgi cebin ağzında "banda" çarpıp geri dönüyordu; banttan sonraki çizgi gerçek yolla uyuşmuyordu. Sebep: nişan masayı düz dikdörtgen sayıyordu (çeneler ve cep ağızları yok, dx=−dx yansıması); motor ise normal 0,85 + bant sürtünmesi kullanıyordu (açı eşit değildi) ve banttan sonra dönüş farkı topu büküyordu.

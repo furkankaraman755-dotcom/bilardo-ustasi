@@ -1,11 +1,11 @@
-"""surum-89: bant yansıması — geliş açısı = yansıma açısı (4 bant), nişan çizgisi gerçek motorla aynı (çoklu bant, falso, cep ağızları), ölçekten bağımsız."""
+"""surum-89/90: bant yansıması — geliş açısı = yansıma açısı (4 bant), nişan çizgisi gerçek motorla aynı (çoklu bant, falso, cep ağızları), ölçekten bağımsız."""
 from conftest import no_errors
 
 PREP = r"""
 window._tb=(keep)=>{startGame('2p');for(const b of balls)if(b.id&&!(keep||[]).includes(b.id)){b.pot=true;b.x=-999;b.y=-999;}};
 /* oyun döngüsünün aynısı: kare başına ns alt adım + sürtünme; beyazın her alt adımdaki konumu kaydedilir */
 window._run=(stopFirst)=>{const tr=[[cue.x,cue.y]];let cush=[];for(let n=0;n<6000&&moving;n++){let vm=0;for(const b of balls)if(!b.pot)vm=Math.max(vm,Math.abs(b.vx)+Math.abs(b.vy));
-  const ns=Math.max(10,Math.min(40,Math.ceil(vm/2.2)));for(let i=0;i<ns;i++){const c0=cue.cush||0,vb=[cue.vx,cue.vy];physStep(1/ns);
+  const ns=NSUB;for(let i=0;i<ns;i++){const c0=cue.cush||0,vb=[cue.vx,cue.vy];physStep(1/ns);
     tr.push([cue.x,cue.y]);if((cue.cush||0)>c0)cush.push({x:cue.x,y:cue.y,vin:vb,vout:[cue.vx,cue.vy]});
     if(stopFirst&&(firstHit!==null||cue.pot))return {tr,cush,first:firstHit,pot:cue.pot,pk:cue.pk};}
   if(!friction())break;}return {tr,cush,first:firstHit,pot:cue.pot,pk:cue.pk};};
@@ -27,10 +27,10 @@ def test_bant_gelis_acisi_yansima_acisina_esit(game):
       return out;})()""")
     for c in r:
         assert 'err' not in c, c
-        assert abs(c['gin'] - c['gout']) < 0.05, c          # geliş açısı = yansıma açısı
+        assert abs(c['gin'] - c['gout']) < 0.05, c          # geliş açısı = yansıma açısı (ayna)
         assert c['same'] and c['back'], c                    # doğru yöne seker
         assert abs(c['dist'] - 11.75) < 0.05, c              # gerçek temas noktası
-        assert 0.84 < c['keep'] <= 1.0, c                    # enerji kaybı makul (dik gelişte 0.85)
+        assert 0.775 < c['keep'] <= 0.951, c                 # surum-90: dik gelişte 0.78, sıyırarak en çok 0.95
     no_errors(g)
 
 
