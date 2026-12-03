@@ -169,3 +169,21 @@ def test_login8_dil_ses_ust_uste_geri_doner(game):
     g.js("bbaBack()"); g.wait(100)
     assert g.js("LOGIN8.state().cur") == 'main'
     no_errors(g)
+
+def test_acilista_yukleme_ekrani_sonra_menu(game):
+    """Furkan 3 Aralık: açılışta amblem efekti yok; her açılışta yükleme ekranı, sonra (giriş yapılmışsa) ana menü."""
+    from conftest import URL
+    g = game()
+    g.login()
+    g.page.goto(URL + '?boot=1'); g.page.wait_for_function("typeof save==='object'&&!!window.LOGIN8"); g.wait(900)
+    assert g.js("!!document.querySelector('#intro .l8 .l8fill') && !document.getElementById('inImg')"), 'açılışta yükleme ekranı olmalı'
+    assert 'bağlanılıyor' in g.js("document.getElementById('intro').textContent") or 'server' in g.js("document.getElementById('intro').textContent")
+    g.wait(2800)
+    assert g.js("[!!document.getElementById('intro'),document.querySelector('.screen.show').id]") == [False, 'menu']
+    no_errors(g)
+
+def test_istakalar_silindi_sadece_baslangic(game):
+    """Furkan 3 Aralık: bütün ıstakalar silindi, sadece Başlangıç kaldı (görev/ödül koduna dokunulmadı)."""
+    g = game()
+    assert g.js("[ALL_CUES.map(c=>c.id),save.cues,save.cue]") == [['basic'], ['basic'], 'basic']
+    g.js("show('menu');$('cueBtn')&&0"); no_errors(g)

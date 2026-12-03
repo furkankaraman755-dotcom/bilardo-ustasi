@@ -1556,6 +1556,8 @@ const ULKE_CUES=ROOMS.map(r=>{const f=FLAGC[r.name]||['#333333','#cccccc'],W='#f
   return {id:'u_'+r.idx,name:r.name+' İstakası',cat:'ulke',room:r.id,flag:r.flag,idx:r.idx,model:r.idx<6?'gold':r.idx<12?'royal':'emperor',
     shaft:'#f3e4c4',tipC:f[0]===W?f[1]:f[0],butt:f[0]===W?f[1]:f[0],ring:f[1]===W?(f[2]||'#ffffff'):(f[1]||'#ffffff'),inlay:f[2]||f[1]||'#ffffff',glow:f[1]===W?f[0]:f[1],st:[b,b,Math.max(1,b-1),Math.max(1,b-1)]};});
 ALL_CUES.push(...ULKE_CUES);
+/* 3 Aralık: Furkan "bütün ıstakaları sil, sadece Başlangıç kalsın". Listeden çıkarıldı; tanımlar (CUES, CHEST_CUES…) ödül/görev kodu bozulmasın diye duruyor. */
+{for(let i=ALL_CUES.length-1;i>=0;i--)if(ALL_CUES[i].id!=='basic')ALL_CUES.splice(i,1);}
 const LANDM={'Portekiz':'⚽','İtalya':'🏛️','Fransa':'🗼','Hollanda':'🌷','Brezilya':'🌴','Japonya':'🗻','Mısır':'🐫','İspanya':'🏟️','Almanya':'🏰','İngiltere':'💂','Rusya':'⛪','Kore':'🏯','Amerika':'🗽','Dubai':'🏙️','Monako':'🏎️','Las Vegas':'🎰','İstanbul':'🕌'};
 const SUBT={'Portekiz':'Futbol Ruhu'};
 const lighten=(h,k)=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(v+(255-v)*k);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;};
@@ -4041,6 +4043,8 @@ addEventListener('resize',resize);
 (function introFx(){
   const el=document.getElementById('intro');if(!el)return;
   const qs=location.search,force=/[?&]intro=(long|short)/.exec(qs);
+  /* 3 Aralık: Furkan "bu efekti kaldır, yükleniyor ekranı olsun" → amblem efekti çalışmaz, yerine LOGIN8 yükleme ekranı (boot8). Eski kod duruyor (?intro=long ile görülebilir). */
+  if(!force&&(!navigator.webdriver||/[?&]boot=1/.test(qs))){el.innerHTML='';el.dataset.boot8='1';setTimeout(()=>{if(el.isConnected&&!el.dataset.b8run)el.remove();},4000);return;}
   if(navigator.webdriver&&!force){el.remove();return;}
   let seen=0;try{seen=+localStorage.getItem('bba_intro')||0;}catch(_){}
   let off=0;try{off=localStorage.getItem('bba_intro_off')==='1';}catch(_){}if(off&&!force){el.remove();return;}
@@ -5419,6 +5423,7 @@ window.bbaCopy=function(text,ok,fail){ok=ok||(()=>{});fail=fail||(()=>{});
   const old=()=>{try{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.append(t);t.select();const r=document.execCommand('copy');t.remove();r?ok():fail();}catch(_){fail();}};
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok,old);else old();}catch(_){old();}};
 /* kayıtta artık var olmayan ıstaka/masa seçiliyse varsayılana dön (listelerde "Kullanılıyor" görünsün); tüm masa/ıstaka listeleri bu noktada yüklü */
+try{if(Array.isArray(save.cues)){save.cues=save.cues.filter(id=>ALL_CUES.some(c=>c.id===id));if(!save.cues.includes('basic'))save.cues.unshift('basic');}}catch(_){}
 try{if(!ALL_CUES.some(c=>c.id===save.cue))save.cue='basic';if(!TABLES.some(t=>t.id===save.table))save.table='pro';}catch(_){}
 /* 0-03 / 0-02: telefon köprüsü (MainActivity içindeki BbaNative eklentisi). Tarayıcıda dosya indirme / Web Share yedeği. */
 window.bbaIsNative=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());}catch(_){return false;}};
@@ -6498,6 +6503,21 @@ if(typeof window.bbaBack==='function'){const _bk=window.bbaBack;window.bbaBack=f
   return _bk.apply(this,arguments);};}
 window.LOGIN8.open=open;window.LOGIN8.build=build;window.LOGIN8.setLang=setLang;window.LOGIN8.state=()=>({cur,pref,lang:curLang(),code:DEV()?FS.code:''});
 try{build();}catch(e){try{bbaLog(e,'login8 kurulum');}catch(_){}}
+
+/* ---------- açılış: amblem efekti yerine yükleme ekranı (her açılışta), sonra giriş ya da menü ---------- */
+function boot(){const I=$$('intro');if(!I||!I.dataset.boot8||I.dataset.b8run)return;I.dataset.b8run='1';
+  const B=el('div','l8');I.append(B);const bg=el('img','l8bg');bg.src=A.yukle;bg.alt='';bg.draggable=false;B.append(bg);ver(B,VERB.yukle);
+  const fw=el('div','l8fill',bx(663,922,0,69));const fi=el('img');fi.src=A.yukle_fill;fi.alt='';fw.append(fi);B.append(fw);
+  const t=tx(B,R(700,828,1700,912),60,'l8tx','',{css:'font-weight:800'});
+  const fitB=()=>{const vw=innerWidth,vh=innerHeight;if(!(vw>40&&vh>40))return;const s=Math.min(vw/2400,vh/1080);B.style.transform=`translate(${((vw-2400*s)/2).toFixed(2)}px,${((vh-1080*s)/2).toFixed(2)}px) scale(${s.toFixed(5)})`;};
+  fitB();addEventListener('resize',fitB);
+  try{if(window.MENU7&&MENU7.build&&save.pid&&!document.querySelector('#menu .m7'))MENU7.build();}catch(_){}
+  const t0=performance.now(),D=2400;
+  const step=()=>{const k=Math.min(1,(performance.now()-t0)/D),e=1-Math.pow(1-k,2.2);fw.style.width=(e*1072).toFixed(1)+'px';t.firstChild.textContent=L('yuk')+' %'+Math.round(e*100);
+    if(k<1)requestAnimationFrame(step);else setTimeout(()=>{removeEventListener('resize',fitB);I.classList.add('out');setTimeout(()=>{I.remove();try{const s=document.querySelector('.screen.show');if(s&&s.id==='login'){fit();fitAll();}}catch(_){}},460);},200);};
+  requestAnimationFrame(step);}
+window.LOGIN8.boot=boot;
+try{boot();}catch(e){try{bbaLog(e,'login8 açılış');$$('intro')&&$$('intro').remove();}catch(_){}}
 })();
 </script>
 </body>
