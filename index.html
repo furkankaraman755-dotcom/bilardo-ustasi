@@ -197,8 +197,8 @@ button:disabled{opacity:.45}
 .cueb canvas{display:block;margin:auto}
 .cueb{width:58px;height:58px;overflow:hidden;padding:0;border-radius:12px;background:linear-gradient(160deg,#3a2c9e,#10125a)!important;border:2px solid #7a5bff;box-shadow:0 0 12px rgba(122,91,255,.6);flex:none}
 #toast{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:rgba(5,8,12,.78);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:12px;padding:4px 12px;border-radius:10px;max-width:62%;text-align:center;pointer-events:none;transition:opacity .3s;opacity:0}
-#spinBig{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:5}
-.sbx{display:flex;flex-direction:column;align-items:center;gap:8px}
+#spinBig{position:absolute;inset:0;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;z-index:5}
+.sbx{display:flex;flex-direction:column;align-items:center;gap:5px}
 .sbt{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.65);border-radius:10px;padding:4px 14px;font-weight:900;font-size:20px}
 .sbt .bars i{width:9px;height:18px}.sbt .bars i.on{background:#3fd14a}
 #spinL{touch-action:none;cursor:crosshair}
@@ -1401,7 +1401,7 @@ addEventListener('error',e=>bbaLog(e));addEventListener('unhandledrejection',e=>
     <div class="side lft"><div class="lbl">Güç<br><b id="pv">0%</b></div><canvas id="pbar"></canvas></div>
     <div class="tblwrap"><canvas id="c"></canvas><div id="toast"></div><canvas id="tube"></canvas><canvas id="tray" style="display:none"></canvas></div>
     <div class="fineW" id="fineW"><b class="aimDeg" id="aimDeg">0.00°</b><button class="precBtn" id="precBtn" aria-label="Hassas nişan modu">🎯<span>HASSAS</span></button><canvas id="fine" aria-label="İnce nişan ayarı"></canvas></div><div class="side rgt"><button id="cueBtn" class="cueb" aria-label="İstaka seç"><canvas id="cueIc"></canvas></button></div>
-    <div id="spinBig"><div class="sbx"><div id="sbName" style="text-align:center;min-height:44px"></div><canvas id="spinL"></canvas><div class="sbt" style="font-size:13px">Falso gücü <span id="sbBars"></span></div><div class="lbl">Orta: durdurma · üst: takip · alt: geri çekme · yanlar: sol/sağ falso · boş yere dokun: kapat</div></div></div>
+    <div id="spinBig"><div class="sbx"><div id="sbName" style="text-align:center;min-height:30px"></div><canvas id="spinL"></canvas><div class="sbt" style="font-size:11px;padding:2px 10px">Falso gücü <span id="sbBars"></span></div><div class="lbl" style="font-size:10px;max-width:46vw;text-align:center">Orta: durdurma · üst: takip · alt: geri çekme · yanlar: sol/sağ falso · boş yere dokun: kapat</div></div></div>
   </div>
 </div>
 <div id="pvm"><div class="pbox">
@@ -2529,7 +2529,7 @@ function resize(){ // 2. referans fotoğrafın yerleşimi: masa ekranın tam ort
   const ss=105*u;sp.style.width=sp.style.height=ss+'px';sp.width=sp.height=Math.round(ss*dpr);
   const ci=$('cueIc'),cs=80*u;ci.style.width=ci.style.height=cs+'px';ci.width=ci.height=Math.round(cs*dpr);
   const tb=$('tube'),tbw=110*u,tbh=690*u;tb.style.top=((330-175)*u)+'px';tb.style.width=tbw+'px';tb.style.height=tbh+'px';tb.width=Math.round(tbw*dpr);tb.height=Math.round(tbh*dpr);
-  const big=Math.min(th*.58,300);spL.style.width=spL.style.height=big+'px';spL.width=spL.height=big*dpr;
+  const big=Math.min(th*.4,200); /* surum-91: falso paneli küçük, masayı az kapatır */spL.style.width=spL.style.height=big+'px';spL.width=spL.height=big*dpr;
   drawPbar();drawSpin();drawCueIcon();try{updateHud();}catch(e){}
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -3671,14 +3671,30 @@ function simPath(x,y,s,maxLen,skip,stopBall){ /* surum-89: gerçek motorla (simT
 function curveGuide(line,L){
   const P=power>0?power:50,C=cueOf(turn),sk=C.spinK||1,st=strikeState(pw2v(P)*(C.pow||1),aimDraw,spinX,spinY,cueElev,sk);
   const AM=aimMax(cueById(save.cue)),r0=simTrace(cue.x,cue.y,st,{bounces:AM.bounce,extra:AM.extra,maxLen:2400,keep:false}),r={...r0,hit:r0.b||null},pts=r.pts.filter(p=>Math.hypot(p[0]-cue.x,p[1]-cue.y)>R);
-  if(pts.length){const dd=Math.hypot(pts[0][0]-cue.x,pts[0][1]-cue.y)||1;line([[cue.x+(pts[0][0]-cue.x)/dd*R,cue.y+(pts[0][1]-cue.y)/dd*R],...pts]);}
+  if(pts.length){const dd=Math.hypot(pts[0][0]-cue.x,pts[0][1]-cue.y)||1,lp=[[cue.x+(pts[0][0]-cue.x)/dd*R,cue.y+(pts[0][1]-cue.y)/dd*R],...pts];line(r.hit?aimTrimEnd(lp):lp);}
   if(!r.hit)return;const ob=r.hit,d=Math.hypot(ob.x-r.gx,ob.y-r.gy)||1,nx=(ob.x-r.gx)/d,ny=(ob.y-r.gy)/d;
   if(callRule()&&shots>0&&!callManual){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
   const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='10'||G()==='practice'||G()==='lucky'?(!(G()==='9'||G()==='10')||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
-  line(rayLine(ob.x+nx*R,ob.y+ny*R,nx,ny,L-R,ob));
-  const vn=r.vx*nx+r.vy*ny,q=vn>0?vn*(1+BALL_E)/2:0;line(simPath(r.gx,r.gy,{vx:r.vx-q*nx,vy:r.vy-q*ny,wx:r.wx,wy:r.wy},L,ob,true).pts);
+  {const vl=Math.hypot(r.vx,r.vy)||1;aimGhost(r.gx,r.gy);line(aimTargetLine(ob,nx,ny,r.vx/vl,r.vy/vl));} /* surum-91 */
+  const vn=r.vx*nx+r.vy*ny,q=vn>0?vn*(1+BALL_E)/2:0;line(simPath(r.gx,r.gy,{vx:r.vx-q*nx,vy:r.vy-q*ny,wx:r.wx,wy:r.wy},AIM_CUE_LEN,ob,true).pts);
   if(!ok){ctx.strokeStyle='#ff4040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(r.gx+RAIL-6,r.gy+RAIL-6);ctx.lineTo(r.gx+RAIL+6,r.gy+RAIL+6);ctx.moveTo(r.gx+RAIL+6,r.gy+RAIL-6);ctx.lineTo(r.gx+RAIL-6,r.gy+RAIL+6);ctx.stroke();}}
 
+/* surum-91: 8 Ball Pool tarzı nişan parçaları.
+   aimGhost: temas anındaki beyaz topun yerine ince beyaz daire (dolgusuz, ~2 px, hafif şeffaf).
+   aimTrimEnd: ana çizgi hayalet topun merkezinde değil kenarında biter (son parça R kadar kısalır).
+   aimTargetLine: hedef top merkezinden temas normali yönünde; boy = AIM_TGT_MAX (4 çap) × cos(kesme açısı); başka topa bakmaz
+   (açılışta bitişik toplarda da çizilir), sadece bant/cep ağzında biter; en az AIM_TGT_MIN (topun dışına taşsın).
+   AIM_CUE_LEN: beyazın sekme çizgisi en çok 3 çap. */
+const AIM_TGT_MAX=8*R,AIM_TGT_MIN=1.6*R,AIM_CUE_LEN=6*R;
+function aimPx(){try{const k=ctx.canvas.getBoundingClientRect().width/W;if(k>0)return 1/k;}catch(_){}return 1;}
+function aimGhost(x,y){ctx.save();ctx.setLineDash([]);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2*aimPx();ctx.beginPath();ctx.arc(x+RAIL,y+RAIL,R,0,7);ctx.stroke();ctx.restore();}
+function aimTrimEnd(pts){if(pts.length<2)return pts;const g=pts[pts.length-1];let i=pts.length-2; /* hayalet topun çemberinin dışındaki son noktayı bul, çember kesişiminde bitir */
+  while(i>0&&Math.hypot(pts[i][0]-g[0],pts[i][1]-g[1])<R)i--;const a=pts[i],b=pts[i+1],ax=a[0]-g[0],ay=a[1]-g[1],dx=b[0]-a[0],dy=b[1]-a[1],A=dx*dx+dy*dy;
+  if(Math.hypot(ax,ay)<R||A<1e-12)return pts.slice(0,i+1).length>1?pts.slice(0,i+1):pts;
+  const B=ax*dx+ay*dy,C=ax*ax+ay*ay-R*R,t=Math.max(0,Math.min(1,(-B-Math.sqrt(Math.max(0,B*B-A*C)))/A));return [...pts.slice(0,i+1),[a[0]+dx*t,a[1]+dy*t]];}
+function aimTargetLine(ob,nx,ny,ldx,ldy){const c=Math.max(0,Math.min(1,ldx*nx+ldy*ny));let len=Math.max(AIM_TGT_MIN,AIM_TGT_MAX*c);
+  const w=rayWall(ob.x,ob.y,nx,ny);if(w.t!=null&&isFinite(w.t))len=Math.min(len,Math.max(AIM_TGT_MIN,w.t));
+  return [[ob.x,ob.y],[ob.x+nx*len,ob.y+ny*len]];}
 /* surum-83 nişan yardımcıları: çizgi boyu ekranda ~3 cm; düz çizgi banda ya da başka topa değince biter */
 function guideLen(){try{const k=ctx.canvas.getBoundingClientRect().width/W;if(k>0)return Math.max(70,Math.min(260,189/k));}catch(_){}return 150;}
 function rayLine(x,y,dx,dy,len,skip){const w=rayWall(x,y,dx,dy),hb=rayBall(x,y,dx,dy,skip);let t=Math.min(len,w.t!=null?w.t:Infinity,hb.t);if(!(t>0))t=0;return [[x,y],[x+dx*t,y+dy*t]];}
@@ -3717,7 +3733,7 @@ function drawAim(){
   const gx=tp.gx+RAIL,gy=tp.gy+RAIL,adx=tp.vx!=null&&Math.hypot(tp.vx,tp.vy)>1e-6?tp.vx:dx,ady=tp.vx!=null&&Math.hypot(tp.vx,tp.vy)>1e-6?tp.vy:dy, /* surum-89: temas anındaki gerçek hız yönü */al=Math.hypot(adx,ady)||1,ldx=adx/al,ldy=ady/al;
   if(!isAI(turn)){ // beyaz topun çevresinde neon hedef halkaları + hedef belirteci
     const tm=performance.now()/1000,a0=aimDraw;
-    ctx.save();ctx.shadowBlur=0;ctx.lineCap='round';
+    ctx.save();ctx.shadowBlur=0;ctx.lineCap='round';ctx.globalAlpha=.22; /* surum-91: beyaz top çevresindeki büyük gösterge çok şeffaf (nişanı kapatmasın) */
     ctx.strokeStyle='rgba(240,215,140,.75)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(cx,cy,R*1.9,0,7);ctx.stroke();
     ctx.strokeStyle='rgba(240,215,140,.35)';ctx.lineWidth=1.1;ctx.setLineDash([R*.9,R*.55]);ctx.lineDashOffset=-tm*14;ctx.beginPath();ctx.arc(cx,cy,R*2.75,0,7);ctx.stroke();ctx.setLineDash([]);
     ctx.strokeStyle='rgba(255,215,120,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R*3.6,a0+.55,a0+Math.PI*2-.55);ctx.stroke();
@@ -3733,13 +3749,14 @@ function drawAim(){
     const line=pts=>{if(pts.length<2)return;ctx.beginPath();ctx.moveTo(pts[0][0]+RAIL,pts[0][1]+RAIL);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0]+RAIL,pts[i][1]+RAIL);
       ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=LW+2;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=LW;ctx.stroke();};
     if(cueElev>.5){curveGuide(line,L);ctx.restore();cueDraw={x:cx,y:cy,a:aimDraw,back:R+6+power*.45,C};return;} /* surum-84: kalkık ıstaka → kavisli yol motorla hesaplanır */
-    line([[cue.x+dx*R,cue.y+dy*R],...tp.pts.slice(1)]); // istaka yönü: beyaz topun kenarından temas anındaki beyaz top merkezine
+    line(pr.b?aimTrimEnd([[cue.x+dx*R,cue.y+dy*R],...tp.pts.slice(1)]):[[cue.x+dx*R,cue.y+dy*R],...tp.pts.slice(1)]); // istaka yönü: beyaz topun kenarından hayalet topun kenarına (surum-91)
     if(pr.b){
-      const ob=pr.b,nx=(ob.x-tp.gx)/(2*R),ny=(ob.y-tp.gy)/(2*R);
+      const ob=pr.b,nd=Math.hypot(ob.x-tp.gx,ob.y-tp.gy)||2*R,nx=(ob.x-tp.gx)/nd,ny=(ob.y-tp.gy)/nd;
       if(callRule()&&shots>0&&!callManual){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
       const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='10'||G()==='practice'||G()==='lucky'?(!(G()==='9'||G()==='10')||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
-      line(rayLine(ob.x+nx*R,ob.y+ny*R,nx,ny,L-R,ob)); // hedef topun gideceği yön (temas normali), kendi kenarından başlar
-      line(predictCue(tp.gx,tp.gy,ldx,ldy,nx,ny,Math.hypot(tp.gx-cue.x,tp.gy-cue.y),L,ob,tp.st0)); // beyaz topun çarpışma sonrası gerçek yolu (falsoya göre eğrilir)
+      aimGhost(tp.gx,tp.gy); // surum-91: hayalet top (temas anındaki beyaz top)
+      line(aimTargetLine(ob,nx,ny,ldx,ldy)); // surum-91: hedef topun yönü — merkezden, boy = 4 çap × cos(kesme açısı), her temasta çizilir
+      line(predictCue(tp.gx,tp.gy,ldx,ldy,nx,ny,Math.hypot(tp.gx-cue.x,tp.gy-cue.y),AIM_CUE_LEN,ob,tp.st0)); // beyazın çarpışma sonrası yolu (falsoya göre eğrilir), en çok 3 çap
       if(!ok){ctx.strokeStyle='#ff4040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(tp.gx+RAIL-6,tp.gy+RAIL-6);ctx.lineTo(tp.gx+RAIL+6,tp.gy+RAIL+6);ctx.moveTo(tp.gx+RAIL+6,tp.gy+RAIL-6);ctx.lineTo(tp.gx+RAIL-6,tp.gy+RAIL+6);ctx.stroke();}
     }
     ctx.restore();
@@ -4066,7 +4083,7 @@ function drawSpin(){
   const dpr=window.devicePixelRatio||1;
   let c=sp.getContext('2d'),w=sp.width/dpr;if(w){c.setTransform(dpr,0,0,dpr,0,0);drawCueBall(c,w,w*.1);}
   c=spL.getContext('2d');w=spL.width/dpr;if(w){c.setTransform(dpr,0,0,dpr,0,0);drawCueBall(c,w,w*.065,1);}
-  const n=spinName(),el=$('sbName');if(el)el.innerHTML=`<div style="font:900 italic 24px Georgia,serif;color:#fff;text-shadow:0 2px 4px #000">${n[0]}</div><div class="stats" style="color:#cfe3ff">${n[1]}</div>`;
+  const n=spinName(),el=$('sbName');if(el)el.innerHTML=`<div style="font:900 italic 15px Georgia,serif;color:#fff;text-shadow:0 2px 4px #000">${n[0]}</div><div class="stats" style="color:#cfe3ff;font-size:11px">${n[1]}</div>`;
 }
 function setSpinFrom(el,e){const r=el.getBoundingClientRect();let x=((e.clientX-r.left)/r.width*2-1)/.8,y=((e.clientY-r.top)/r.height*2-1)/.8;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}
   for(const [px,py] of SPIN_PRE)if(Math.hypot(x-px,y-py)<.13){x=px;y=py;break;} // önemli noktalara hafif mıknatıs
@@ -6224,17 +6241,17 @@ try{bbaIz('menü7 kuruldu');}catch(_){}
   b.style.cssText='display:block;margin:10px auto 0;padding:10px 26px;border-radius:22px;border:2px solid #f0c25a;background:linear-gradient(#2a2340,#141022);color:#fff;font:800 16px Roboto,Arial,sans-serif;cursor:pointer;touch-action:manipulation';
   b.addEventListener('click',e=>{e.stopPropagation();spinX=spinY=0;cueElev=0;try{drawSpin();syncElev();}catch(_){}});
   /* surum-84: ıstaka açısı + hazır vuruşlar (referans videolar: kavis, massé, güçlü geri) */
-  const w=document.createElement('div');w.id='sbElevW';w.style.cssText='position:fixed;left:1.5vw;top:50%;transform:translateY(-50%);width:27vw;max-height:94vh;overflow-y:auto;padding:10px;border-radius:16px;background:rgba(12,8,28,.82);border:1.5px solid rgba(240,194,90,.6);color:#fff;font:700 13px Roboto,Arial,sans-serif;text-align:center;z-index:6;box-sizing:border-box';
-  w.innerHTML='<div>İstaka açısı: <b id="sbElevV">0°</b></div><div style="opacity:.7;font-size:11px">0° düz · 80° dik (massé)</div><input id="sbElev" type="range" min="0" max="80" step="1" value="0" style="width:100%;accent-color:#f0c25a;height:28px">'
-   +'<div id="sbPre" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px"></div>';
+  const w=document.createElement('div');w.id='sbElevW';w.style.cssText='position:fixed;left:1.5vw;top:50%;transform:translateY(-50%);width:19vw;max-height:90vh;overflow-y:auto;padding:6px;border-radius:12px;background:rgba(12,8,28,.78);border:1.5px solid rgba(240,194,90,.6);color:#fff;font:700 11px Roboto,Arial,sans-serif;text-align:center;z-index:6;box-sizing:border-box';
+  w.innerHTML='<div>İstaka açısı: <b id="sbElevV">0°</b></div><div style="opacity:.7;font-size:9px">0° düz · 80° dik (massé)</div><input id="sbElev" type="range" min="0" max="80" step="1" value="0" style="width:100%;accent-color:#f0c25a;height:24px">'
+   +'<div id="sbPre" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px"></div>';
   const PRE=[['Normal',0,0,0],['Takip',0,-.85,0],['Güçlü geri',0,1,0],['◀ Kavis',-.8,0,25],['Kavis ▶',.8,0,25],['◀ Massé',-.7,.7,75],['Massé ▶',.7,.7,75]];
   const pre=w.querySelector('#sbPre');for(const [n,x,y,el] of PRE){const c=document.createElement('button');c.type='button';c.textContent=n;c.setAttribute('aria-label',n);
-    c.style.cssText='padding:6px 9px;border-radius:14px;border:1.5px solid #f0c25a;background:#1c1630;color:#ffe9a6;font:800 12px Roboto,Arial,sans-serif;cursor:pointer;touch-action:manipulation';
+    c.style.cssText='padding:4px 7px;border-radius:12px;border:1.5px solid #f0c25a;background:#1c1630;color:#ffe9a6;font:800 10.5px Roboto,Arial,sans-serif;min-width:0!important;min-height:0!important;height:auto!important;width:auto!important;line-height:1.15!important;box-shadow:none!important;cursor:pointer;touch-action:manipulation';
     c.addEventListener('click',e=>{e.stopPropagation();spinX=x;spinY=y;cueElev=el;try{drawSpin();syncElev();}catch(_){}});pre.append(c);}
   const rg=w.querySelector('#sbElev');['click','pointerdown','touchstart'].forEach(ev=>rg.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
   rg.addEventListener('input',e=>{e.stopPropagation();cueElev=+rg.value||0;syncElev();});
   window.syncElev=function(){const v=Math.round(cueElev||0);const r2=document.getElementById('sbElev'),l=document.getElementById('sbElevV');if(r2)r2.value=v;if(l)l.textContent=v+'°';};
-  b.style.margin='10px auto 0';b.style.padding='8px 22px';w.append(b);w.addEventListener('click',e=>e.stopPropagation());box.append(w);}catch(e){try{bbaLog(e,'sbReset');}catch(_){}}})();
+  b.style.margin='6px auto 0';b.style.padding='5px 14px';b.style.fontSize='12px';b.style.setProperty('min-width','0','important');b.style.setProperty('min-height','0','important');b.style.setProperty('height','auto','important');b.style.setProperty('width','auto','important');b.style.setProperty('border-width','1.5px','important');w.append(b);w.addEventListener('click',e=>e.stopPropagation());box.append(w);}catch(e){try{bbaLog(e,'sbReset');}catch(_){}}})();
 </script>
 <script>
 /* ===== TEN10 (3 Aralık): 10 Top — WPA 10-Ball kuralları. 9 Top / 8 Top altyapısı (fizik, nişan, ıstaka, yapay zekâ, ödül) aynen kullanılır.
