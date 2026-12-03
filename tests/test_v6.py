@@ -155,7 +155,7 @@ def test_menu7_kaydirma_ve_kartlar(game):
     assert g.js("document.querySelector('#menu [aria-label=\"Sola Kaydır\"]').classList.contains('off')") is False
     ui(g, 'Sola Kaydır'); g.wait(1200)
     assert g.js(f"{vp}.scrollLeft") < 2
-    for lab in ['10 Top', 'Snooker', '3 Bant']:
+    for lab in ['Snooker', '3 Bant']:  # 10 Top artık oynanıyor (test_on_top)
         g.js(f"[...document.querySelectorAll('#menu .m7c')].find(b=>b.getAttribute('aria-label')=={lab!r}).click()"); g.wait(100)
         assert 'yakında' in g.js("(document.querySelector('#menu .v6tst')||{}).textContent||''"), lab
     no_errors(g)

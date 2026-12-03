@@ -2514,7 +2514,7 @@ function startGame(m,d,o){
   show('game');newGame();
 }
 let MS={bank:0,blackBank:0,run:0,maxRun:0},callPk=null,callManual=false;
-const callRule=()=>G()==='8'&&gopt.room&&gopt.room.rule==='call_all';
+const callRule=()=>G()==='10'||G()==='8'&&gopt.room&&gopt.room.rule==='call_all'; /* 10 Top: her atışta cep seçilir */
 function newGame(){
   MS={bank:0,blackBank:0,run:0,maxRun:0};callPk=null;callManual=false;goDone=false;
   clearTimeout(aiTimer);aiBusy=false;aiShowAim=false;
@@ -2759,7 +2759,7 @@ function xpAward(w,k){ // maç sonu XP: galibiyet/mağlubiyet + seri + tek sefer
   const r=gopt.room,idx=r?r.idx:(k==='event'?3+(gopt.round||0):1),L=[];
   if(w===0){const b=80+idx*20;L.push(['Galibiyet',b]);save.wstreak=(save.wstreak||0)+1;
     if(save.wstreak>=2)L.push([`Seri galibiyet ×${save.wstreak}`,Math.round(b*Math.min(1,.2*(save.wstreak-1)))]);
-    if(MS.maxRun>=(G()==='9'?9:8))L.push(['Masayı tek seferde bitirme',150+idx*25]);}
+    if(MS.maxRun>=(G()==='10'?10:G()==='9'?9:8))L.push(['Masayı tek seferde bitirme',150+idx*25]);}
   else{L.push(['Mağlubiyet',20+idx*5]);save.wstreak=0;}
   if(MS.bank)L.push([`Bant vuruşu ×${MS.bank}`,MS.bank*15]);
   if(MS.blackBank)L.push(['Siyah topu bantla sokma',60]);
@@ -2829,7 +2829,7 @@ function updateHud(){
     el.style.visibility=mode==='solo'&&i===1?'hidden':'visible';
     const ai=isAI(i),av=ai&&OPP?{t:faceSVG(OPP.face),bg:OPP.bg,fr:frameOf(OPP.lvl)}:(i===0&&mode!=='2p')?{t:myAvT(),bg:myAvC(),fr:frameOf(save.level)}:{t:(NAMES[i]||'O')[0].toLocaleUpperCase('tr-TR'),bg:AVC[((save.pid||0)+i*3)%AVC.length]};
     let row='';
-    if(G()==='9')row=lo.slice(0,7).map(b=>bdot(b.id)).join('');
+    if(G()==='9'||G()==='10')row=lo.slice(0,7).map(b=>bdot(b.id)).join('');
     else if(G()==='8'){const g=groups[i];
       if(g){const ids=g==='solid'?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15];row=ids.map(id=>{const b=balls.find(x=>x.id===id);return b&&!b.pot?bdot(id):'<i></i>';}).join('');if(!remaining(g))row=bdot(8);}
       else row='<i></i>'.repeat(7);}
@@ -3607,7 +3607,7 @@ function curveGuide(line,L){
   if(pts.length){const dd=Math.hypot(pts[0][0]-cue.x,pts[0][1]-cue.y)||1;line([[cue.x+(pts[0][0]-cue.x)/dd*R,cue.y+(pts[0][1]-cue.y)/dd*R],...pts]);}
   if(!r.hit)return;const ob=r.hit,d=Math.hypot(ob.x-r.gx,ob.y-r.gy)||1,nx=(ob.x-r.gx)/d,ny=(ob.y-r.gy)/d;
   if(callRule()&&shots>0&&!callManual){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
-  const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='practice'||G()==='lucky'?(G()!=='9'||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
+  const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='10'||G()==='practice'||G()==='lucky'?(!(G()==='9'||G()==='10')||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
   line(rayLine(ob.x+nx*R,ob.y+ny*R,nx,ny,L-R,ob));
   const vn=r.vx*nx+r.vy*ny,q=vn>0?vn*(1+BALL_E)/2:0;line(simPath(r.gx,r.gy,{vx:r.vx-q*nx,vy:r.vy-q*ny,wx:r.wx,wy:r.wy},L,ob,true).pts);
   if(!ok){ctx.strokeStyle='#ff4040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(r.gx+RAIL-6,r.gy+RAIL-6);ctx.lineTo(r.gx+RAIL+6,r.gy+RAIL+6);ctx.moveTo(r.gx+RAIL+6,r.gy+RAIL-6);ctx.lineTo(r.gx+RAIL-6,r.gy+RAIL+6);ctx.stroke();}}
@@ -3656,7 +3656,7 @@ function drawAim(){
     if(pr.b){
       const ob=pr.b,nx=(ob.x-tp.gx)/(2*R),ny=(ob.y-tp.gy)/(2*R);
       if(callRule()&&shots>0&&!callManual){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
-      const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='practice'||G()==='lucky'?(G()!=='9'||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
+      const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='10'||G()==='practice'||G()==='lucky'?(!(G()==='9'||G()==='10')||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
       line(rayLine(ob.x+nx*R,ob.y+ny*R,nx,ny,L-R,ob)); // hedef topun gideceği yön (temas normali), kendi kenarından başlar
       line(predictCue(tp.gx,tp.gy,ldx,ldy,nx,ny,Math.hypot(tp.gx-cue.x,tp.gy-cue.y),L,ob)); // beyaz topun çarpışma sonrası gerçek yolu (falsoya göre eğrilir)
       if(!ok){ctx.strokeStyle='#ff4040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(tp.gx+RAIL-6,tp.gy+RAIL-6);ctx.lineTo(tp.gx+RAIL+6,tp.gy+RAIL+6);ctx.moveTo(tp.gx+RAIL+6,tp.gy+RAIL-6);ctx.lineTo(tp.gx+RAIL-6,tp.gy+RAIL+6);ctx.stroke();}
@@ -6067,7 +6067,7 @@ const ck=id=>()=>{const e=$$(id);if(e)e.click();};
 const MODES=[
  ['8 Top',()=>{try{renderRooms();}catch(_){}show('rooms');}],
  ['9 Top',()=>{const r=(typeof SPECIAL!=='undefined'&&SPECIAL.find(x=>x.id==='nine'));if(!r)return;if(save.coins<r.fee){toast(V,'9 Top için '+fmt(r.fee)+' çip gerekli.');return;}startRoom(r);}],
- ['10 Top',soon('10 Top')],['Snooker',soon('Snooker')],['3 Bant',soon('3 Bant')],
+ ['10 Top',()=>{const r=window.TEN10_ROOM;if(!r)return;if(save.coins<r.fee){toast(V,'10 Top için '+fmt(r.fee)+' çip gerekli.');return;}startRoom(r);}],['Snooker',soon('Snooker')],['3 Bant',soon('3 Bant')],
  ['Turnuva',ck('mEv')],['Egzersiz',ck('mSolo')]];
 function build7(){
   const S=$$('menu');if(!S)return;let o=S.querySelector('.m7');if(o)o.remove();
@@ -6140,6 +6140,139 @@ try{bbaIz('menü7 kuruldu');}catch(_){}
   rg.addEventListener('input',e=>{e.stopPropagation();cueElev=+rg.value||0;syncElev();});
   window.syncElev=function(){const v=Math.round(cueElev||0);const r2=document.getElementById('sbElev'),l=document.getElementById('sbElevV');if(r2)r2.value=v;if(l)l.textContent=v+'°';};
   b.style.margin='10px auto 0';b.style.padding='8px 22px';w.append(b);w.addEventListener('click',e=>e.stopPropagation());box.append(w);}catch(e){try{bbaLog(e,'sbReset');}catch(_){}}})();
+</script>
+<script>
+/* ===== TEN10 (3 Aralık): 10 Top — WPA 10-Ball kuralları. 9 Top / 8 Top altyapısı (fizik, nişan, ıstaka, yapay zekâ, ödül) aynen kullanılır.
+   Dizilim 1-2-3-4 üçgen: 1 uçta, 10 üçüncü sıranın ortasında. Sıralı vuruş (önce en küçük numara). Her atışta top + cep seçilir (açılış hariç).
+   Seçilen top seçilen cebe girmezse sıra geçer; şans eseri top girdiyse rakip "devam et / pas geç" seçer. Faul: beyaz girer, ilk temas yanlış,
+   temastan sonra hiçbir top banda değmez/girmez → rakibe top elde. 10 açılışta, faulde ya da seçilmeden girerse ayak noktasına geri konur. */
+(function TEN10(){
+const ROOM={id:'ten',name:'10 Top',idx:1,fee:2500,prize:5000,diff:'mid',cls:'r3',game:'10',label:'WPA kuralları — her atışta top ve cep seç'};
+window.TEN10_ROOM=ROOM;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const is10=()=>{try{return G()==='10';}catch(_){return false;}};
+let callBall=null,callBallManual=false,railAfter=false,ctx10=null,optPending=false;
+window.TEN10={state:()=>({callBall,callBallManual,callPk,railAfter,ctx:ctx10,optPending})};
+const lowest=()=>balls.filter(b=>!b.pot&&b.id).sort((a,b)=>a.id-b.id)[0];
+const FOOT=()=>[TW*0.72,TH/2];
+
+/* dizilim */
+{const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);
+  callBall=null;callBallManual=false;railAfter=false;ctx10=null;optPending=false;
+  if(is10()){balls.length=0;balls.push(cue);
+    const gap=2*R+.001,rowH=Math.sqrt(3)*(R+.0005),[fx,fy]=FOOT();
+    const rest=shuffle([2,3,4,5,6,7,8,9]);
+    /* satır 0: 1 · satır 1: iki top · satır 2: ortada 10 · satır 3: dört top */
+    const rows=[[1],[rest[0],rest[1]],[rest[2],10,rest[3]],[rest[4],rest[5],rest[6],rest[7]]];
+    rows.forEach((ids,r)=>ids.forEach((id,c)=>balls.push({id,x:fx+r*rowH,y:fy+(c-r/2)*gap,vx:0,vy:0,pot:false})));
+    setMsg((gopt.label?'10 Top · ':'')+'Açılış senin! Beyaz topu yerleştir, 1 numaraya vur. Açılıştan sonra her atışta topu ve cebi seç.');
+    updateHud();drawTray();}
+  return r;};}
+
+/* hedef: hep en küçük numara */
+{const _lt=legalTargets;legalTargets=function(p){if(is10()){const lo=lowest();return lo?[lo]:[];}return _lt.apply(this,arguments);};}
+
+/* temastan sonra bant */
+{const _c=cush;cush=function(b){_c.apply(this,arguments);if(firstHit!==null)railAfter=true;};}
+
+/* nişan hattındaki ilk top (seçilmediyse çağrılan top budur) */
+function rayBall(){let best=null,bt=1e9;const dx=Math.cos(aim),dy=Math.sin(aim);
+  for(const b of balls){if(b===cue||b.pot)continue;const ox=b.x-cue.x,oy=b.y-cue.y,t=ox*dx+oy*dy;if(t<=0)continue;
+    const px=ox-dx*t,py=oy-dy*t,d2=px*px+py*py,rr=(2*R)*(2*R);if(d2>rr)continue;const tt=t-Math.sqrt(rr-d2);if(tt<bt){bt=tt;best=b;}}
+  return best;}
+const curCall=()=>{if(callBallManual&&callBall&&!callBall.pot)return callBall;return rayBall();};
+
+/* atış: açılış dışında top + cep seçilmiş olmalı */
+{const _sh=shoot;shoot=function(){
+  if(!is10())return _sh.apply(this,arguments);
+  if(moving||over||optPending)return;
+  const brk=shots===0,ai=isAI(turn);
+  let cb=null;
+  if(!brk){cb=ai?(callBall||lowest()):curCall();
+    if(!cb)cb=lowest(); /* nişan hiçbir topa gitmiyorsa (savunma/bant): en küçük numara çağrılmış sayılır */}
+  const pk=callPk,lo=lowest();
+  railAfter=false;
+  _sh.apply(this,arguments);
+  if(!moving)return; /* atış olmadı (ör. cep seçilmedi) */
+  ctx10={isBreak:brk,low:lo?lo.id:0,ball:cb?cb.id:null,pk:brk?null:pk};
+  callBall=null;callBallManual=false;
+};}
+
+/* dokunarak top seçme (dokunma = nişan + seçim) */
+{let d0=null;cv.addEventListener('pointerdown',e=>{d0=is10()?{x:e.clientX,y:e.clientY,t:performance.now(),a:aim}:null;},true);
+ cv.addEventListener('pointerup',e=>{if(!d0||!is10())return;const m=Math.hypot(e.clientX-d0.x,e.clientY-d0.y),dt=performance.now()-d0.t,a0=d0.a;d0=null;
+   if(m>12||dt>600||shots===0||!humanTurn()||ballInHand&&dragCue)return;
+   const p=pt(e);if(POCKETS.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<q.r+16))return;
+   let hit=null,hd=R*1.2;for(const b of balls){if(b===cue||b.pot)continue;const d=Math.hypot(b.x-p.x,b.y-p.y);if(d<hd){hd=d;hit=b;}}
+   if(hit){aim=a0;try{drawAim();}catch(_){} /* seçme dokunuşu nişanı bozmaz */
+     if(callBallManual&&callBall===hit){callBall=null;callBallManual=false;setMsg('Seçim kaldırıldı: nişan hattındaki top çağrılır.');return;}
+     callBall=hit;callBallManual=true;try{play('click',.35,1.7);}catch(_){}setMsg(hit.id+' numarayı seçtin. '+(callPk==null?'Şimdi cebe dokun.':'Cebi değiştirmek için başka cebe dokun.'));}
+ });}
+
+/* çizim: seçilen top halkası */
+{const _dc=drawCall;drawCall=function(){_dc.apply(this,arguments);if(!is10()||shots===0||moving||over)return;
+  const b=isAI(turn)?callBall:curCall();if(!b)return;const t=performance.now()/260;
+  ctx.save();ctx.strokeStyle='#ffd21a';ctx.shadowColor='#ffd21a';ctx.shadowBlur=12;ctx.lineWidth=2.5;ctx.setLineDash(callBallManual?[]:[5,4]);
+  ctx.beginPath();ctx.arc(b.x+RAIL,b.y+RAIL,R+4+Math.sin(t)*1.5,0,7);ctx.stroke();ctx.restore();};}
+
+/* yapay zekâ: hedef top = en küçük numara, cebi zaten seçiyor */
+{const _ai=aiTurn;aiTurn=function(){if(is10()&&!over&&isAI(turn)){if(optPending)return;callBall=lowest()||null;}return _ai.apply(this,arguments);};}
+
+function respot10(){const n=balls.find(b=>b.id===10);if(n&&n.pot){n.pot=false;n.vx=n.vy=0;n.pk=null;[n.x,n.y]=freeSpot(...FOOT());
+  try{const i=potOrder.indexOf(10);if(i>=0)potOrder.splice(i,1);}catch(_){}drawTray();return true;}return false;}
+function nextTurn(msg){updateHud();if(isAI(turn))scheduleAI();else{power=0;drawPbar();startTimer();}if(msg)setMsg(msg);}
+
+/* şans eseri top girdi: sırası gelen oyuncu "devam et" ya da "pas geç" seçer */
+function offerOption(p,why){/* p: seçim yapacak oyuncu */
+  const shooter=1-p;
+  if(isAI(p)){/* yapay zekâ: iyi bir atışı varsa devam, yoksa pas */
+    const s=findShots(cue.x,cue.y,legalTargets(p));const go=s.length&&s[0].score>.35;
+    if(go){turn=p;nextTurn(why+NAMES[p]+' devam ediyor.');}
+    else{turn=shooter;nextTurn(why+NAMES[p]+' pas geçti, sıra sende.');}
+    return;}
+  optPending=true;turn=p;updateHud();
+  dlg(`<h3 style="margin:0 0 8px">Sıra sende</h3><div class="stats">${esc(why)}Bu pozisyondan devam edebilir ya da pas geçip sırayı ${esc(NAMES[shooter])} oyuncusuna bırakabilirsin.</div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px"><button class="gold" id="t10Go">Devam et</button><button id="t10Pass">Pas geç</button></div>`);
+  $('t10Go').onclick=()=>{closeDlg();optPending=false;turn=p;nextTurn('Devam ediyorsun.');};
+  $('t10Pass').onclick=()=>{closeDlg();optPending=false;turn=shooter;nextTurn('Pas geçtin. Sıra '+NAMES[shooter]+'.');};
+}
+window.TEN10.offerOption=offerOption;
+
+/* atış sonucu */
+{const _es=endShot;endShot=function(){
+  if(!is10())return _es.apply(this,arguments);
+  drawTray();if(over)return;
+  const p=turn,c=ctx10||{isBreak:false,low:0,ball:null,pk:null},potted=shotPotted.filter(i=>i!==0),scratch=shotPotted.includes(0);
+  try{shotHook(p,potted,scratch);}catch(_){}
+  let foul=false,why='';
+  if(scratch){foul=true;why='beyaz top deliğe girdi';}
+  else if(firstHit===null){foul=true;why='hiçbir topa değmedi';}
+  else if(firstHit!==c.low){foul=true;why='önce '+c.low+' numaraya vurulmalıydı';}
+  else if(!railAfter&&!potted.length){foul=true;why='temastan sonra hiçbir top banda değmedi';}
+  const ten=potted.includes(10),called=c.ball!=null?balls.find(b=>b.id===c.ball):null;
+  const calledIn=called&&called.pot&&potted.includes(called.id);
+  const callOk=!c.isBreak&&!foul&&called&&called.pot&&potted.includes(called.id)&&called.pk===c.pk;
+  /* kazanma: 10 kurallara uygun, seçilen cebe */
+  if(ten&&callOk&&c.ball===10)return gameOver(p,you(p)?'10 numarayı seçtiğin cebe soktun!':NAMES[p]+' 10 numarayı seçtiği cebe soktu!');
+  let note='';
+  if(ten&&respot10())note='10 numara ayak noktasına geri kondu. ';
+  if(scratch)respawnCue();
+  if(foul){turn=1-p;ballInHand=true;nextTurn(note+'Faul: '+why+'. '+(isAI(turn)?'Beyaz top '+NAMES[turn]+' oyuncusunda.':NAMES[turn]+' — beyaz top elinde (sürükle).'));return;}
+  if(c.isBreak){/* açılış: top girdiyse devam */
+    const real=potted.filter(i=>i!==10);
+    if(real.length||ten){nextTurn(note+(you(p)?'Açılışta top soktun, devam ediyorsun. Şimdi topu ve cebi seç.':NAMES[p]+' açılışta top soktu, devam ediyor.'));}
+    else{turn=1-p;nextTurn(note+'Sıra '+NAMES[turn]+'.');}
+    return;}
+  if(callOk){nextTurn(note+(you(p)?'Doğru cep! Devam ediyorsun.':NAMES[p]+' seçtiği topu soktu, devam ediyor.'));return;}
+  if(potted.length){/* seçilen top seçilen cebe girmedi ama top girdi: rakip seçer */
+    const w=(called?called.id+' numara '+(calledIn?'seçilen cebe girmedi':'girmedi'):'Seçilen top girmedi')+', şans eseri top girdi. ';
+    offerOption(1-p,note+w);return;}
+  turn=1-p;nextTurn(note+(calledIn?called.id+' numara seçilen cebe girmedi. ':'')+'Sıra '+NAMES[turn]+'.');
+};}
+
+/* faul/seçim penceresi açıkken süre dolmaz */
+{const _tu=timeUp;timeUp=function(){if(is10()&&optPending)return;return _tu.apply(this,arguments);};}
+})();
 </script>
 <script>
 /* ===== LOGIN8 (3 Aralık): Furkan'ın yeni giriş görselleri — giriş ekranı + 12 pencere + yükleme ekranı, 14 dil.

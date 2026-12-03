@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 3 Aralık 2026 · Son sürüm: **surum-87** · Sıradaki: **Özel falso arayüzü (F-01)**, Görevler/Başarılar'ın yeri, "BLACKBALL ARENA yükleniyor" yazısı (bkz. Bölüm 7)
+Son güncelleme: 3 Aralık 2026 · Son sürüm: **surum-88** · Sıradaki: **Özel falso arayüzü (F-01)**, Görevler/Başarılar'ın yeri, "BLACKBALL ARENA yükleniyor" yazısı (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -424,10 +424,17 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Istakalar: Furkan "hepsini sil, sadece Başlangıç kalsın". `ALL_CUES` içinden Başlangıç dışındakiler çıkarıldı, kayıtta da `save.cues=['basic']`. Tanımlar (CUES, CHEST_CUES, BOX_CUES, EVENT_CUES, ULKE_CUES) ödül/görev kodu bozulmasın diye duruyor; Furkan "görevlere dokunma" dedi. **Bilinen:** sandık/kutu/ülke rozeti hâlâ eski ıstaka parçası ödülü gösterebilir (oyuncu kullanamaz) → yeni ıstakalar gelince ödüller yeni ıstakalara bağlanacak.
 - Istaka görselleri: Furkan kendi aracıyla şablonlu üretecek (oran ~20:1, yatay, kabza solda, sade beyaz uç, #1e1e1e zemin). İlk gelen (camgöbeği kristal) iptal edildi.
 
+### 3 Aralık — surum-88 (10 Top modu, WPA 10-Ball)
+- Ana menüde 10 Top kartı açıldı (giriş 2.500, ödül 5.000; `TEN10_ROOM`). Kod: dosya sonunda `/* ===== TEN10 */` (newGame, legalTargets, cush, shoot, endShot, drawCall, aiTurn, timeUp sarmalandı) + `callRule` 10 için de açık, HUD ve nişan rengi satırlarında 10 = 9 gibi.
+- Kurallar: 1-2-3-4 üçgen (1 uçta, 10 üçüncü sıranın ortasında); önce en küçük numaraya değ; açılış dışında top + cep seçilir (topa dokun: seçer, nişanı bozmaz; ikinci dokunuş kaldırır; seçilmezse nişan hattındaki top, o da yoksa en küçük numara); seçilen top seçilen cebe girmezse sıra geçer, şans eseri top girdiyse rakip "Devam et / Pas geç" seçer (yapay zekâ iyi atışı varsa devam eder). Faul: beyaz girer, ilk temas yanlış, temastan sonra bant yok ve top girmedi → rakibe top elde. 10 seçilen cebe kurallı girerse kazanır; açılışta/faulde/seçilmeden girerse ayak noktasına geri konur.
+- Masa görseli: Furkan'ın mesajında ek yoktu → şimdilik oyuncunun seçili masası. Görsel gelince 10 Top masası olarak eklenecek.
+- Bilerek yapılmayanlar (Furkan istemedi): açılış sonrası "push-out", üç ardışık faul kaybı, açılışta 4 top banda kuralı.
+- Testler: `tests/test_on_top.py` (10 test, gerçek fizikle). Denetçi alt ajan bağımsız denetledi.
+
 ---
 
 ## BÖLÜM 4 — Oyunun içeriği (surum-84 itibarıyla)
-- **Ana ekran modları:** 8 Top, 9 Top, Turnuva, Egzersiz çalışıyor; 10 Top, Snooker, 3 Bant "yakında" (oyun kuralları yok).
+- **Ana ekran modları:** 8 Top, 9 Top, 10 Top (surum-88), Turnuva, Egzersiz çalışıyor; Snooker, 3 Bant "yakında".
 - **Vuruş türleri:** normal, takip, geri çekme (güçlü geri), yan falso, kavis (ıstaka ~25°), massé (ıstaka ~75°). Yapay zekâ falsosuz/düz vurur.
 - **Ülke masaları (1'e 1):** 17 oda. Ödül = 2 × giriş, net kazanç = giriş. 1'e 1'de ülkenin kendi masası kullanılır.
   - Portekiz 250 · İtalya 1K · Fransa 4K · Hollanda 5K · Brezilya 10K · Japonya 50K · Mısır 100K
