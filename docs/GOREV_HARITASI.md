@@ -485,21 +485,14 @@ Claude kod yazarken Furkan bunları hazırlayabilir. Böylece hiçbir aşama bek
 - Dikkat: Furkan'ın telefonu daire maskesi kullanıyor → tam doldurunca gümüş çerçevenin köşeleri dairede kesilir, "BLACKBALL ARENA" yazısının uçları kenara yaklaşır. Başlamadan Furkan'a sorulacak: dairede köşeler kesilsin mi (amblem büyük), yoksa gümüş çerçeve hiç kesilmesin mi (daha küçük)? Telefonundaki daireyle önizleme gösterilir.
 - Bitti: telefonda simge (uygulama listesi, ana ekran, Uygulama bilgisi) Furkan'ın onayı.
 
-## Sıradaki görev — NEREDE KALDIK (27.11.2026)
-- **Durum:** Furkan "devam et" dedi (27.11.2026 20:28). G-03 → G-01 → G-02 yapıldı, surum-78 yayınlandı.
-- **Yeni not (27.11.2026 21:26):** Uygulama simgesi yanlış (amblem küçük, lacivert dairede) → **G-04**. Furkan "bekle" dedi.
-- **Önce G-04** (Furkan A/B seçimini bekliyor), **sonra K-00 Profesyonellik denetimi** (yukarıda, AŞAMA K). Sonuçlarına göre K görevleri haritaya yerleştirilir.
-- **Ondan sonra kaldığımız teknik sıra:** 1-10 (bütçe kontrolleri) → 1-04 (metinleri tek yerde topla) → 1-05 (CSS'i ayır). Son biten: 1-03 / surum-75.
-- **Furkan'ın vereceği kararlar** (denetçinin surum-75 notları):
-  1. 13 masa yayında da herkese bedava. Satılık mı olsun?
-  2. Test APK'sı ile yayın APK'sı aynı uygulama: yan yana kurulamaz, biri diğerinin üstüne kurulur. Sorun mu?
-  3. Yayında menüdeki çip sayacına dokununca mağazanın "Çip ve Nakit" sayfası açılsın mı?
-- **Furkan'dan beklenen (H-07 / P-1):** surum-75'i telefona kurup `CIHAZ_TEST_LISTESI.md`'yi denemek.
-- **27.11.2026:** Furkan "devam et" dedi → G-03, G-01, G-02 yapıldı (surum-78), denetçi onayladı. Sırada K-00.
-- Denetçi alt ajan beklemede (kapatılmadı); devam edilince kaldığı yerden çalışır.
-- **Sunucu kararı (Furkan, 26.11.2026):** Oyun sunucusu **Hetzner**'de olacak. Firebase'in de kullanılıp kullanılmayacağı sonra konuşulacak. Aşama 3–5 bu karara göre yeniden düzenlenecek.
+## Sıradaki görev — NEREDE KALDIK (03.12.2026 akşam)
+- **Son sürüm:** surum-88 (10 Top modu). Önceki: surum-85 (giriş paketi + G-04 ✅), surum-87 (açılış yükleme ekranı, ıstakalar silindi — sadece Başlangıç).
+- **Sıra:** 1) 10 Top masa görseli (Furkan gönderecek) → 2) yeni ıstakalar (Furkan üretecek; ödüller yeni ıstakalara bağlanacak) → 3) F-01 özel falso arayüzü → 4) ana ekrandan düşenlerin yeri → 5) fizik his ayarı → 6) Snooker / 3 Bant → K-00 → K görevleri → 1-10 → 1-04 (oyunun tamamı 14 dile) → 1-05.
+- **Furkan'dan beklenen:** masa görseli, ıstaka görselleri, telefonda simge/klavye/10 Top/fizik kontrolü, 10 Top ücret onayı, F-01 görseli, Görevler/Başarılar'ın yeri, masalar satılık mı.
+- **Sunucu kararı (26.11.2026):** Hetzner. Firebase sonra konuşulacak. Ayrıntı: PROJE_NOTLARI Bölüm 7.
 
 ## Değişiklik günlüğü
+- 03.12.2026 akşam — surum-87: açılışta yükleme ekranı, ıstakalar silindi (sadece Başlangıç). surum-88: 10 Top (WPA). Not defteri baştan güncellendi.
 - 03.12.2026 — surum-85: yeni giriş ekranları (LOGIN8, 14 dil) ve G-04 ✅.
 - 02.12.2026 — Not defteri güncellendi; token tasarrufu kuralı (30.11) eklendi. Sıra: G-04 → K-00 → K görevleri → 1-10 → 1-04 → 1-05.
 - 27.11.2026 21:26 — G-04 eklendi (simge amblemin kendisi olmalı; surum-78'deki küçük/lacivert daire yanlış). Beklemede.
