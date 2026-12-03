@@ -485,13 +485,15 @@ Claude kod yazarken Furkan bunları hazırlayabilir. Böylece hiçbir aşama bek
 - Dikkat: Furkan'ın telefonu daire maskesi kullanıyor → tam doldurunca gümüş çerçevenin köşeleri dairede kesilir, "BLACKBALL ARENA" yazısının uçları kenara yaklaşır. Başlamadan Furkan'a sorulacak: dairede köşeler kesilsin mi (amblem büyük), yoksa gümüş çerçeve hiç kesilmesin mi (daha küçük)? Telefonundaki daireyle önizleme gösterilir.
 - Bitti: telefonda simge (uygulama listesi, ana ekran, Uygulama bilgisi) Furkan'ın onayı.
 
-## Sıradaki görev — NEREDE KALDIK (03.12.2026 akşam)
-- **Son sürüm:** surum-88 (10 Top modu). Önceki: surum-85 (giriş paketi + G-04 ✅), surum-87 (açılış yükleme ekranı, ıstakalar silindi — sadece Başlangıç).
-- **Sıra:** 1) 10 Top masa görseli (Furkan gönderecek) → 2) yeni ıstakalar (Furkan üretecek; ödüller yeni ıstakalara bağlanacak) → 3) F-01 özel falso arayüzü → 4) ana ekrandan düşenlerin yeri → 5) fizik his ayarı → 6) Snooker / 3 Bant → K-00 → K görevleri → 1-10 → 1-04 (oyunun tamamı 14 dile) → 1-05.
+## Sıradaki görev — NEREDE KALDIK (03.12.2026 gece)
+- **Son sürüm:** surum-90 (profesyonel top/masa fiziği). Önceki: surum-89 (bant yansıma hatası: nişan = gerçek motor), surum-88 (10 Top), surum-87 (açılış yükleme ekranı, sadece Başlangıç ıstakası).
+- **Önce:** Furkan surum-90'ı telefonda dener → bant ayna mı ayrı 0.78/0.95 mi, Başlangıç'ta 1 yansıma kalsın mı, bant/açış canlılığı (PROJE_NOTLARI Bölüm 7 madde 0).
+- **Sıra:** 0) surum-90 telefon kontrolü + fizik ince ayarı → 1) 10 Top masa görseli (Furkan gönderecek) → 2) yeni ıstakalar (Furkan üretecek; ödüller yeni ıstakalara bağlanacak) → 3) F-01 özel falso arayüzü → 4) ana ekrandan düşenlerin yeri → 5) fizik his ayarı → 6) Snooker / 3 Bant → K-00 → K görevleri → 1-10 → 1-04 (oyunun tamamı 14 dile) → 1-05.
 - **Furkan'dan beklenen:** masa görseli, ıstaka görselleri, telefonda simge/klavye/10 Top/fizik kontrolü, 10 Top ücret onayı, F-01 görseli, Görevler/Başarılar'ın yeri, masalar satılık mı.
 - **Sunucu kararı (26.11.2026):** Hetzner. Firebase sonra konuşulacak. Ayrıntı: PROJE_NOTLARI Bölüm 7.
 
 ## Değişiklik günlüğü
+- 03.12.2026 gece — surum-89: bant yansıma hatası (nişan çizgisi oyunun aynı fizik koduyla, çeneler/cep ağızları dahil). surum-90: profesyonel fizik (bant 0.78 ayna, yumuşak çene, top-top 0.95/stop, sabit 20 alt adım, sürünme yok, BANT_DEBUG). Not defteri güncellendi.
 - 03.12.2026 akşam — surum-87: açılışta yükleme ekranı, ıstakalar silindi (sadece Başlangıç). surum-88: 10 Top (WPA). Not defteri baştan güncellendi.
 - 03.12.2026 — surum-85: yeni giriş ekranları (LOGIN8, 14 dil) ve G-04 ✅.
 - 02.12.2026 — Not defteri güncellendi; token tasarrufu kuralı (30.11) eklendi. Sıra: G-04 → K-00 → K görevleri → 1-10 → 1-04 → 1-05.

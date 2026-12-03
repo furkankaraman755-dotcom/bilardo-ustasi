@@ -3,15 +3,15 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 3 Aralık 2026 (akşam) · Son sürüm: **surum-90** · Sıradaki: **10 Top masa görseli** (Furkan gönderecek) → **yeni ıstakalar** (Furkan üretecek) → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
+Son güncelleme: 3 Aralık 2026 (gece) · Son sürüm: **surum-90** (profesyonel fizik) · Sıradaki: **Furkan surum-90'ı telefonda dener** (fizik hissi + 3 soru) → **10 Top masa görseli** → **yeni ıstakalar** → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
 2. Teknik altyapı (kod, kayıt, ekranlar, testler, derleme)
-3. Şimdiye kadar ne yaptık (19 Kasım → surum-88, tarih sırasıyla)
+3. Şimdiye kadar ne yaptık (19 Kasım → surum-90, tarih sırasıyla)
 4. Oyunun içeriği (masalar, fiyatlar, sandıklar, lig)
 5. Yaşanan hatalar ve dersler
-6. Konuşulan kararlar (maliyet, sunucu, paket adı, dil, ıstaka, 10 Top)
+6. Konuşulan kararlar (maliyet, sunucu, paket adı, dil, ıstaka, 10 Top, bant fiziği)
 7. Bundan sonra ne yapacağız (bekleyen kararlar, eksikler listesi, sıra)
 
 ---
@@ -146,13 +146,14 @@ Son güncelleme: 3 Aralık 2026 (akşam) · Son sürüm: **surum-90** · Sırada
 - Yapılmayan WPA kuralları (Furkan istemedi): açılış sonrası push-out, 3 ardışık faulde kayıp, açılışta 4 topun banda değmesi. Bilinen küçük: 10 geri konurken `freeSpot` beyaz topu hesaba katmıyor (9 Top'ta da öyle, nadir); elle seçilen topta cep otomatik önerisi nişan hattındaki topa göre yapılır.
 - Masa: şimdilik oyuncunun seçili masası. Furkan'ın 10 Top masa görseli gelince 10 Top'a özel masa olacak.
 
-### Fizik motoru (surum-81…84)
+### Fizik motoru (surum-81…84, bant/adım surum-89…90)
 - **Güç:** `pw2v(p)=MAXV·(P0+(1−P0)·(p/100)^1.8)`, `P0`=0.016, `MAXV`=27; `v2pw` tersi (yapay zekâ da kullanır).
 - **Dönüş modeli:** her topta `wx,wy` (R·ω, hız biriminde) ve `wz` (yan). `physStep`: kayma u=v−w varsa `MU_S`=0.035 ile v −= k·û, w += 2.5k·û (katı küre). Yuvarlanırken `friction()` → `decel` (ROLL_RES 0.0065×1.15, LIN_DAMP 0.0045×1.15, yavaşta yumuşak), STOP_V 0.035. Görsel dönüş w'ye göre.
 - **Vuruş:** `strikeState(sp,aim,spinX,spinY,cueElev,spinK)`; `SPIN_K`=1.7. Ortadan vuruş w=0 (kayar), üst takip, alt geri çeker. `cueElev` (0–80°): yatay hız ×(1−0.72·sin e), ileri/geri dönüş ×(1+1.2·sin e), yan falso → w'ye yan bileşen (sin e^1.6·2) = kavis/massé; `wz` ×cos e.
 - **Bant (surum-90):** çarpışma çizgisi = çizilen bandın iç kenarı (`CUSH`, `drawCushions` aynı diziyi çizer); `CUSHN` = her parçanın masaya (çenede cebe) bakan normali, işaretli uzaklık → banda giren top hep masaya doğru itilir. `segContact`/`cushResolve`: en derin temas önce, alt adımda en çok 3 çözüm (çift sekme yok); çene burunları yuvarlak. `cushBounce`: ayna (dik ve paralel aynı k) → geliş açısı = yansıma açısı; k = min(0.95, 1−0.22·cos) → dik gelişte 0.78 (`CUSH_E`), sıyırarak 0.95 (`CUSH_T`). Çene/burun: k = min(0.85, 1−0.4·cos) (`JAW_E` 0.60/`JAW_T` 0.85), yan falso yok. w de aynı katsayıyla döner. Ayrı 0.78/0.95 denendi: açıyı yatırıp açışta top sokmayı %57→%9'a düşürdü, ayna ile %43. Debug: `BANT_DEBUG=true` (kırmızı çarpışma çizgisi, sarı merkez sınırı, yeşil düşme çemberi) — kapalı.
 - **Top-top (surum-90):** `BALL_E` 0.95, kütleler eşit; kayan beyaz tam vuruşta durur (stop), yuvarlanan beyaz doğal olarak biraz takip eder. **Adım:** `stepFrame()` = kare başına `NSUB`=20 eşit alt adım (1/1200 sn) + `friction()`; oyun döngüsü, `simTrace` ve testler bunu kullanır. En hızlı topta alt adım 1,35 birim (R=11,75) → tunneling yok. **Çuha:** `decel` = ROLL_RES + v·LIN_DAMP (yavaşta azalmaz), `STOP_V` 0.05 → sürünme yok. Kayma `MU_S` 0.035 > yuvarlanma 0.0075.
 - **Nişan = motor (surum-89):** top başına adımlar ortak fonksiyon: `slipStep`, `railStep` (cep → bant/çene → cep çekimi → masa dışı), `fricBall`; `physStep`/`friction` bunları çağırır. `simTrace(x,y,st,o)` beyaz topu aynı alt adım sayısı ve aynı fonksiyonlarla yürütür (`_bbaSim`: ses yok, `cush` sarmalayıcısı çağrılmaz). `aimTrace` ana çizgi: gerçek güç (çekilmediyse %50), falso, ıstaka açısı → `strikeState` → `simTrace`; girdiler değişmezse önbellek (`_aimC`). Top gerçekte durursa çizgi nişan yardımı olarak yuvarlanan top gibi sürer (`aid`). Cebe giren yol cepte biter (cep ağzı bant değil). `rayWall` de gerçek bant parçaları + cep çemberleri. `tracePath`/`simPath` eski imzayla `simTrace`'i çağırır. `predictCue` temas anındaki gerçek hızı (`st0`) kullanır. `aimMax`: her ıstakada en az 1 yansıma.
+- **Yansıma sayısı (`aimMax`, surum-89):** Başlangıç ıstakası dahil her ıstakada en az 1 bant yansıması çizilir; üst seviye (MAX) ıstakalarda 2. Yansımadan sonraki çizgi boyu ıstakanın Hedef özelliğine bağlı (`extra`).
 - **Nişan çizgisi (`drawAim`):** kalın düz beyaz, kesikli çizgi/halka yok. Düz vuruşta `tracePath` + hedef yönü (`rayLine`) + beyazın sonrası (`predictCue`); ıstaka kalkıkken `curveGuide`/`simPath` (kavisli yol). Devam çizgileri ekranda ~3 cm (`guideLen`), banda/topa değince biter. Güç çekilmeden %50 varsayılır.
 - **Falso penceresi:** siyah nokta (sürüklenir, çapraz, merkez = normal), sol panelde İstaka açısı + hazır vuruşlar (Normal, Takip, Güçlü geri, ◀/▶ Kavis, ◀/▶ Massé) + ⟲ Sıfırla. Atıştan sonra falso ve açı sıfırlanır.
 
@@ -457,21 +458,21 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Bilerek yapılmayanlar (Furkan istemedi): açılış sonrası "push-out", üç ardışık faul kaybı, açılışta 4 top banda kuralı.
 - Testler: `tests/test_on_top.py` (10 test, gerçek fizikle). Denetçi alt ajan bağımsız denetledi.
 
-### 3 Aralık — surum-90 (profesyonel top/masa fiziği)
-- İstek: bant 0.78 + paralel 0.95 + açı eşit, yumuşak çene, yan falso sadece bantta, top-top 0.95 + stop atış, kayma→yuvarlanma, sürünme yok, sabit adım/tunneling yok, debug modu. Ayrıntı Bölüm 2 → Fizik motoru.
-- Karar: "dik 0.78, paralel 0.95" ile "geliş = giden açı" aynı anda olamaz; ayna seçildi (katsayı açıyla 0.78→0.95). Ölçüm: 120 açışta top sokma eski %57, ayrı katsayılarla %9, ayna ile %43.
-- Debug modu ekran görüntüsüyle kontrol edildi (kırmızı çizgi bandın iç kenarında), sonra kapatıldı. Denetçi ONAY (3000 rastgele atış: hız artışı, NaN, kaçan/takılan top 0); notu üzerine çenede de wz ×0.45.
-- Testler: `tests/test_fizik2.py` (6). `test_fizik`/`test_bant` yeni adım ve katsayılara uyarlandı.
-
 ### 3 Aralık — surum-89 (bant yansıma hatası)
 - Furkan'ın videosu: köşe cebinin yanına giden çizgi cebin ağzında "banda" çarpıp geri dönüyordu; banttan sonraki çizgi gerçek yolla uyuşmuyordu. Sebep: nişan masayı düz dikdörtgen sayıyordu (çeneler ve cep ağızları yok, dx=−dx yansıması); motor ise normal 0,85 + bant sürtünmesi kullanıyordu (açı eşit değildi) ve banttan sonra dönüş farkı topu büküyordu.
 - Önce fizik: ayna yansıması (`cushBounce`), sonra nişan aynı motorla benzetim (`simTrace`). Ayrıntı Bölüm 2 → Fizik motoru.
 - Başlangıç ıstakasında da 1 bant yansıması görünür (eskiden hiç görünmüyordu).
 - Testler: `tests/test_bant.py` (5 test). Görünüş testi geçti. Denetçi 2 tur: önbellekte eski oyunun top nesnesi ve bant şeridinde başlayan çizgi buldu, düzeltildi, ONAY.
 
+### 3 Aralık — surum-90 (profesyonel top/masa fiziği)
+- İstek: bant 0.78 + paralel 0.95 + açı eşit, yumuşak çene, yan falso sadece bantta, top-top 0.95 + stop atış, kayma→yuvarlanma, sürünme yok, sabit adım/tunneling yok, debug modu. Ayrıntı Bölüm 2 → Fizik motoru.
+- Karar: "dik 0.78, paralel 0.95" ile "geliş = giden açı" aynı anda olamaz; ayna seçildi (katsayı açıyla 0.78→0.95). Ölçüm: 120 açışta top sokma eski %57, ayrı katsayılarla %9, ayna ile %43.
+- Debug modu ekran görüntüsüyle kontrol edildi (kırmızı çizgi bandın iç kenarında), sonra kapatıldı. Denetçi ONAY (3000 rastgele atış: hız artışı, NaN, kaçan/takılan top 0); notu üzerine çenede de wz ×0.45.
+- Testler: `tests/test_fizik2.py` (6). `test_fizik`/`test_bant` yeni adım ve katsayılara uyarlandı.
+
 ---
 
-## BÖLÜM 4 — Oyunun içeriği (surum-88 itibarıyla)
+## BÖLÜM 4 — Oyunun içeriği (surum-90 itibarıyla)
 - **Açılış:** her açılışta yükleme ekranı → giriş ekranı (giriş yoksa) ya da ana menü.
 - **Giriş:** Giriş Yap, Üye Ol (+ Kullanım Koşulları), Misafir, Diğer Seçenekler (Facebook/X/Discord), Google, Apple; dil ve ses düğmeleri. Sunucu gerektirenler (sosyal giriş, e-posta doğrulama, şifre sıfırlama) yayında "sunucu kurulunca açılacak" der; test APK'sında e-posta akışı "TEST:" kodla gösterilir.
 - **Ana ekran modları:** 8 Top, 9 Top (giriş 1.000 / ödül 2.000), **10 Top** (giriş 2.500 / ödül 5.000, WPA kuralları), Turnuva, Egzersiz çalışıyor; Snooker, 3 Bant "yakında".
@@ -526,6 +527,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 | Testler giriş ekranını İngilizce gördü | Varsayılan dil "Sistem Dili", test tarayıcısı İngilizce | Giriş testlerinde `bba_lang='tr'` ile başlanır |
 | surum-86 APK'sı çıkmadı | Istakalar ekranı bilerek değişti ama commit'te `[görünüş]` yoktu | Boş `[görünüş]` commit'i → surum-87. Ders: görünüş değişiyorsa aynı commit'e yaz |
 | 10 Top'ta topa dokunmak nişanı bozuyordu (denetçi buldu) | Eski dokunma kodu topa dokununca nişanı oraya çeviriyor | Seçme dokunuşunda nişan geri yüklenir; test eklendi |
+| Bant katsayısı "dik 0.78, paralel 0.95" ayrı uygulanınca açışta top girmesi %57→%9 düştü (surum-90 denemesi) | İki bileşen farklı küçülünce top banttan yatık çıkıyor, açı bozuluyor | Ders: fizik ayarı **ölçerek** yapılır (120 açış, tek top cep testleri); ayna + açıya bağlı katsayı seçildi (%43) |
 | Nişan çizgisi cep ağzında yanlış yöne sekiyordu (surum-89) | Nişan masayı dikdörtgen sayıyordu, motor çeneli bant parçaları kullanıyordu; yansıma formülleri de farklıydı | Ders: tahmin ayrı geometriyle değil, **motorun aynı fonksiyonlarıyla** benzetilir (`simTrace`) |
 | İlk geri falso etkisizdi (surum-81 ayarı) | Kayma sürtünmesi (MU_S) gerçek değerde çok güçlüydü, dönüş temastan önce bitiyordu | MU_S 0.16→0.035, SPIN_K 1.7; ölçüm testleri (`test_fizik`) |
 
@@ -547,13 +549,23 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Açılış (3 Aralık):** amblem efekti kaldırıldı, her açılışta yükleme ekranı; girişten sonra da. Yükleme yazısı şimdilik "Sunucuya bağlanılıyor… %N"; ileride "BLACKBALL ARENA yükleniyor" (Furkan: "şimdi değil").
 - **Istakalar (3 Aralık):** hepsi silindi, sadece Başlangıç kaldı (önce "MAX'ları bırak" dendi, sonra "sadece Başlangıç" seçildi). Görevlere/ödüllere dokunulmadı. Yeni ıstakaları Furkan kendi aracıyla şablonla üretecek: yatay, kabza solda, sade beyaz uç sağda, düz #1e1e1e zemin, **uzunluk/kalınlık ≈ 20:1** (720×64 değil), ıstaka genişliğin ~%88'i ve dikeyde ortada. İlk gelen camgöbeği kristal ıstaka iptal edildi.
 - **10 Top (3 Aralık):** WPA kurallarıyla açıldı; giriş/ödül 2.500/5.000 Claude'un önerisi (Furkan değiştirebilir). Push-out, 3 faul, açılışta 4 top banda kuralları istenmedi.
+- **Bant fiziği (3 Aralık, surum-89/90):** geliş açısı = yansıma açısı (ayna) korunur. Furkan "dik 0.78, paralel 0.95" istedi; bu ikisi açıyı bozduğu için ayna seçildi: katsayı dik gelişte 0.78, yatık gelişte 0.95'e kadar. Furkan ayrı katsayı isterse tek satır (`cushBounce`). Çene/cep ağzı ayrı ve yumuşak (0.60–0.85), çenede yan falso yok.
+- **Nişan = gerçek hareket (surum-89):** tahmin çizgisi ayrı geometriyle değil, oyunun aynı fizik fonksiyonlarıyla benzetilir (`simTrace`). Top gerçekte duracaksa çizgi nişan yardımı olarak aynı yönde sürer. Başlangıç ıstakasında da 1 yansıma görünür (onay bekleniyor).
+- **Top-top / stop atış (surum-90):** sekme 0.95, kütleler eşit. Kayan beyaz tam vuruşta durur; yavaş vuruşta beyaz yuvarlanmaya geçtiği için hedef topun arkasından biraz ilerler (gerçekçi, bilinçli). Kalkık ıstakayla massé ayrı özellik olarak kaldı (yan falso + ıstaka açısı), dokunulmadı.
+- **Sabit adım (surum-90):** kare başına 20 alt adım (1/1200 sn); Furkan'ın önerdiği 1/240 sn'den ince, tunneling yok.
 - **Uygulama simgesi (G-04):** amblemin tamamı (74 dp, arka plan amblemin mavisi #01246e); dairede 9 ve 10 kesilmez. Açılış efektindeki eski amblem kullanılmıyor artık.
 
 ---
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
-**Sıra (3 Aralık akşamı itibarıyla):**
+**Sıra (3 Aralık gecesi itibarıyla):**
+
+**0. surum-89/90 telefonda kontrol** (Furkan dener, sonuca göre ince ayar)
+- Bakılacaklar: banttan sekme hissi (eskisinden daha az canlı: dik gelişte %78), köşe/orta cep ağzına gelen toplar (çenede yumuşak), açış dağılımı ve açışta top girmesi (ölçüm %43), stop atış (orta vuruş, orta güç → beyaz durur), yavaş topların durması (sürünme yok), nişan çizgisinin banttan sonra topla aynı yoldan gitmesi.
+- Furkan'a sorular: (a) Bantta **ayna** mı kalsın, yoksa **ayrı 0.78/0.95** mi (açı biraz yatar, açış zayıflar)? (b) **Başlangıç ıstakasında 1 yansıma** çizgisi kalsın mı? (c) Bantlar/açış fazla ölü gelirse `CUSH_E` 0.78→0.80 ya da `MAXV` ayarı.
+- Ayar yerleri: `CUSH_E`/`CUSH_T` (bant), `JAW_E`/`JAW_T` (çene), `BALL_E` (top-top), `MU_S` (kayma), `ROLL_RES`/`LIN_DAMP`/`STOP_V` (çuha), `NSUB` (alt adım). Değişince `test_fizik`, `test_fizik2`, `test_bant` sınırları gözden geçirilir.
+- Kontrol aracı: `BANT_DEBUG=true` (kodda) → kırmızı çarpışma çizgisi, sarı top merkezi sınırı, yeşil düşme çemberi. Yayında kapalı kalır.
 
 **1. 10 Top masa görseli** (Furkan gönderecek — 3 Aralık mesajında ek yoktu)
 - Görsel gelince: masa resmi `a/` içine, cepler fizik ceplerine hizalanır (eski resimli masalar gibi), yazı/logo varsa temizlenir. 10 Top maçlarında bu masa kullanılır (`TEN10_ROOM`'a masa bağlanır); oyuncunun seçili masası 8/9 Top'ta aynen kalır. Masalar ekranına da eklensin mi → Furkan'a sorulacak.
@@ -568,8 +580,11 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 **4. Ana ekrandan düşenlerin yeri** (G-05'ten kalan soru)
 - Yeni menüde Görevler, Başarılar, Günlük Sandık, Özel Teklif, Sezon süresi, büyük OYNA yok (kod duruyor). Furkan yerini söyleyecek (ör. Ödüller'in içi). Ligler ve Sıralama aynı yeri açıyor → Sıralama'ya ayrı ekran.
 
-**5. Fizik his ayarı** (Furkan telefonda deneyince)
-- Ayar sayıları: `MU_S`, `SPIN_K`, `GEXP`/`P0`/`MAXV`, `CUSH_E`, `ROLL_RES`/`LIN_DAMP`, kavis katsayısı (`strikeState`). Değişince `test_fizik` sınırları gözden geçirilir. Yapay zekâ ıskaları fazlaysa `neededStart` ayarlanır.
+**5. Fizik his ayarı ve fizik artıkları** (Furkan telefonda deneyince)
+- Ayar sayıları: `MU_S`, `SPIN_K`, `GEXP`/`P0`/`MAXV`, `CUSH_E`/`CUSH_T`, `JAW_E`/`JAW_T`, `BALL_E`, `ROLL_RES`/`LIN_DAMP`/`STOP_V`, kavis katsayısı (`strikeState`). Değişince `test_fizik`, `test_fizik2`, `test_bant` sınırları gözden geçirilir.
+- **Yapay zekâ:** yeni bant (0.78) ve top-top (0.95) katsayılarıyla bant vuruşu ve güç hesabını kontrol et; ıskalar fazlaysa `neededStart` ayarlanır.
+- **Test artığı:** `tests/conftest.py` RUN_SHOT (kural/ekonomi testleri) hâlâ `physStep(.1)×10` ile yürüyor; `stepFrame()`'e geçirilmeli (oyunla birebir adım).
+- **İsteğe bağlı:** kalkık ıstaka (massé) yolu `curveGuide` da aynı motoru kullanıyor; çok kalkık ıstakada çizgi/top uyumu telefonda gözlenmeli.
 
 **6. Snooker ve 3 Bant** (kartlar "yakında")
 - Snooker: 15 kırmızı + 6 renkli, kırmızı-renkli sırası, puanlama, renkler geri konur, faul puanları; büyük masa ölçüsü. 3 Bant: ceplersiz masa, 3 top, sayı için en az 3 bant; ayrı fizik masası. Her biri ayrı büyük iş (görsel + kurallar + yapay zekâ + test).
@@ -601,6 +616,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Giriş paketi** (giriş + 12 pencere + yükleme ekranı, 14 görsel) ✅ surum-85 · **G-04** uygulama simgesi ✅ surum-85 · **Açılış yükleme ekranı** ✅ surum-87.
 
 ### Furkan'dan beklenen cevaplar
+- **surum-90 fizik hissi:** bant ayna mı ayrı 0.78/0.95 mi? Başlangıç ıstakasında 1 yansıma kalsın mı? Bant/açış canlılığı yeterli mi?
 - **10 Top masa görseli** (mesajda ek yoktu). Masalar ekranında da seçilebilsin mi?
 - **Yeni ıstaka görselleri** (şablonla) ve her birinin adı/fiyatı/özellikleri.
 - Telefonda kontrol: **simge** (ana ekran + uygulama listesi), **klavye açılınca** giriş alanları görünür mü, **10 Top** oynanışı, **fizik hissi**.
@@ -625,6 +641,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - surum-77 denetimini, 27 Kasım'da G-01/G-02/G-03 hazırlık taramasını ve onaylarını yaptı. O ajan önceki sohbette kaldı; yeni sohbette yeniden başlatılır.
 - surum-79…84 (2–3 Aralık) token tasarrufu için denetçisiz yapıldı; kontrol gerçek dokunuş testleri, fizik ölçüm testleri (`test_fizik`) ve ekran görüntüleriyle.
 - **surum-85** (giriş paketi): denetçi 2 tur — Dil↔Ses geri döngüsü ve Doğrula penceresinin sıfırlanması buldu, düzeltildi, ONAY. **surum-87** küçük iş, denetçisiz (testler + ekran görüntüsü). **surum-88** (10 Top): denetçi 2 tur — eski test, dokunarak seçimin nişanı bozması, mesaj hatası buldu, düzeltildi, ONAY. Her iş bitince denetçi kapatılır ve Furkan'a söylenir.
+- **surum-89** (bant yansıma): denetçi 2 tur — nişan önbelleğinde eski oyunun top nesnesi ve bant şeridinde başlayan çizgi buldu, düzeltildi, ONAY. **surum-90** (profesyonel fizik): denetçi 3000 rastgele atışla denedi (hız artışı, NaN, kaçan/takılan top 0), ONAY; notu üzerine çenede yan dönüş de azaltıldı.
 - K-00 ve büyük işlerde denetçi yeniden çalıştırılır.
 
 ### Büyük plan (ayrıntı `docs/YOL_HARITASI.md`)
