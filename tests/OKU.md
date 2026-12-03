@@ -18,6 +18,7 @@
 | `test_gorunus.py` | Ekranları önceki sürümle piksel piksel karşılaştırır; bilerek değişiklikte commit'e `[görünüş]` |
 | `test_v6.py` | Yeni giriş (LOGIN8: üye ol + e-posta doğrulama + giriş, misafir, dil, ses, 14 dilde yazı taşmaması)/menü/mağaza/masalar; pot çipi (G-01); amblem ve Android simgeleri (G-02, G-04) |
 | `test_dokunus.py` | Yeni ekranlardaki (giriş + 12 giriş penceresi dahil) bütün düğmelere **gerçek parmak dokunuşu**; Efsane Sandıklar toplama; eski mağaza hiçbir yoldan açılmaz (G-03) |
+| `test_bant.py` | Bant yansıması: 4 bantta geliş açısı = yansıma açısı ve temas noktası; nişan çizgisinin her noktası gerçek motor yolunun üstünde (çoklu bant, falso, cep ağızları); cep açıklığı bant sayılmaz; ekran ölçüsünden bağımsız |
 | `test_on_top.py` | 10 Top: dizilim, sıralı vuruş faulü, seçilen cep, şans eseri girme + devam/pas, 10 ile kazanma ve ödül, 10 geri konma, bant faulü, dokunarak seçim |
 
 Yeni bir hata düzeltildiğinde, o hatanın geri gelmesini önleyen bir test buraya eklenir.

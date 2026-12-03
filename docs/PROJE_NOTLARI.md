@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 3 Aralık 2026 (akşam) · Son sürüm: **surum-88** · Sıradaki: **10 Top masa görseli** (Furkan gönderecek) → **yeni ıstakalar** (Furkan üretecek) → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
+Son güncelleme: 3 Aralık 2026 (akşam) · Son sürüm: **surum-89** · Sıradaki: **10 Top masa görseli** (Furkan gönderecek) → **yeni ıstakalar** (Furkan üretecek) → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -150,7 +150,8 @@ Son güncelleme: 3 Aralık 2026 (akşam) · Son sürüm: **surum-88** · Sırada
 - **Güç:** `pw2v(p)=MAXV·(P0+(1−P0)·(p/100)^1.8)`, `P0`=0.016, `MAXV`=27; `v2pw` tersi (yapay zekâ da kullanır).
 - **Dönüş modeli:** her topta `wx,wy` (R·ω, hız biriminde) ve `wz` (yan). `physStep`: kayma u=v−w varsa `MU_S`=0.035 ile v −= k·û, w += 2.5k·û (katı küre). Yuvarlanırken `friction()` → `decel` (ROLL_RES 0.0065×1.15, LIN_DAMP 0.0045×1.15, yavaşta yumuşak), STOP_V 0.035. Görsel dönüş w'ye göre.
 - **Vuruş:** `strikeState(sp,aim,spinX,spinY,cueElev,spinK)`; `SPIN_K`=1.7. Ortadan vuruş w=0 (kayar), üst takip, alt geri çeker. `cueElev` (0–80°): yatay hız ×(1−0.72·sin e), ileri/geri dönüş ×(1+1.2·sin e), yan falso → w'ye yan bileşen (sin e^1.6·2) = kavis/massé; `wz` ×cos e.
-- **Bant:** geri tepme 0.85 (`CUSH_E`); `sideKick` yan falsoyu bant boyunca uygular (±10° kadar); w'nin normal bileşeni de döner. **Top-top:** e=0.98 (`BALL_E`), 10 geçiş, temas sürtünmesi (throw). **Alt adım:** hıza göre 10–40. **Dizilim:** teğet + 0.001.
+- **Bant (surum-89):** `cushBounce` = ayna yansıması (geliş açısı = yansıma açısı), hız ×k, k = 1−0.15·(dik bileşen oranı) → dik gelişte 0.85 (`CUSH_E`), sıyırarak ~1; w de aynalanır (yuvarlanan top banttan sonra düz gider). `sideKick` yan falsoyu bant boyunca uygular. Bant parçaları `CUSH` (çeneler dahil), temas = merkez parçaya R uzaklıkta. **Top-top:** e=0.98 (`BALL_E`), 10 geçiş, temas sürtünmesi (throw). **Alt adım:** hıza göre 10–40. **Dizilim:** teğet + 0.001.
+- **Nişan = motor (surum-89):** top başına adımlar ortak fonksiyon: `slipStep`, `railStep` (cep → bant/çene → cep çekimi → masa dışı), `fricBall`; `physStep`/`friction` bunları çağırır. `simTrace(x,y,st,o)` beyaz topu aynı alt adım sayısı ve aynı fonksiyonlarla yürütür (`_bbaSim`: ses yok, `cush` sarmalayıcısı çağrılmaz). `aimTrace` ana çizgi: gerçek güç (çekilmediyse %50), falso, ıstaka açısı → `strikeState` → `simTrace`; girdiler değişmezse önbellek (`_aimC`). Top gerçekte durursa çizgi nişan yardımı olarak yuvarlanan top gibi sürer (`aid`). Cebe giren yol cepte biter (cep ağzı bant değil). `rayWall` de gerçek bant parçaları + cep çemberleri. `tracePath`/`simPath` eski imzayla `simTrace`'i çağırır. `predictCue` temas anındaki gerçek hızı (`st0`) kullanır. `aimMax`: her ıstakada en az 1 yansıma.
 - **Nişan çizgisi (`drawAim`):** kalın düz beyaz, kesikli çizgi/halka yok. Düz vuruşta `tracePath` + hedef yönü (`rayLine`) + beyazın sonrası (`predictCue`); ıstaka kalkıkken `curveGuide`/`simPath` (kavisli yol). Devam çizgileri ekranda ~3 cm (`guideLen`), banda/topa değince biter. Güç çekilmeden %50 varsayılır.
 - **Falso penceresi:** siyah nokta (sürüklenir, çapraz, merkez = normal), sol panelde İstaka açısı + hazır vuruşlar (Normal, Takip, Güçlü geri, ◀/▶ Kavis, ◀/▶ Massé) + ⟲ Sıfırla. Atıştan sonra falso ve açı sıfırlanır.
 
@@ -158,7 +159,7 @@ Son güncelleme: 3 Aralık 2026 (akşam) · Son sürüm: **surum-88** · Sırada
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **64 test**)
+### Testler (`tests/`, pytest + Playwright, **69 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -173,6 +174,7 @@ Son güncelleme: 3 Aralık 2026 (akşam) · Son sürüm: **surum-88** · Sırada
 | `test_gorunus` + `gorunus.py` | Ekranlar önceki commit'le piksel piksel karşılaştırılır (eşik 25 piksel). Bilerek görünüş değiştiren commit'e **`[görünüş]`** yazılır |
 | `test_v6` | LOGIN8 (üye ol + e-posta doğrulama + giriş, misafir, dil, ses, 14 dilde yazı taşmaması, dil↔ses geri döngüsü), açılış yükleme ekranı, sadece Başlangıç ıstakası; menü, mağaza, masalar; pot çipi; amblem ve Android simgeleri (G-04) |
 | `test_on_top` | 10 Top: dizilim, sıralı vuruş faulü, seçilen cep → devam, şans eseri girme → devam/pas, 10 ile kazanma + ödül, 10'un geri konması, bant faulü, dokunarak seçim nişanı bozmaz, ana menü kartı |
+| `test_bant` | Bant: 4 bantta geliş = yansıma açısı, temas noktası R; nişan noktaları gerçek yolda (<0,001 birim; çoklu bant, falso, cep ağızları); cep açıklığı bant sayılmaz; ekran ölçüsünden bağımsız |
 | `test_fizik` | Geri çekme/takip/yan falso açısı, düşük güç, açılış dağılımı, güç eğrisi; nişan çizgisinin gerçek yolla uyumu; kavis, massé, güçlü geri |
 | `test_dokunus` | **Gerçek parmak dokunuşu** (`touchscreen.tap`): yeni ekranlardaki düğmelerin her biri (giriş ekranı + 12 giriş penceresi dahil); her dokunuştan önce ekran sıfırlanır. Efsane Sandıklar toplama akışı ve "eski mağaza hiçbir yoldan açılmaz" testi |
 - Ayrıntı: `tests/OKU.md`. Yeni düzeltilen her hataya bir test eklenir.
@@ -453,6 +455,12 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Bilerek yapılmayanlar (Furkan istemedi): açılış sonrası "push-out", üç ardışık faul kaybı, açılışta 4 top banda kuralı.
 - Testler: `tests/test_on_top.py` (10 test, gerçek fizikle). Denetçi alt ajan bağımsız denetledi.
 
+### 3 Aralık — surum-89 (bant yansıma hatası)
+- Furkan'ın videosu: köşe cebinin yanına giden çizgi cebin ağzında "banda" çarpıp geri dönüyordu; banttan sonraki çizgi gerçek yolla uyuşmuyordu. Sebep: nişan masayı düz dikdörtgen sayıyordu (çeneler ve cep ağızları yok, dx=−dx yansıması); motor ise normal 0,85 + bant sürtünmesi kullanıyordu (açı eşit değildi) ve banttan sonra dönüş farkı topu büküyordu.
+- Önce fizik: ayna yansıması (`cushBounce`), sonra nişan aynı motorla benzetim (`simTrace`). Ayrıntı Bölüm 2 → Fizik motoru.
+- Başlangıç ıstakasında da 1 bant yansıması görünür (eskiden hiç görünmüyordu).
+- Testler: `tests/test_bant.py` (5 test). Görünüş testi geçti. Denetçi 2 tur: önbellekte eski oyunun top nesnesi ve bant şeridinde başlayan çizgi buldu, düzeltildi, ONAY.
+
 ---
 
 ## BÖLÜM 4 — Oyunun içeriği (surum-88 itibarıyla)
@@ -510,6 +518,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 | Testler giriş ekranını İngilizce gördü | Varsayılan dil "Sistem Dili", test tarayıcısı İngilizce | Giriş testlerinde `bba_lang='tr'` ile başlanır |
 | surum-86 APK'sı çıkmadı | Istakalar ekranı bilerek değişti ama commit'te `[görünüş]` yoktu | Boş `[görünüş]` commit'i → surum-87. Ders: görünüş değişiyorsa aynı commit'e yaz |
 | 10 Top'ta topa dokunmak nişanı bozuyordu (denetçi buldu) | Eski dokunma kodu topa dokununca nişanı oraya çeviriyor | Seçme dokunuşunda nişan geri yüklenir; test eklendi |
+| Nişan çizgisi cep ağzında yanlış yöne sekiyordu (surum-89) | Nişan masayı dikdörtgen sayıyordu, motor çeneli bant parçaları kullanıyordu; yansıma formülleri de farklıydı | Ders: tahmin ayrı geometriyle değil, **motorun aynı fonksiyonlarıyla** benzetilir (`simTrace`) |
 | İlk geri falso etkisizdi (surum-81 ayarı) | Kayma sürtünmesi (MU_S) gerçek değerde çok güçlüydü, dönüş temastan önce bitiyordu | MU_S 0.16→0.035, SPIN_K 1.7; ölçüm testleri (`test_fizik`) |
 
 > Siyah ekran, bozuk ekran ya da çalışmayan düğme olursa: **Ayarlar → Hakkında → 📋 Hata raporunu kopyala**, sohbete yapıştır (ya da ekran görüntüsü). Oyunu silmeden önce yapılmalı.
