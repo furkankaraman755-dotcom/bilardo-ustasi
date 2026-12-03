@@ -289,5 +289,5 @@ Kozmetik dondurma burada kalkar.
 - 3 Aralık 2026 · **surum-84**: kavisli vuruş, massé, güçlü geri falso; ıstaka açısı + hazır vuruşlar.
 
 - 3 Aralık 2026 · **surum-85**: yeni giriş ekranı + 12 pencere + yükleme ekranı (Furkan'ın 14 görseli, 14 dil), G-04 uygulama simgesi.
-- 3 Aralık 2026 · **surum-86**: açılışta amblem efekti yerine yükleme ekranı; ıstakalar silindi (sadece Başlangıç).
+- 3 Aralık 2026 · **surum-87**: açılışta amblem efekti yerine yükleme ekranı; ıstakalar silindi (sadece Başlangıç).
 - **Sıradaki (3 Aralık):** F-01 özel falso arayüzü (Furkan görseli) → ana ekrandan düşenlerin yeri (Görevler, Başarılar, Günlük Sandık, Özel Teklif) → fizik his ayarı → 10 Top / Snooker / 3 Bant kuralları → K-00. Ayrıntı: PROJE_NOTLARI Bölüm 7.

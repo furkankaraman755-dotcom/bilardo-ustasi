@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 3 Aralık 2026 · Son sürüm: **surum-86** · Sıradaki: **Özel falso arayüzü (F-01)**, Görevler/Başarılar'ın yeri, "BLACKBALL ARENA yükleniyor" yazısı (bkz. Bölüm 7)
+Son güncelleme: 3 Aralık 2026 · Son sürüm: **surum-87** · Sıradaki: **Özel falso arayüzü (F-01)**, Görevler/Başarılar'ın yeri, "BLACKBALL ARENA yükleniyor" yazısı (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -419,7 +419,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Testler: `test_uye_ol_dogrula_ve_giris`, `test_misafir_dil_ve_ses`, `test_login8_14_dilde_yazilar_tasmaz`; dokunuş testi 12 yeni pencerenin bütün düğmelerinde. Denetçi alt ajan bağımsız denetledi.
 - Bekleyen: yükleme yazısı ileride "BLACKBALL ARENA yükleniyor" olacak (Furkan: "şimdi değil").
 
-### 3 Aralık — surum-86 (açılış yükleme ekranı + ıstakalar silindi)
+### 3 Aralık — surum-87 (açılış yükleme ekranı + ıstakalar silindi)
 - Açılıştaki amblem efekti kalktı (kod duruyor, `?intro=long` ile görülür). Her açılışta LOGIN8 yükleme ekranı (~2,4 sn, `#intro` içinde, `LOGIN8.boot`), sonra giriş ekranı ya da ana menü. Girişten sonra da yükleme ekranı gelir.
 - Istakalar: Furkan "hepsini sil, sadece Başlangıç kalsın". `ALL_CUES` içinden Başlangıç dışındakiler çıkarıldı, kayıtta da `save.cues=['basic']`. Tanımlar (CUES, CHEST_CUES, BOX_CUES, EVENT_CUES, ULKE_CUES) ödül/görev kodu bozulmasın diye duruyor; Furkan "görevlere dokunma" dedi. **Bilinen:** sandık/kutu/ülke rozeti hâlâ eski ıstaka parçası ödülü gösterebilir (oyuncu kullanamaz) → yeni ıstakalar gelince ödüller yeni ıstakalara bağlanacak.
 - Istaka görselleri: Furkan kendi aracıyla şablonlu üretecek (oran ~20:1, yatay, kabza solda, sade beyaz uç, #1e1e1e zemin). İlk gelen (camgöbeği kristal) iptal edildi.
@@ -438,7 +438,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Masalar (13, hepsi şu an bedava / seçilebilir):**
   - Klasik 3: Turnuva (varsayılan), Saray Halısı, Mor Saray
   - Resimli 10: Pembe Saray, Zehir Neon, Buz Kristal, Kızıl Ateş, Zümrüt Saray, Gece Moru, Elektrik Mavi, Kara Altın, Gümüş Saray, Lav Alevi
-- **İstakalar:** şimdilik sadece Başlangıç (surum-86); yenileri Furkan'dan gelecek.
+- **İstakalar:** şimdilik sadece Başlangıç (surum-87); yenileri Furkan'dan gelecek.
 - **Mağaza (yeni, 4 sekme):** Özel Teklifler, Çip Paketleri, Dolar Paketleri (TL ile; yayında Google Play ödemesi gelene kadar kapalı), Sandıklar.
 - **Günlük:** Günlük Hediye 10.000 çip · Günlük Sandık 1 Nadir parça + 5.000 çip (günde bir).
 - **Sandıklar (Dolar ile):** Arena 20 (2 parça + çip) · Şampiyon 50 (5 parça + tebeşir) · Kralın Hazinesi 120 (10 Efsanevi parça + VIP 7 gün). Tebeşir ve VIP şimdilik sadece kayda yazılıyor, etkisi yok.
