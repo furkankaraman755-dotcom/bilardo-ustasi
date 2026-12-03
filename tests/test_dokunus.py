@@ -5,14 +5,12 @@ from conftest import URL, no_errors
 SETUP = {
     'menü': "show('menu')",
     'giriş': "show('login')",
-    'giriş-pencere': "show('login');[...document.querySelectorAll('#login .v6h')].find(b=>b.getAttribute('aria-label')==='GİRİŞ YAP').click()",
-    'üye-pencere': "show('login');[...document.querySelectorAll('#login .v6h')].find(b=>b.getAttribute('aria-label')==='ÜYE OL').click()",
-    'dil-pencere': "show('login');[...document.querySelectorAll('#login .v6h')].find(b=>b.getAttribute('aria-label')==='Dil').click()",
+    **{'giriş-' + w: f"show('login');LOGIN8.open('{w}')" for w in ['girisyap', 'sifre', 'gonderildi', 'uye', 'kosul', 'dogrula', 'olustu', 'misafir', 'diger', 'dil', 'dilok', 'ses']},
     'mağaza-özel': "openShop6('ozel')", 'mağaza-çip': "openShop6('cip')", 'mağaza-dolar': "openShop6('dolar')", 'mağaza-sandık': "openShop6('sandik')",
     'masalar': "openTables6()",
     'efsane-sandıklar': "openShop('free')",
 }
-SCOPE = {'giriş-pencere': '#login .v6m .v6h', 'üye-pencere': '#login .v6m .v6h', 'dil-pencere': '#login .v6m .v6h', 'giriş': '#login .v6>.v6h', 'menü': '#menu .v6h'}
+SCOPE = {**{k: '#login .l8m .l8h' for k in SETUP if k.startswith('giriş-')}, 'giriş': '#login .l8>.l8h', 'menü': '#menu .v6h'}
 RESET = """()=>{try{closeDlg()}catch(_){}for(let i=0;i<6;i++){try{if(bbaBack()==='exit')break;}catch(_){break;}}try{closeDlg()}catch(_){}
  for(const id of ['pf4','gf4','avs4'])document.getElementById(id)&&document.getElementById(id).remove();}"""
 

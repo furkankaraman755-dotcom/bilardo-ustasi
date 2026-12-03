@@ -5,35 +5,74 @@ def ui(g, sel):  # görünür bir düğmeye aria-label ile tıkla
     g.js(f"""(()=>{{const b=[...document.querySelectorAll('.v6h')].filter(x=>x.getAttribute('aria-label')=={sel!r}&&x.offsetParent);if(!b.length)throw new Error('yok: '+{sel!r});b[b.length-1].click();}})()""")
     g.wait(150)
 
-def test_uye_ol_ve_giris(game):
-    g = game()
-    g.js("localStorage.removeItem('bba_acc');save.pid=0;save.name='';persist();show('login')"); g.wait(200)
-    ui(g, 'ÜYE OL')
-    g.js("v6n.value='Ali';v6e2.value='ali@ornek.com';v6p1.value='123456';v6p2.value='123456'")
-    ui(g, 'HESAP OLUŞTUR')  # koşullar onaylanmadı
-    assert 'koşulları' in g.js("document.querySelector('.v6msg').textContent")
-    ui(g, 'Seç'); ui(g, 'HESAP OLUŞTUR'); g.wait(600)
-    assert g.js("[document.querySelector('.screen.show').id,save.name,save.pid>0,save.email]")[:3] == ['menu', 'Ali', True]
+TR = "localStorage.setItem('bba_lang','tr')"
+
+def l8(g, sel):  # yeni giriş katmanında görünür bir düğmeye aria-label ile tıkla
+    g.js(f"""(()=>{{const b=[...document.querySelectorAll('#login .l8h')].filter(x=>x.getAttribute('aria-label')=={sel!r}&&x.offsetParent);if(!b.length)throw new Error('yok: '+{sel!r});b[b.length-1].click();}})()""")
+    g.wait(200)
+
+def toast(g):
+    return g.js("(document.querySelector('#login .l8tst')||{}).textContent||''")
+
+def test_uye_ol_dogrula_ve_giris(game):
+    """LOGIN8: Üye Ol → (test APK'da) e-posta doğrulama → Hesap Oluşturuldu → yükleme → menü; sonra Giriş Yap."""
+    g = game(init=TR)
+    g.js("localStorage.removeItem('bba_acc');save.pid=0;save.name='';persist();show('login')"); g.wait(300)
+    l8(g, 'ÜYE OL')
+    g.js("l8ad.value='Ali';l8em.value='ali@ornek.com';l8pw.value='123456'")
+    l8(g, 'KAYIT OL')
+    assert 'Koşul' in toast(g)
+    l8(g, 'Seç'); l8(g, 'KAYIT OL'); g.wait(500)
+    assert g.js("LOGIN8.state().cur") == 'dogrula'
+    g.js("l8kod.value='000000'"); l8(g, 'DOĞRULA'); assert 'hatalı' in toast(g)
+    g.js("l8kod.value=LOGIN8.state().code"); l8(g, 'DOĞRULA')
+    assert g.js("LOGIN8.state().cur") == 'olustu'
+    l8(g, 'OYUNA BAŞLA'); assert g.js("LOGIN8.state().cur") == 'yukle'
+    g.wait(2800)
+    assert g.js("[document.querySelector('.screen.show').id,save.name,save.pid>0,save.email]") == ['menu', 'Ali', True, 'ali@ornek.com']
     acc = g.js("JSON.parse(localStorage.getItem('bba_acc'))")
     assert len(acc) == 1 and '123456' not in str(acc), 'şifre açık saklanmamalı'
-    # yanlış şifre → hata ekranı; doğru şifre → menü
-    g.js("show('login')"); ui(g, 'GİRİŞ YAP')
-    g.js("v6u.value='ali';v6p.value='yanlis1'"); ui(g, 'GİRİŞ YAP'); g.wait(600)
-    assert g.js("document.querySelector('.v6m img').src").endswith(g.js("'32cdfcdfc0ba.webp'")) or 'Hatalı' in g.js("document.querySelector('.v6m').textContent")
-    g.js("v6u.value='ali@ornek.com';v6p.value='123456'"); ui(g, 'GİRİŞ YAP'); g.wait(600)
+    g.js("show('login')"); l8(g, 'GİRİŞ YAP')
+    g.js("l8u.value='ali';l8p.value='yanlis1'"); l8(g, 'GİRİŞ YAP'); g.wait(700)
+    assert 'Hatalı' in toast(g) and g.js("LOGIN8.state().cur") == 'girisyap'
+    g.js("l8u.value='ali@ornek.com';l8p.value='123456'"); l8(g, 'GİRİŞ YAP'); g.wait(3200)
     assert g.js("document.querySelector('.screen.show').id") == 'menu'
     no_errors(g)
 
-def test_misafir_ve_dil(game):
-    g = game()
-    g.js("save.pid=0;save.name='';persist();show('login')"); g.wait(200)
-    ui(g, 'Dil'); ui(g, 'en'); ui(g, 'ONAYLA'); g.wait(200)
-    assert 'LOG IN' in g.js("document.querySelector('#login .v6').textContent")
-    ui(g, 'Dil'); ui(g, 'ar'); ui(g, 'CONFIRM'); g.wait(200)
-    assert g.js("document.querySelector('#login .v6').getAttribute('dir')") == 'rtl'
-    ui(g, 'Dil'); ui(g, 'tr'); ui(g, 'تأكيد'); g.wait(200)
-    ui(g, 'MİSAFİR OLARAK OYNA'); g.wait(300)
+def test_misafir_dil_ve_ses(game):
+    g = game(init=TR)
+    g.js("save.pid=0;save.name='';persist();show('login')"); g.wait(300)
+    # dil: İngilizce seç → Dil Güncellendi → ana ekran İngilizce
+    l8(g, 'Dil'); g.js("document.querySelector('#login .l8row[data-l=en]').click()"); g.wait(100)
+    assert g.js("document.querySelector('#login .l8m .l8ttl').textContent") == 'English'
+    l8(g, 'ONAYLA')
+    assert 'LANGUAGE UPDATED' in g.js("document.querySelector('#login .l8m').textContent")
+    l8(g, 'OK'); assert g.js("LOGIN8.state().cur") == 'main'
+    assert 'LOG IN' in g.js("document.querySelector('#login .l8').textContent")
+    assert g.js("localStorage.getItem('bba_lang')") == 'en'
+    # ses: hepsini kapat + kaydet
+    l8(g, 'Ses'); l8(g, 'Mute All Sounds'); l8(g, 'SAVE')
+    assert g.js("save.set.mute") is True and g.js("LOGIN8.state().cur") == 'main'
+    l8(g, 'Ses'); l8(g, 'Mute All Sounds'); l8(g, 'SAVE'); assert g.js("save.set.mute") is False
+    # misafir: pencere → devam → yükleme → menü
+    g.js("LOGIN8.setLang('tr')")
+    l8(g, 'MİSAFİR OLARAK OYNA'); assert g.js("LOGIN8.state().cur") == 'misafir'
+    l8(g, 'MİSAFİR OLARAK DEVAM ET'); g.wait(2900)
     assert g.js("[document.querySelector('.screen.show').id,/^Misafir\\d{4}$/.test(save.name)]") == ['menu', True]
+    no_errors(g)
+
+def test_login8_14_dilde_yazilar_tasmaz(game):
+    """Her dilde her penceredeki canlı yazılar kutusuna sığar (uzun çeviri küçülür, taşmaz)."""
+    g = game()
+    g.js("save.pid=0;persist();show('login')"); g.wait(300)
+    bad = g.js("""(()=>{const bad=[];const L=['en','de','es','fr','id','it','pt','pb','ru','tr','ja','ko','hi','vi'];
+      const W=['main','girisyap','sifre','gonderildi','uye','kosul','dogrula','olustu','misafir','diger','dil','dilok','ses'];
+      for(const l of L){LOGIN8.setLang(l);
+        for(const w of W){if(w!=='main')LOGIN8.open(w);LOGIN8.fitAll();
+          document.querySelectorAll('#login .l8 .l8t').forEach(t=>{if(!t.offsetParent)return;const s=t.firstChild;
+            if(s.scrollWidth>t.clientWidth+3||s.offsetHeight>t.clientHeight+3)bad.push(l+'/'+w+': '+t.textContent.slice(0,30));});}}
+      LOGIN8.setLang('tr');return bad;})()""")
+    assert not bad, bad[:10]
     no_errors(g)
 
 def test_ana_menu_dugmeleri(game):
@@ -99,6 +138,8 @@ def test_amblem_giris_efekti_ve_simgeler():
             assert im.size == (round(dp * f),) * 2, (k, n, im.size)
         fg = Image.open(d / 'ic_launcher_foreground.png')
         assert fg.mode == 'RGBA' and fg.getpixel((0, 0))[3] == 0  # köşeler saydam (maskede kesilmesin)
+        # G-04: amblem simgenin içinde tam (9 ve 10 dairede kesilmez); arka plan amblemin mavi çuhası
+        assert fg.getpixel((fg.width // 2, fg.height // 2))[3] == 255
     for x in ['ic_launcher.xml', 'ic_launcher_round.xml']:
         assert '@mipmap/ic_launcher_background' in (root / 'native/res/mipmap-anydpi-v26' / x).read_text()
 
@@ -117,4 +158,14 @@ def test_menu7_kaydirma_ve_kartlar(game):
     for lab in ['10 Top', 'Snooker', '3 Bant']:
         g.js(f"[...document.querySelectorAll('#menu .m7c')].find(b=>b.getAttribute('aria-label')=={lab!r}).click()"); g.wait(100)
         assert 'yakında' in g.js("(document.querySelector('#menu .v6tst')||{}).textContent||''"), lab
+    no_errors(g)
+
+def test_login8_dil_ses_ust_uste_geri_doner(game):
+    """Denetçi bulgusu: Dil ve Ses pencereleri birbirinin üstünde açılınca geri tuşu döngüye girmemeli, ana ekrana inmeli."""
+    g = game(init=TR)
+    g.js("save.pid=0;persist();show('login')"); g.wait(300)
+    for w in ['dil', 'ses', 'dil', 'ses']:
+        g.js(f"LOGIN8.open('{w}')")
+    g.js("bbaBack()"); g.wait(100)
+    assert g.js("LOGIN8.state().cur") == 'main'
     no_errors(g)

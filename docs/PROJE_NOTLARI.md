@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 3 Aralık 2026 · Son sürüm: **surum-84** · Sıradaki: **Özel falso arayüzü (F-01)**, **G-04 simge** (yeni amblem bekleniyor), Görevler/Başarılar'ın yeri (bkz. Bölüm 7)
+Son güncelleme: 3 Aralık 2026 · Son sürüm: **surum-85** · Sıradaki: **Özel falso arayüzü (F-01)**, Görevler/Başarılar'ın yeri, "BLACKBALL ARENA yükleniyor" yazısı (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -112,6 +112,20 @@ Son güncelleme: 3 Aralık 2026 · Son sürüm: **surum-84** · Sıradaki: **Öz
 - Canlı: avatar (yoksa baş harf), isim, SEVİYE, XP, çip (AC), elmas, posta rozeti, Ödüller rozeti, İstakalar "!".
 - Bağlantılar: 8 Top → ülke odaları · 9 Top → 9 Top maçı · 10 Top/Snooker/3 Bant → "yakında" · Turnuvaya Katıl → turnuva · Egzersiz → egzersiz · profil/kalem → profil · çip + → mağaza · elmas → bilgi · posta · ayarlar · Arena Pass → "yakında" · Arkadaşlar → Özel Oyun · Klan → "yakında" · İstakalar · Masalar · Ligler ve Sıralama → lig · Ödüller → Hediyeler · Mağaza.
 - Görseller `a/` içinde (sha1 adlı webp); kaynaklar `docs/bekleyen_gorseller/`.
+
+### Yeni giriş — LOGIN8 (surum-85)
+- Kod: dosya sonunda `/* ===== LOGIN8 */` betiği, `window.LOGIN8={open,build,setLang,fit,fitAll,state}`. Eski V6 giriş silinmedi: `#login.l8on>*:not(.l8){display:none}`.
+- Tasarım 2400×1080, tek oran (MENU7 gibi). Sınıflar `l8` önekli (oyunun `.tile`, `.nm` gibi eski kuralları çakışıyordu).
+- 14 görsel (giriş + 12 pencere + yükleme), yazılar silindi, hepsi canlı. Parçalar: ok işaretleri, bayraklar (5'i görselden, 9'u aynı kapsül biçiminde SVG), seçili satır çubuğu, kaydırma tutamakları, ses kaydırıcısı (dolgu + top), açık anahtar, yükleme çubuğu dolgusu. Montserrat yazı tipi `a/` içinde (woff).
+- Pencereler: girisyap, sifre, gonderildi, uye, kosul, dogrula, olustu, misafir, diger, dil, dilok, ses, yukle. Her pencerede ses ve dil düğmesi çalışır; form yazıları pencereler arası korunur (`FS`).
+- **Sunucu olmadan:** e-posta doğrulama ve şifre sıfırlama test APK'sında akışı gösterir (kod ekranda "TEST:" ile); yayın APK'sında "sunucu kurulunca açılacak" der, Üye Ol doğrudan Hesap Oluşturuldu'ya geçer.
+- Diller (14 + Sistem Dili): en, de, es, fr, id, it, pt, pb (Brezilya), ru, tr, ja, ko, hi, vi. `bba_lang` = kod ya da `sys` (ilk açılışta telefonun dili). Arapça kaldırıldı. Uzun çeviri kutusuna sığmazsa küçülür (`fitT`). Oyunun geri kalanı hâlâ Türkçe (1-04).
+- Ses Ayarları: Ses Efektleri = `save.set.vol`, Tüm Sesleri Kapat = `save.set.mute`, Müzik = `save.set.music` (oyunda henüz müzik yok, ayar saklanıyor).
+- Yükleme ekranı: girişten sonra ~2,2 sn, canlı yüzde ve çubuk, sonra menü.
+- Görsel kaynakları `docs/bekleyen_gorseller/giris8/`; temizleme betikleri Claude'un çalışma klasöründe (depoda değil).
+
+### Uygulama simgesi (G-04, surum-85)
+- Furkan'ın 1024×1024 amblemi. Uyarlanabilir simge: ön katmanda amblem 74 dp (108'in içinde), arka katman amblemin mavisi (#01246e). Dairede 9 ve 10 kesilmez, sadece köşeler gider. Eski tip `ic_launcher` (yuvarlak köşe) ve `ic_launcher_round` (daire) da amblem. Play için `docs/magaza/play_ikon_512.png`. Açılış efektindeki amblem (inImg) değişmedi.
 
 ### Fizik motoru (surum-81…84)
 - **Güç:** `pw2v(p)=MAXV·(P0+(1−P0)·(p/100)^1.8)`, `P0`=0.016, `MAXV`=27; `v2pw` tersi (yapay zekâ da kullanır).
@@ -397,6 +411,14 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Test: `test_kavis_masse_guclu_geri`. Toplam 50.
 - Sıradaki: özel falso arayüzünün tasarımı (Furkan görsel gönderebilir).
 
+### 3 Aralık — surum-85 (yeni giriş ekranları + G-04 simge)
+- Furkan 14 görsel gönderdi (giriş, Giriş Yap, Şifremi Unuttum, Bağlantı Gönderildi, Üye Ol, Kullanım Koşulları, E-postanı Doğrula, Hesap Oluşturuldu, Misafir Girişi, Diğer Seçenekler, Dil, Dil Güncellendi, Ses Ayarları, Yükleniyor) + yeni amblem. "Detayına kadar incele, eksiksiz yap, gerekirse parçalı yap."
+- Bütün yazılar ve değişen parçalar (onay işaretleri, kaydırıcılar, kod kutuları, sürüm etiketi, yükleme çubuğu) görsellerden silindi, canlı yapıldı. Yükleme görselinin üst/alt bulanık şeritleri ve "%75" temizlendi.
+- 14 dil (Arapça çıktı). Diğer Seçenekler: Facebook / X / Discord (sunucu gelince). Kullanım Koşulları kutucuğu başta boş; metne dokununca koşullar açılır, "Okudum" kutuyu işaretler.
+- G-04: simge amblemin kendisi (Bölüm 2).
+- Testler: `test_uye_ol_dogrula_ve_giris`, `test_misafir_dil_ve_ses`, `test_login8_14_dilde_yazilar_tasmaz`; dokunuş testi 12 yeni pencerenin bütün düğmelerinde. Denetçi alt ajan bağımsız denetledi.
+- Bekleyen: yükleme yazısı ileride "BLACKBALL ARENA yükleniyor" olacak (Furkan: "şimdi değil").
+
 ---
 
 ## BÖLÜM 4 — Oyunun içeriği (surum-84 itibarıyla)
@@ -417,7 +439,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Sandıklar (Dolar ile):** Arena 20 (2 parça + çip) · Şampiyon 50 (5 parça + tebeşir) · Kralın Hazinesi 120 (10 Efsanevi parça + VIP 7 gün). Tebeşir ve VIP şimdilik sadece kayda yazılıyor, etkisi yok.
 - **Eski kutular (kodda duruyor, arayüzden kalktı):** Nadir 5/14 · Destansı 16/44 · Efsanevi 33/89; Özel Teklif (Destansı) 11/31.
 - **Lig eşikleri (21 günlük net kazanç):** Novice 0 · Pioneer 30K · Nova 150K · Rogue 300K · Valor 1M · Astra 3M · Zenith 10M · Dominion 30M · Eclipse 100M · Paragon 300M. Dönem sonu ödülü: eşiğin %10'u çip + 1 elmas. İlk dönem 17 Kasım 2026'da başladı.
-- **Diller:** 6 (giriş ekranlarında). Oyunun geri kalanı Türkçe.
+- **Diller:** 14 + Sistem Dili (giriş ekranlarında). Oyunun geri kalanı Türkçe.
 
 ---
 
@@ -472,8 +494,9 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Yapılacak: Furkan'ın göndereceği görsele göre (2400×1080 tam ekran ya da parçalar) yeni tasarım; aynı işlevler korunur (`spinX/spinY/cueElev`, hazır vuruşlar, Sıfırla).
 - Ekleneceği düşünülenler: ıstakanın ekranda açıya göre yükselmiş çizimi; köşede videolardaki gibi küçük falso göstergesi; hazır vuruşların simgeli kartları.
 
-**2. G-04 · Uygulama simgesi** — Furkan yeni amblem gönderecek (1024×1024, önemli kısım ortadaki dairede). Gelince:
-- Uyarlanabilir simgenin ön ve arka katmanı amblemin kendisi, lacivert zemin kalkar; eski `ic_launcher`/`ic_launcher_round` da tam amblem; `native/res/mipmap-*` + `test_v6.py` simge testi. Son onay Furkan'ın (telefonda ana ekran ve uygulama listesi).
+**2. G-04 · Uygulama simgesi** ✅ surum-85 — son onay Furkan'ın (telefonda ana ekran ve uygulama listesi).
+- **Yükleme yazısı:** ileride "BLACKBALL ARENA yükleniyor" olacak (Furkan "şimdi değil" dedi).
+- **Kullanım Koşulları / Gizlilik metni:** görseldeki 3 madde kondu. Play Store'dan önce gerçek metin gerekecek (AdMob gelince "üçüncü taraflarla paylaşılmaz" cümlesi değişmeli).
 
 **3. Ana ekrandan düşenlerin yeri** (G-05'ten kalan soru)
 - Yeni menüde **Görevler, Başarılar, Günlük Sandık, Özel Teklif, Sezon süresi, büyük OYNA** yok. Kod duruyor; Furkan nereye konacağını söyleyecek (örneğin Ödüller'in içi).
@@ -504,7 +527,6 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ### Furkan'dan beklenen cevaplar
 - **Özel falso arayüzü** için görsel (F-01).
-- **Yeni amblem** (G-04).
 - **Görevler / Başarılar / Günlük Sandık / Özel Teklif** yeni ana ekranda nereye?
 - Telefonda **fizik hissi**: geri çekme, takip, kavis, güç, durma süresi yeterli mi?
 - **Masalar satılık olsun mu?** (13 masanın hepsi bedava.)
