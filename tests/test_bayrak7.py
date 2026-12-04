@@ -107,3 +107,15 @@ def test_ana_ekranda_bayrak(game):
     g.js("startGame('ai','easy',{kind:'match',room:ROOMS[1],game:'8',label:'t'})"); g.wait(300)
     assert g.js("[...document.querySelectorAll('#p0 .b7fl')].map(x=>x.textContent)") == [g.js("BBA_ULKE.flag(BBA_ULKE.guess())")]
     no_errors(g)
+
+
+def test_uzun_isimde_bayrak_tasmaz(game):
+    """surum-100 (Not 3): ana ekranda 14 harflik geniş isim kısalır (…), bayrak isim kutusunun içinde kalır."""
+    g = game(init=TR); g.login(); g.js("save.name='WWWWWWWWWWWWWW';save.country='TR';persist();show('menu')"); g.wait(1300)
+    r = g.js("""(()=>{const n=document.querySelector('#menu .m7nm'),s=n.querySelector('.m7nt'),a=n.getBoundingClientRect(),b=s.getBoundingClientRect();
+      return {txt:s.textContent,cut:s.scrollWidth>s.clientWidth,room:a.right-b.right,h:a.height,fl:getComputedStyle(n,'::after').content}})()""")
+    assert r['txt'] == 'WWWWWWWWWWWWWW' and r['cut'], r          # isim kısaldı (…)
+    assert r['room'] > r['h'] * .6 and '🇹🇷' in r['fl'], r       # bayrağa kutunun içinde yer kaldı
+    g.js("save.name='Ali';persist();MENU7.refresh()"); g.wait(100)
+    assert g.js("document.querySelector('#menu .m7nm .m7nt').textContent") == 'Ali'
+    no_errors(g)

@@ -103,3 +103,20 @@ def test_cep_elle_secilir_bir_kez_degisir(game):
     assert r['d']['pk'] == 4, r
     assert r['after']['moving'] and r['after']['call'] == 4 and r['after']['pk'] is None and r['after']['ch'] == 0, r
     no_errors(g)
+
+
+def test_rakibin_cebi_ezilmez(game):
+    """surum-100 (Not 4): 'Tüm Toplar Cep Seç' odasında yapay zekânın seçtiği cep nişan çizimiyle değişmez;
+    cep seçemediyse sol üst cebe (0) değil, topun gideceği yöne en uygun cebe düşer."""
+    g = game(seed=7); g.login()
+    r = g.js("""async()=>{const room=ROOMS.find(r=>r.rule==='call_all');startGame('ai','easy',{kind:'match',room,game:'8',label:'t'});
+      clearTimeout(aiTimer);for(const b of balls)if(b.id&&b.id!==3){b.pot=true;b.x=-999;}
+      const q=POCKETS.reduce((a,p)=>p.x+p.y>a.x+a.y?p:a),kq=POCKETS.indexOf(q),t=balls.find(b=>b.id===3);
+      t.x=q.x-120;t.y=q.y-60;const d=Math.hypot(q.x-t.x,q.y-t.y),ux=(q.x-t.x)/d,uy=(q.y-t.y)/d;cue.x=t.x-ux*200;cue.y=t.y-uy*200;
+      turn=1;shots=3;ballInHand=false;over=false;moving=false;groups=[null,null];aim=aimDraw=Math.atan2(uy,ux);aiShowAim=true;
+      callPk=kq===2?1:2;const keep=callPk;await new Promise(r=>setTimeout(r,400));const after=callPk;   /* nişan çizimi yapay zekânın cebini ezmez */
+      callPk=null;power=40;shoot();const call=shotCtx.call;moving=false;clearTimeout(aiTimer);
+      return {keep,after,call,kq,pk:aiPk(Math.atan2(uy,ux))}}""")
+    assert r['after'] == r['keep'], r
+    assert r['call'] == r['kq'] and r['kq'] != 0 and r['pk'] == r['kq'], r
+    no_errors(g)

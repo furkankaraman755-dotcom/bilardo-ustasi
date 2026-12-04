@@ -301,4 +301,5 @@ Kozmetik dondurma burada kalkar.
 - 4 Aralık 2026 gece · **surum-97**: Efsanevi ıstaka koleksiyonu + Sakura Katana (şeffaf WebP + Canvas ışık/kıvılcım/yaprak animasyonu, masada aktif). Sırada: Furkan dener; yeni ıstaka görselleri gelince aynı yolla eklenir.
 - 4 Aralık 2026 gece · **surum-98**: bekleyen 7 madde (bayrak profil/maç/sıralama, profilden ülke değiştirme 30 gün, 110 px satırlar, DİL SEÇ, ülke ✕, ÜYE OL, doğrula) + 8T-01 bant faulü, 8T-02 masadan çıkan top, 8T-03 kural testleri.
 - 5 Aralık 2026 · **surum-99**: 8 Top kuralları surum-97'ye birebir geri (Furkan), 8 Top'ta cebi oyuncu seçer + 1 kez değiştirme (arkadaşın notu), ana ekranda bayrak.
-- **Sıradaki (5 Aralık):** Furkan surum-99'u dener → 8 toplu yükleme görseli → 8T devamı yalnız arkadaşın/Furkan'ın açık isteğiyle → Sakura kazanılma yolu → 10 Top masa görseli → F-01.
+- 5 Aralık 2026 · **surum-100**: nişan çizgileri güçten bağımsız (sadece açı + falso), uzun isimde bayrak taşmaz, rakibin seçtiği cep korunur.
+- **Sıradaki (5 Aralık):** Furkan surum-100'ü dener → 8 toplu yükleme görseli → 8T devamı yalnız açık istekle → Sakura kazanılma yolu → 10 Top masa görseli → F-01.

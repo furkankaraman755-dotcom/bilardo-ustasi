@@ -46,8 +46,8 @@ def test_nisan_cizgisi_gercek_yolla_birebir(game):
       for(const c of cases){_tb(c.keep);balls.filter(b=>c.keep.includes(b.id)).forEach((b,k)=>{b.x=120+k*230;b.y=80+k*110;});
         cue.x=c.x;cue.y=c.y;if(balls.some(b=>b!==cue&&!b.pot&&Math.hypot(b.x-cue.x,b.y-cue.y)<3*R))continue;
         aim=aimDraw=c.a;power=c.pw;spinX=c.sx;spinY=c.sy;cueElev=0;_aimC=null;
-        const tp=aimTrace(Math.cos(c.a),Math.sin(c.a),AM),raw=simTrace(cue.x,cue.y,strikeState(pw2v(c.pw)*(cueOf(turn).pow||1),c.a,c.sx,c.sy,0,cueOf(turn).spinK||1),{bounces:3,extra:3000,maxLen:4000,keep:true});
-        shoot();const real=_run(true);
+        const tp=aimTrace(Math.cos(c.a),Math.sin(c.a),AM),raw=simTrace(cue.x,cue.y,strikeState(pw2v(AIM_REF_PW)*(cueOf(turn).pow||1),c.a,c.sx,c.sy,0,cueOf(turn).spinK||1),{bounces:3,extra:3000,maxLen:4000,keep:true});
+        power=AIM_REF_PW;shoot(); /* surum-100: çizgi güçten bağımsız (sabit %50); gerçek yolla %50 atışta birebir */const real=_run(true);
         const lim=raw.aidAt>=0?raw.aidAt:tp.pts.length-(tp.b?1:0);let worst=0;
         for(let i=0;i<lim;i++){let m=1e9;for(const q of real.tr)m=Math.min(m,Math.hypot(q[0]-tp.pts[i][0],q[1]-tp.pts[i][1]));worst=Math.max(worst,m);}
         out.push({c,worst,aid:raw.aidAt>=0,bn:tp.bn,realBn:real.cush.length,tb:tp.b?tp.b.id:null,first:real.first,tpk:tp.pk?POCKETS.indexOf(tp.pk):null,rpk:real.pot?real.pk:null});}
@@ -64,7 +64,7 @@ def test_nisan_cizgisi_gercek_yolla_birebir(game):
                 assert c['rpk'] == c['tpk'] and c['bn'] == c['realBn'], c   # aynı cebe girer
             if c['tb'] is None and c['tpk'] is None and c['bn'] <= 3:
                 assert c['realBn'] >= c['bn'], c
-    assert exact >= 20, exact
+    assert exact >= 15, exact   # surum-100: hepsi %50 güçle (eskiden 25–100), durup 'yardım' çizgisine geçen atış daha çok
     no_errors(g)
 
 
