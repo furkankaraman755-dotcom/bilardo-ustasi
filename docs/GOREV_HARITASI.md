@@ -542,15 +542,20 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 - Ayrıntı: PROJE_NOTLARI "4 Aralık — surum-94". Kaynak görseller sıkıştırıldı: salon `a/f40a38e544c9.webp`, yükleme `a/ad73da01daa0.webp`.
 - **Açık kalanlar (Furkan'a söylendi):** ülke bayrağının profilde/maçta/sıralamada gösterilmesi + profilden 30 günde bir değiştirme (veri hazır: save.country, save.countryT, BBA_ULKE.canChange); aynı animasyon/çizim sistemi diğer pencerelere.
 
-## Sıradaki görev — NEREDE KALDIK (04.12.2026 gece)
-- **YENİ ÖNCELİK (04.12):** AŞAMA 8T — önce 8T-01 + 8T-02 (+ testleri), sonra 8T-04 arkadaşın kararıyla, sonra 8T-05 referans vuruşlar. Aşağıdaki eski sıra bundan sonra gelir.
-- **Son sürüm:** surum-90 (profesyonel top/masa fiziği). Önceki: surum-89 (bant yansıma hatası: nişan = gerçek motor), surum-88 (10 Top), surum-87 (açılış yükleme ekranı, sadece Başlangıç ıstakası).
-- **Önce:** Furkan surum-90'ı telefonda dener → bant ayna mı ayrı 0.78/0.95 mi, Başlangıç'ta 1 yansıma kalsın mı, bant/açış canlılığı (PROJE_NOTLARI Bölüm 7 madde 0).
-- **Sıra:** 0) surum-90 telefon kontrolü + fizik ince ayarı → 1) 10 Top masa görseli (Furkan gönderecek) → 2) yeni ıstakalar (Furkan üretecek; ödüller yeni ıstakalara bağlanacak) → 3) F-01 özel falso arayüzü → 4) ana ekrandan düşenlerin yeri → 5) fizik his ayarı → 6) Snooker / 3 Bant → K-00 → K görevleri → 1-10 → 1-04 (oyunun tamamı 14 dile) → 1-05.
-- **Furkan'dan beklenen:** masa görseli, ıstaka görselleri, telefonda simge/klavye/10 Top/fizik kontrolü, 10 Top ücret onayı, F-01 görseli, Görevler/Başarılar'ın yeri, masalar satılık mı.
-- **Sunucu kararı (26.11.2026):** Hetzner. Firebase sonra konuşulacak. Ayrıntı: PROJE_NOTLARI Bölüm 7.
+## Sıradaki görev — NEREDE KALDIK (04.12.2026, 23:15)
+- **Son sürüm:** surum-97 (Efsanevi koleksiyonu: Sakura Katana). Önceki: surum-96 (Antrenman → Oluşturucu Modu), surum-94 (giriş ekranı sabit arka plan + ülke seçimi), surum-93 (giriş pencere animasyonları), surum-92 (8BP top fiziği), surum-91 (8BP nişan). surum-95 boş (belge commit'i CI'ı tetikledi). Testler 91/91.
+- **Önce:** Furkan surum-96 ve surum-97'yi telefonda dener (Oluşturucu paleti, Sakura animasyonu ve uç hizası).
+- **Sıra:** 1) **AŞAMA 8T** (8T-01 + 8T-02 + testleri → 8T-04 arkadaşın kararıyla → 8T-05 referans vuruşlar → diğerleri) · 2) **BEKLEYEN 7 madde** ("başla" denince) · 3) Sakura'nın yayında kazanılma yolu + yeni Efsanevi ıstakalar (Furkan isterse) · 4) 10 Top masa görseli · 5) F-01 falso arayüzü · 6) ana ekrandan düşenlerin yeri · 7) pencere animasyonları diğer ekranlara · sonra K-00, 1-10/1-04/1-05, büyük aşamalar.
+- **Furkan'dan beklenen:** telefon denemesi, Sakura'nın kazanılma yolu, 8T kararları (arkadaş), 7 madde için "başla", yükleme ekranı için 8 toplu görsel, 10 Top masa görseli, F-01 görseli. Ayrıntı: PROJE_NOTLARI Bölüm 7.
+- **Sunucu kararı (26.11.2026):** Hetzner. Firebase sonra konuşulacak.
 
 ## Değişiklik günlüğü
+- 04.12.2026 23:15 — Not defterleri baştan güncellendi (PROJE_NOTLARI Bölüm 4–7, "nerede kaldık").
+- 04.12.2026 gece — surum-97: Efsanevi koleksiyonu + Sakura Katana (şeffaf WebP + Canvas animasyon; test APK'da açık, yayında kilitli).
+- 04.12.2026 — surum-96: Antrenman penceresi + Oluşturucu Modu (masa düzenleyici). surum-95 boş sürüm (belge commit'i).
+- 04.12.2026 — surum-94: giriş ekranı sabit arka plan + kodla çizim, yükleme ekranı, ülke seçimi; sonrası için 7 madde "BEKLEYEN".
+- 04.12.2026 — surum-92: 8BP videosundan ölçülen top fiziği; surum-93: giriş pencere animasyonları.
+- 03.12.2026 gece — surum-91: 8 Ball Pool tarzı nişan.
 - 04.12.2026 gece — AŞAMA 8T eklendi: 8 Top fizik/kural denetimi (10 eksik; kritik: 8T-01 bant faulü yok, 8T-02 masadan çıkan top cebe sayılıyor). Kod değişmedi.
 - 03.12.2026 gece — surum-89: bant yansıma hatası (nişan çizgisi oyunun aynı fizik koduyla, çeneler/cep ağızları dahil). surum-90: profesyonel fizik (bant 0.78 ayna, yumuşak çene, top-top 0.95/stop, sabit 20 alt adım, sürünme yok, BANT_DEBUG). Not defteri güncellendi.
 - 03.12.2026 akşam — surum-87: açılışta yükleme ekranı, ıstakalar silindi (sadece Başlangıç). surum-88: 10 Top (WPA). Not defteri baştan güncellendi.

@@ -8,10 +8,10 @@ Son güncelleme: 4 Aralık 2026 (gece) · Son sürüm: **surum-97** (Efsanevi ko
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
 2. Teknik altyapı (kod, kayıt, ekranlar, testler, derleme)
-3. Şimdiye kadar ne yaptık (19 Kasım → surum-94, tarih sırasıyla)
+3. Şimdiye kadar ne yaptık (19 Kasım → surum-97, tarih sırasıyla)
 4. Oyunun içeriği (masalar, fiyatlar, sandıklar, lig)
 5. Yaşanan hatalar ve dersler
-6. Konuşulan kararlar (maliyet, sunucu, paket adı, dil, ıstaka, 10 Top, bant fiziği)
+6. Konuşulan kararlar (maliyet, sunucu, paket adı, dil, ıstaka, 10 Top, bant fiziği, 8BP fiziği, giriş, Antrenman, Efsanevi)
 7. Bundan sonra ne yapacağız (bekleyen kararlar, eksikler listesi, sıra)
 
 ---
@@ -532,10 +532,13 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Test: `test_efsanevi.py` 3 test (koleksiyon/sekme/etiket/statü/seçim/kayıt, görsel şeffaflık + uç hizası, çizim hızı < 4 ms). Toplam 91.
 ---
 
-## BÖLÜM 4 — Oyunun içeriği (surum-90 itibarıyla)
-- **Açılış:** her açılışta yükleme ekranı → giriş ekranı (giriş yoksa) ya da ana menü.
+## BÖLÜM 4 — Oyunun içeriği (surum-97 itibarıyla)
+- **Açılış:** her açılışta yükleme ekranı → giriş ekranı (giriş yoksa) ya da ana menü. Giriş ekranında salon arka planı hiç oynamaz; düğmeler/paneller kodla çizilir (surum-94). Kayıttan/misafirden sonra bir kez **ülke seçimi** (telefonun bölgesinden tahmin; `save.country`).
 - **Giriş:** Giriş Yap, Üye Ol (+ Kullanım Koşulları), Misafir, Diğer Seçenekler (Facebook/X/Discord), Google, Apple; dil ve ses düğmeleri. Sunucu gerektirenler (sosyal giriş, e-posta doğrulama, şifre sıfırlama) yayında "sunucu kurulunca açılacak" der; test APK'sında e-posta akışı "TEST:" kodla gösterilir.
-- **Ana ekran modları:** 8 Top, 9 Top (giriş 1.000 / ödül 2.000), **10 Top** (giriş 2.500 / ödül 5.000, WPA kuralları), Turnuva, Antrenman (Serbest Egzersiz + Oluşturucu Modu) çalışıyor; Snooker, 3 Bant "yakında".
+- **Ana ekran modları:** 8 Top, 9 Top (giriş 1.000 / ödül 2.000), **10 Top** (giriş 2.500 / ödül 5.000, WPA kuralları), Turnuva, **Antrenman** ("Egzersiz" kartı → pencere: Serbest Egzersiz + **Oluşturucu Modu**) çalışıyor; Snooker, 3 Bant "yakında".
+- **Oluşturucu Modu (surum-96):** çevrim dışı masa düzenleyici — 8'li top paleti (1-8 / 8-15), Üçgen diz (15), Elmas diz (9), Masayı Temizle, Dizilimi geri yükle (atıştan önceki dizilim + nişan + falso), ✕ (iki dokunuşla çıkar). Her top sürüklenir (büyüteçli), geçersiz yere bırakılamaz; giren top palete döner, beyaz girerse son yerine.
+- **Nişan (surum-91):** 8 Ball Pool tarzı — hayalet top, hedef top çizgisi (kesmeye göre boy), beyaz sekme çizgisi; ıstakanın Hedef Alma statüsü çizgiyi uzatır.
+- **Top fiziği (surum-92):** 8 Ball Pool videosundan ölçülmüş: yuvarlanma 1,43 çap/sn², tam güç ~80 çap/sn, güç eğrisi 2,2, bant hıza bağlı (yavaş ölü, sert canlı).
 - **Vuruş türleri:** normal, takip, geri çekme (güçlü geri), yan falso, kavis (ıstaka ~25°), massé (ıstaka ~75°). Yapay zekâ falsosuz/düz vurur.
 - **Ülke masaları (1'e 1):** 17 oda. Ödül = 2 × giriş, net kazanç = giriş. 1'e 1'de ülkenin kendi masası kullanılır.
   - Portekiz 250 · İtalya 1K · Fransa 4K · Hollanda 5K · Brezilya 10K · Japonya 50K · Mısır 100K
@@ -546,7 +549,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Masalar (13, hepsi şu an bedava / seçilebilir):**
   - Klasik 3: Turnuva (varsayılan), Saray Halısı, Mor Saray
   - Resimli 10: Pembe Saray, Zehir Neon, Buz Kristal, Kızıl Ateş, Zümrüt Saray, Gece Moru, Elektrik Mavi, Kara Altın, Gümüş Saray, Lav Alevi
-- **İstakalar:** şimdilik sadece Başlangıç (surum-87); yenileri Furkan'dan gelecek.
+- **İstakalar:** Başlangıç (Standart) + **Efsanevi koleksiyonu** (surum-97): **Sakura Katana** — animasyonlu (ışık şeritleri, tsuba halkası, uç kıvılcımı, kiraz yaprakları), Güç 10 · Hedef Alma 10 · Falso 11 · Süre 10 (en fazla 13). Test APK'da açık; yayında kilitli ("🔒 Yakında") — nasıl kazanılacağı Furkan'ın kararı. İstakalar ekranı sekmeleri: Koleksiyonlar, Standart, Zafer, Sürpriz, Ülke, **Efsanevi**, Alınanlar.
 - **Mağaza (yeni, 4 sekme):** Özel Teklifler, Çip Paketleri, Dolar Paketleri (TL ile; yayında Google Play ödemesi gelene kadar kapalı), Sandıklar.
 - **Günlük:** Günlük Hediye 10.000 çip · Günlük Sandık 1 Nadir parça + 5.000 çip (günde bir).
 - **Sandıklar (Dolar ile):** Arena 20 (2 parça + çip) · Şampiyon 50 (5 parça + tebeşir) · Kralın Hazinesi 120 (10 Efsanevi parça + VIP 7 gün). Tebeşir ve VIP şimdilik sadece kayda yazılıyor, etkisi yok.
@@ -589,6 +592,18 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 | 10 Top'ta topa dokunmak nişanı bozuyordu (denetçi buldu) | Eski dokunma kodu topa dokununca nişanı oraya çeviriyor | Seçme dokunuşunda nişan geri yüklenir; test eklendi |
 | Bant katsayısı "dik 0.78, paralel 0.95" ayrı uygulanınca açışta top girmesi %57→%9 düştü (surum-90 denemesi) | İki bileşen farklı küçülünce top banttan yatık çıkıyor, açı bozuluyor | Ders: fizik ayarı **ölçerek** yapılır (120 açış, tek top cep testleri); ayna + açıya bağlı katsayı seçildi (%43) |
 | Nişan çizgisi cep ağzında yanlış yöne sekiyordu (surum-89) | Nişan masayı dikdörtgen sayıyordu, motor çeneli bant parçaları kullanıyordu; yansıma formülleri de farklıydı | Ders: tahmin ayrı geometriyle değil, **motorun aynı fonksiyonlarıyla** benzetilir (`simTrace`) |
+| Açışta top girmesi %80–90'dan ~%15'e düştü (surum-92) | 8BP'nin hıza bağlı bandı eski ayna bandından daha "ölü"; eski oran 2–3 bant zikzakla geliyordu | Gerçekçi olan bu (8BP'de de benzer); Furkan'a söylendi. Ders: fizik değişince açış istatistiği ayrıca ölçülür |
+| Yapay zekâ bant vuruşunda %1 başarı (surum-92, denetçi buldu) | `bankShots` hâlâ ayna geometrisiyle hesap yapıyordu | Yeni bant modeliyle yinelemeli (kr/keep) hesap → %21. Ders: fizik değişince bot hesapları da aynı modele geçer |
+| Giriş pencerelerinde 1–2 kare görselsiz düğme (surum-93) | Görsel açılış anında yükleniyordu | Ön yükleme + görseller hazır olana kadar pencere gizli |
+| Giriş ✕ düğmesi dev çıktı (surum-94) | Yüzdeli `padding` 2400 px genişliğe göre hesaplandı | Sabit px padding |
+| Oluşturucu paneli görünmedi (surum-96) | Sağ kenar `#hud .hr` kutusundan ölçüldü, kutu 0 genişlikte → ölçek eksiye düştü | Falso topu tuvalinin (`#spin`) kenarı kullanıldı |
+| Düğme yazıları minik kaldı (surum-96) | `font:800 30px/1.05 inherit` geçersiz (aile yerine `inherit` olmaz) → tüm satır yok sayıldı | `font-weight/font-size/line-height` ayrı yazılır |
+| Antrenman penceresi kartları ezildi | Oyunun genel `button{height:46px}` kuralı | Yeni düğmelerde `height:auto` |
+| surum-95 "boş" sürüm oldu | Başka sohbetin belge commit'i CI'ı tetikledi, numarayı aldı | Belge commit'lerine **`[skip ci]`**; sürüm numarası CI çalıştırma sayısıdır, önceden kontrol edilir |
+| Yeni ıstaka kayıttan düşebilirdi (surum-97) | Açılışta `save.cues` bilinmeyen kimlikleri siler; ıstaka listeye sonradan eklenirse seçimi kaybolur | Yeni ıstakalar `ALL_CUES` temizliğinin hemen arkasında eklenir (sona eklenen betikte değil) |
+| `CUE_CY` tanımlanmadan erişim (TDZ) riski | `const` sonradan tanımlıydı | O satır sona eklenen betiğe taşındı |
+| Istaka adı "Sakura" diye kısaldı (denetçi) | `shortenCues` uzun adları kısaltıyor | Efsanevi ıstakalarda tam ad geri yazılır |
+| Yayın testinde "ıstakalar açık" hatası | Efsanevi ıstaka herkese bedava veriliyordu | Bedava yalnız test sürümünde (`TEST_UNLOCK`) |
 | İlk geri falso etkisizdi (surum-81 ayarı) | Kayma sürtünmesi (MU_S) gerçek değerde çok güçlüydü, dönüş temastan önce bitiyordu | MU_S 0.16→0.035, SPIN_K 1.7; ölçüm testleri (`test_fizik`) |
 
 > Siyah ekran, bozuk ekran ya da çalışmayan düğme olursa: **Ayarlar → Hakkında → 📋 Hata raporunu kopyala**, sohbete yapıştır (ya da ekran görüntüsü). Oyunu silmeden önce yapılmalı.
@@ -613,62 +628,72 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Nişan = gerçek hareket (surum-89):** tahmin çizgisi ayrı geometriyle değil, oyunun aynı fizik fonksiyonlarıyla benzetilir (`simTrace`). Top gerçekte duracaksa çizgi nişan yardımı olarak aynı yönde sürer. Başlangıç ıstakasında da 1 yansıma görünür (onay bekleniyor).
 - **Top-top / stop atış (surum-90):** sekme 0.95, kütleler eşit. Kayan beyaz tam vuruşta durur; yavaş vuruşta beyaz yuvarlanmaya geçtiği için hedef topun arkasından biraz ilerler (gerçekçi, bilinçli). Kalkık ıstakayla massé ayrı özellik olarak kaldı (yan falso + ıstaka açısı), dokunulmadı.
 - **Sabit adım (surum-90):** kare başına 20 alt adım (1/1200 sn); Furkan'ın önerdiği 1/240 sn'den ince, tunneling yok.
+- **Nişan (surum-91):** 8 Ball Pool tarzı (hayalet top, hedef çizgisi her temasta, beyaz sekme ≤ 3 çap, falso paneli küçük). Fizik o sürümde değişmedi.
+- **Top fiziği (surum-92, Furkan: "8 pool gibi yap"):** 8BP videosundan ölçülen değerler alındı; bant artık hıza bağlı (ayna değil). Sonuç: açışta top girmesi azaldı (gerçekçi). Ayar yerleri: `ROLL_RES`, `MAXV`, `GEXP`, `CB8`.
+- **Giriş ekranı (surum-94):** Furkan: "arka plan her zaman sabit kalsın; sadece arka plan veririm, yazıları ve düğmeleri sen yap". Salon görseli sabit, her şey kodla çizilir. **Ülke seçimi** kayıttan/misafirden hemen sonra bir kez (profilde göstermek bekleyen işte).
+- **Öncelik (04.12, AŞAMA 8T — başka sohbette):** "Öncelik fizik ve gerçek bilardo hissi; 8 Top bitene kadar yeni masa/ıstaka/görsel eklenmez." İlk sürüm hedefi **8 Top + 3 Bant, online**; sonra 9/10 Top, en son Snooker. Kural/his kararlarını Furkan'ın bilardocu arkadaşı verir. (Oluşturucu Modu ve Sakura Katana bundan sonra Furkan'ın açık isteğiyle yapıldı.)
+- **Antrenman / Oluşturucu Modu (surum-96):** ayrı kart görseli olmadığı için "Egzersiz" kartı ANTRENMAN penceresini açar. Referans videodan yalnız akış/yerleşim alındı; logo/yazı/grafik kopyalanmadı, siyah-altın tema. Furkan kart görseli gönderirse takılır.
+- **Efsanevi ıstakalar (surum-97):** düşük çözünürlüklü videolardan kare kare sprite yerine yüksek çözünürlüklü görsel + Canvas animasyon (küçük dosya, 60 FPS). Ölçü: 1024×128 şeffaf WebP, kabza solda, uç tam sağ kenarda, şaft dikey ortada. Test APK'da bedava; **yayında nasıl kazanılacağı Furkan'ın kararı** (çip, sandık, turnuva?).
 - **Uygulama simgesi (G-04):** amblemin tamamı (74 dp, arka plan amblemin mavisi #01246e); dairede 9 ve 10 kesilmez. Açılış efektindeki eski amblem kullanılmıyor artık.
 
 ---
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
-**Sıra (3 Aralık gecesi itibarıyla):**
+**Durum (4 Aralık 2026, 23:15):** son sürüm **surum-97**. 4 Aralık'ta çıkanlar: surum-92 (8BP top fiziği), 93 (giriş pencere animasyonları), 94 (giriş ekranı sabit arka plan + ülke seçimi), 96 (Antrenman → Oluşturucu Modu), 97 (Efsanevi koleksiyonu: Sakura Katana). Testler 91/91 yeşil.
 
-**0. surum-89/90 telefonda kontrol** (Furkan dener, sonuca göre ince ayar)
-- Bakılacaklar: banttan sekme hissi (eskisinden daha az canlı: dik gelişte %78), köşe/orta cep ağzına gelen toplar (çenede yumuşak), açış dağılımı ve açışta top girmesi (ölçüm %43), stop atış (orta vuruş, orta güç → beyaz durur), yavaş topların durması (sürünme yok), nişan çizgisinin banttan sonra topla aynı yoldan gitmesi.
-- Furkan'a sorular: (a) Bantta **ayna** mı kalsın, yoksa **ayrı 0.78/0.95** mi (açı biraz yatar, açış zayıflar)? (b) **Başlangıç ıstakasında 1 yansıma** çizgisi kalsın mı? (c) Bantlar/açış fazla ölü gelirse `CUSH_E` 0.78→0.80 ya da `MAXV` ayarı.
-- Ayar yerleri: `CUSH_E`/`CUSH_T` (bant), `JAW_E`/`JAW_T` (çene), `BALL_E` (top-top), `MU_S` (kayma), `ROLL_RES`/`LIN_DAMP`/`STOP_V` (çuha), `NSUB` (alt adım). Değişince `test_fizik`, `test_fizik2`, `test_bant` sınırları gözden geçirilir.
-- Kontrol aracı: `BANT_DEBUG=true` (kodda) → kırmızı çarpışma çizgisi, sarı top merkezi sınırı, yeşil düşme çemberi. Yayında kapalı kalır.
+**Sıra (Furkan'ın 04.12 önceliğine göre: önce 8 Top'un fiziği ve kuralları):**
 
-**1. 10 Top masa görseli** (Furkan gönderecek — 3 Aralık mesajında ek yoktu)
-- Görsel gelince: masa resmi `a/` içine, cepler fizik ceplerine hizalanır (eski resimli masalar gibi), yazı/logo varsa temizlenir. 10 Top maçlarında bu masa kullanılır (`TEN10_ROOM`'a masa bağlanır); oyuncunun seçili masası 8/9 Top'ta aynen kalır. Masalar ekranına da eklensin mi → Furkan'a sorulacak.
+**0. Telefonda deneme — surum-96 ve surum-97** (Furkan)
+- Oluşturucu Modu: palet topları (~33 px) parmakla rahat seçiliyor mu? Sürükleme/büyüteç, Üçgen/Elmas diz, Dizilimi geri yükle, ✕ (iki dokunuş). Paletteki toplar küçük gelirse: ipucu yazısı kısaltılıp toplar büyütülür.
+- Sakura Katana: liste/önizleme/masada animasyon akıcı mı, ucu beyaz topa doğru geliyor mu, güç çekince geri gidiyor mu, ucuz telefonda kasma var mı.
+- Giriş ekranı (surum-94) ve ülke seçimi.
 
-**2. Yeni ıstakalar** (Furkan kendi aracıyla üretecek; şablon Bölüm 6'da)
-- Her görsel: #1e1e1e zemin silinir (saydam), Ejder ölçüsüne oturtulur, `ALL_CUES`'a eklenir; isim, kategori, fiyat ve özellikler (Güç/Hedef/Falso/Süre) Furkan'la belirlenir.
-- Gelince yapılacak bağlantılar: sandık/kutu/ülke rozeti/turnuva ödülleri eski tanımlardan **yeni ıstakalara** bağlanır; ülke rozeti mesajı düzeltilir; Istakalar ekranındaki boş sekmeler (Zafer, Sürpriz, Ülke) dolar ya da kaldırılır.
+**1. AŞAMA 8T — 8 Top'u tamamlama** (ayrıntı `GOREV_HARITASI.md` → AŞAMA 8T; Furkan "başla" dedi, sırası geldi)
+- **Kritik:** **8T-01** temastan sonra hiçbir top banda değmezse faul (`b.cush` zaten sayılıyor) · **8T-02** masadan çıkan top "cebe girdi" sayılıyor → doğrusu faul + top yerine (beyazsa top elde) · **8T-03** `endShot` için her duruma ayrı kural testi · **8T-04** açılış kuralları (4 top banda, açılışta beyaz/8 girerse) — **arkadaşın kararı** gerekli.
+- **Önemli:** 8T-05 gerçek masada 10 referans vuruş → test kaydı · 8T-06 yan falsonun hedef topu itmesi (throw) · 8T-07 yan falsoda beyazın sapması (squirt; karar: gerçekçilik mi kolaylık mı) · 8T-08 bant teması (3 Bant öncesi şart) · 8T-09 gerçek kayıt sesleri · 8T-10 botların falso kullanması.
+- Her sürümde 2–3 düzeltme; her sürümü arkadaş telefonda dener.
 
-**3. F-01 · Özel falso arayüzü** (mekanikler surum-84'te bitti; Furkan görsel gönderebilir)
-- Şimdiki falso penceresi işlevsel ama sade. Furkan'ın görseline göre (2400×1080 ya da parçalar) yeni tasarım; işlevler aynen (`spinX/spinY/cueElev`, hazır vuruşlar, Sıfırla). Düşünülenler: ıstakanın açıya göre yükselmiş çizimi, köşede küçük falso göstergesi, hazır vuruşların simgeli kartları.
+**2. Bekleyen 7 madde (surum-94 sonrası — Furkan "hepsini düzelt" ama "bekle, başlama" dedi; "başla" denmeden yapılmaz)**
+1. Bayrak: profilde, maçta (rakip yanında) ve sıralamada; profilden ülke değiştirme (30 günde bir, `BBA_ULKE.canChange`, kalan gün yazsın).
+2. Yükleme görselinde snooker masası var → Furkan'dan 8 toplu görsel istenecek (görsel kararı Furkan'ın).
+3. Dil/ülke satırları büyüsün (78 → ~110 px, ≈44 dp).
+4. Dil penceresi başlığı "DİL SEÇ" (14 dilde).
+5. Ülke penceresine ✕: tahmin edilen ülkeyle devam etsin (zorunlu seçim bozulmasın).
+6. "Ol" yazısı "OI" gibi okunuyor (Montserrat küçük l) → farklı yazı tipi ya da "ÜYE OL".
+7. Doğrula ekranı: "Kodu tekrar gönder" sayaç sürerken soluk, sıradaki kod kutusu parlak çerçeveli, "6" satır sonunda yalnız kalmasın.
 
-**4. Ana ekrandan düşenlerin yeri** (G-05'ten kalan soru)
-- Yeni menüde Görevler, Başarılar, Günlük Sandık, Özel Teklif, Sezon süresi, büyük OYNA yok (kod duruyor). Furkan yerini söyleyecek (ör. Ödüller'in içi). Ligler ve Sıralama aynı yeri açıyor → Sıralama'ya ayrı ekran.
+**3. Istakalar — Efsanevi koleksiyonun devamı**
+- **Furkan'ın kararı:** Sakura Katana yayında nasıl kazanılacak (çiple satış / sandık / turnuva / seviye ödülü)? Karar gelince `setBtn`'deki "🔒 Yakında" yerine o yol bağlanır.
+- Yeni animasyonlu ıstakalar gelince aynı yol: görselden arka planı çıkar (gövde maskesi + ışık için "arka planı çıkar" alfa) → 1024×128 WebP (uç sağ kenarda, şaft ortada) + ışık katmanı → `EFS_CUES`'a ekle (`cat:'efs'`, `model:'legend'`, `sfx`) → efekt fonksiyonu (`sakuraFx` örnek) → `test_efsanevi.py`'ye ekle. Not: 8T önceliği yüzünden yeni ıstakalar Furkan açıkça isterse yapılır.
+- Eski ödül bağlantıları: sandık/kutu/ülke rozeti/turnuva ödülleri hâlâ eski (silinmiş) ıstakaları gösterebilir → yeni ıstakalara bağlanmalı; boş Zafer/Sürpriz/Ülke sekmeleri doldurulur ya da kaldırılır. Oluşturucu ıstakası seviye atlatma (parça) şimdilik yok.
 
-**5. Fizik his ayarı ve fizik artıkları** (Furkan telefonda deneyince)
-- Ayar sayıları: `MU_S`, `SPIN_K`, `GEXP`/`P0`/`MAXV`, `CUSH_E`/`CUSH_T`, `JAW_E`/`JAW_T`, `BALL_E`, `ROLL_RES`/`LIN_DAMP`/`STOP_V`, kavis katsayısı (`strikeState`). Değişince `test_fizik`, `test_fizik2`, `test_bant` sınırları gözden geçirilir.
-- **Yapay zekâ:** yeni bant (0.78) ve top-top (0.95) katsayılarıyla bant vuruşu ve güç hesabını kontrol et; ıskalar fazlaysa `neededStart` ayarlanır.
-- **Test artığı:** `tests/conftest.py` RUN_SHOT (kural/ekonomi testleri) hâlâ `physStep(.1)×10` ile yürüyor; `stepFrame()`'e geçirilmeli (oyunla birebir adım).
-- **İsteğe bağlı:** kalkık ıstaka (massé) yolu `curveGuide` da aynı motoru kullanıyor; çok kalkık ıstakada çizgi/top uyumu telefonda gözlenmeli.
+**4. Antrenman'ın devamı (isteğe bağlı)**
+- "Antrenman" için kart görseli gelirse ana menüye takılır (şimdi "Egzersiz" kartı açıyor). İleride: dizilim kaydetme/paylaşma, hazır meydan okuma dizilimleri.
 
-**6. Snooker ve 3 Bant** (kartlar "yakında")
-- Snooker: 15 kırmızı + 6 renkli, kırmızı-renkli sırası, puanlama, renkler geri konur, faul puanları; büyük masa ölçüsü. 3 Bant: ceplersiz masa, 3 top, sayı için en az 3 bant; ayrı fizik masası. Her biri ayrı büyük iş (görsel + kurallar + yapay zekâ + test).
+**5. 10 Top masa görseli** (Furkan gönderecek) — gelince `a/` içine, cepler fizik ceplerine hizalanır, `TEN10_ROOM`'a bağlanır; Masalar ekranına da eklensin mi sorulacak.
 
-**7. 10 Top'ta isteğe bağlı eklemeler** (Furkan isterse)
-- Açılış sonrası push-out, 3 ardışık faulde kayıp, açılışta 4 top banda kuralı; elle seçilen topa göre otomatik cep önerisi; 10 geri konurken beyaz topu hesaba katma (9 Top'ta da).
+**6. F-01 · Özel falso arayüzü** (Furkan görsel gönderebilir) — işlevler aynen (`spinX/spinY/cueElev`, hazır vuruşlar, Sıfırla); tasarım görselden.
 
-**8. Giriş tarafında kalanlar**
-- Yükleme yazısı "BLACKBALL ARENA yükleniyor" (Furkan "şimdi değil").
-- Kullanım Koşulları / Gizlilik metni: şimdilik görseldeki 3 madde. Play Store'dan önce gerçek metin; AdMob gelince "üçüncü taraflarla paylaşılmaz" cümlesi değişmeli.
-- Sunucu (Hetzner) gelince: gerçek e-posta doğrulama, şifre sıfırlama, sosyal girişler, hesapların sunucuya taşınması.
+**7. Ana ekrandan düşenlerin yeri** — Görevler, Başarılar, Günlük Sandık, Özel Teklif, Sezon süresi, büyük OYNA yeni menüde yok (kod duruyor). Ligler ve Sıralama aynı yeri açıyor → Sıralama'ya ayrı ekran.
 
-**9. K-00 · Profesyonellik denetimi** (büyük iş; haftalık hak yeterliyken). 8 Ball Pool ile ekran ekran karşılaştırma (oynanış hissi, ekran tutarlılığı, canlılık, ilk 5 dakika/eğitim, ucuz telefonda akıcılık, ekonomi). 🔴/🟡/🟢 puan, çıktı `docs/KALITE_DENETIMI.md`, eksikler K-01… görevleri.
+**8. Pencere animasyonları diğer ekranlara** (surum-93 önerisi, onay bekliyor) — mağaza, ayarlar, maç sonu, ödül pencereleri.
 
-**10. K görevleri** (K-00 sonrası, en olası ilkler)
-- **Eski mor ekranlar:** ödül penceresi, Günlük Hazine, Çark, Gizemli Kartlar, Görevler, Başarımlar, Gelen Kutusu, Altın Atış, Hediyeler paneli, Profil, oyun ekranı çerçevesi → yeni mavi tasarım (Furkan 2400×1080 görsel gönderirse görselden).
-- **Etkisiz ödüller:** VIP ve tebeşir gerçek etki kazanacak.
-- **780×360'ta Gizemli Kartlar düğmeleri** kenara yapışık.
+**9. Fizik ince ayar artıkları** (8T ile birlikte)
+- Ayar sayıları: `MU_S`, `SPIN_K`, `GEXP`/`P0`/`MAXV`, `CB8` (bant), `JAW_E`/`JAW_T`, `BALL_E`, `ROLL_RES`/`STOP_V`, kavis (`strikeState`). Değişince `test_fizik`, `test_fizik2`, `test_bant`, `test_8bp_fizik` sınırları gözden geçirilir. Kontrol aracı: `BANT_DEBUG=true`.
+- `tests/conftest.py` RUN_SHOT hâlâ `physStep(.1)×10` → `stepFrame()`'e geçirilmeli.
 
-**11. Teknik sıra (Aşama 1)**
-- **1-10** bütçe kontrolleri (bellek, APK boyutu — artık 17,5 MB —, açılış süresi testleri) · **1-04** oyunun bütün metinleri 14 dile (giriş ekranlarının çeviri tablosu LOGIN8'de, aynı yapı genişletilir) · **1-05** CSS ayrı dosya · eski ekranlarda `inset` temizliği (WebView < 87).
+**10. Snooker ve 3 Bant** — ilk sürüm hedefinde **3 Bant** var (8T-08 bant teması önce). Snooker en sona.
 
-**12. Büyük aşamalar** (ayrıntı `docs/YOL_HARITASI.md`)
-- **2.** Giriş ve bulut kayıt (Hetzner; Firebase'in rolü konuşulacak) · **3.** Ekonomi sunucuda (yedek koduyla bakiye açığı kapanır) · **4.** Online 1'e 1 · **5.** Gelir: AdMob + Google Play ödeme · **6.** Play Store hazırlığı (imza, mağaza sayfası, isim kontrolü TÜRKPATENT/WIPO, gerçek koşullar/gizlilik metni) · **7.** Kapalı test (12 kişi, 14 gün) · **8.** Türkiye'de yumuşak çıkış · **9.** Global.
+**11. 10 Top isteğe bağlı kurallar** — push-out, 3 faul, açılışta 4 top banda (Furkan isterse).
+
+**12. Giriş tarafında kalanlar** — yükleme yazısı "BLACKBALL ARENA yükleniyor" ("şimdi değil"); gerçek Kullanım Koşulları/Gizlilik metni (Play Store öncesi); sunucu (Hetzner) gelince e-posta doğrulama, şifre sıfırlama, sosyal girişler.
+
+**13. K-00 · Profesyonellik denetimi ve K görevleri** — 8 Ball Pool ile ekran ekran karşılaştırma; eski mor ekranlar (ödül penceresi, Günlük Hazine, Çark, Gizemli Kartlar, Görevler, Başarımlar, Gelen Kutusu, Altın Atış, Hediyeler, Profil) yeni tasarıma; VIP ve tebeşir gerçek etki; 780×360'ta Gizemli Kartlar düğmeleri.
+
+**14. Teknik sıra (Aşama 1)** — 1-10 bütçe kontrolleri (bellek, APK boyutu, açılış süresi) · 1-04 bütün metinler 14 dile · 1-05 CSS ayrı dosya · eski ekranlarda `inset` temizliği (WebView < 87).
+
+**15. Büyük aşamalar** (ayrıntı `YOL_HARITASI.md`) — 2. Giriş ve bulut kayıt (Hetzner) · 3. Ekonomi sunucuda · 4. Online 1'e 1 (fizik sonucu tek kaynaktan, bkz. 8T notu) · 5. Gelir (AdMob + Google Play ödeme) · 6. Play Store hazırlığı · 7. Kapalı test (12 kişi, 14 gün) · 8. Türkiye'de yumuşak çıkış · 9. Global.
 
 ### Tamamlanan görsel/video işleri (kayıt)
 - **G-05** yeni ana ekran ✅ surum-79/80 · **G-06** kart kenarları ✅ surum-81 · **G-07** kayarken tam renk ✅ surum-82.
@@ -676,15 +701,13 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Giriş paketi** (giriş + 12 pencere + yükleme ekranı, 14 görsel) ✅ surum-85 · **G-04** uygulama simgesi ✅ surum-85 · **Açılış yükleme ekranı** ✅ surum-87.
 
 ### Furkan'dan beklenen cevaplar
-- **surum-90 fizik hissi:** bant ayna mı ayrı 0.78/0.95 mi? Başlangıç ıstakasında 1 yansıma kalsın mı? Bant/açış canlılığı yeterli mi?
-- **10 Top masa görseli** (mesajda ek yoktu). Masalar ekranında da seçilebilsin mi?
-- **Yeni ıstaka görselleri** (şablonla) ve her birinin adı/fiyatı/özellikleri.
-- Telefonda kontrol: **simge** (ana ekran + uygulama listesi), **klavye açılınca** giriş alanları görünür mü, **10 Top** oynanışı, **fizik hissi**.
-- **10 Top giriş/ödül** (2.500/5.000) uygun mu? Push-out / 3 faul kuralı istenir mi?
-- **Özel falso arayüzü** için görsel (F-01).
-- **Görevler / Başarılar / Günlük Sandık / Özel Teklif** yeni ana ekranda nereye?
-- **Masalar satılık olsun mu?** (13 masanın hepsi bedava.) · **İki APK** üst üste kuruluyor; yan yana mı istenir?
-- **Eski mor ekranlar** için yeni görsel gelecek mi? · **Firebase** kullanılacak mı?
+- **surum-96/97 telefon denemesi:** Oluşturucu paleti rahat mı? Sakura Katana akıcı mı, ucu doğru mu?
+- **Sakura Katana yayında nasıl kazanılacak?** (çip fiyatı / sandık / turnuva / seviye ödülü) · Başka animasyonlu ıstaka var mı?
+- **AŞAMA 8T kararları (arkadaşla):** 8T-04 açılış kuralları, 8T-07 squirt (gerçekçilik mi kolaylık mı), 8T-05 referans vuruş videoları, 8T-09 gerçek ses kayıtları.
+- **Bekleyen 7 madde** için "başla" · yükleme ekranı için 8 toplu görsel.
+- **Antrenman kart görseli** (isteğe bağlı) · pencere animasyonları diğer ekranlara yayılsın mı?
+- **10 Top masa görseli** · F-01 falso arayüzü görseli · Görevler/Başarılar/Günlük Sandık'ın yeri · masalar satılık mı · iki APK yan yana mı · eski mor ekranlar için görsel · Firebase kullanılacak mı.
+- surum-92 fizik hissi (açışta daha az top girmesi) uygun mu? 10 Top giriş/ödül (2.500/5.000) uygun mu?
 
 ### Denetçinin eksikler listesi (surum-77 taraması)
 - **Sadece "yakında" mesajı veren düğmeler:** VIP, Arkadaşlar, Google/Apple/Facebook/X/Discord girişi, e-posta gönderimi (yayında), Lig'deki Arkadaş/Ülke/Dünya sekmeleri, Hesap bağla, yayında TL paketleri. → Sunucu (Hetzner) ve ödeme gelince çalışacak.
@@ -702,7 +725,8 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - surum-79…84 (2–3 Aralık) token tasarrufu için denetçisiz yapıldı; kontrol gerçek dokunuş testleri, fizik ölçüm testleri (`test_fizik`) ve ekran görüntüleriyle.
 - **surum-85** (giriş paketi): denetçi 2 tur — Dil↔Ses geri döngüsü ve Doğrula penceresinin sıfırlanması buldu, düzeltildi, ONAY. **surum-87** küçük iş, denetçisiz (testler + ekran görüntüsü). **surum-88** (10 Top): denetçi 2 tur — eski test, dokunarak seçimin nişanı bozması, mesaj hatası buldu, düzeltildi, ONAY. Her iş bitince denetçi kapatılır ve Furkan'a söylenir.
 - **surum-89** (bant yansıma): denetçi 2 tur — nişan önbelleğinde eski oyunun top nesnesi ve bant şeridinde başlayan çizgi buldu, düzeltildi, ONAY. **surum-90** (profesyonel fizik): denetçi 3000 rastgele atışla denedi (hız artışı, NaN, kaçan/takılan top 0), ONAY; notu üzerine çenede yan dönüş de azaltıldı.
-- K-00 ve büyük işlerde denetçi yeniden çalıştırılır.
+- **surum-91** küçük iş, denetçisiz. **surum-92**: denetçi — bot bant vuruşu ayna geometrisinde kalmış (%1 → %21 düzeltildi). **surum-93/94**: denetçi 2 ajan (kod + görsel) — takılı karartma, ses simgesi, kayıt sonrası ülke atlanması, ülke okları vb. düzeltildi. **surum-96**: 1 ajan, 6 bulgu (ikinci parmak, tutma alanı, büyüteç konumu, takılı sürükleme, geri yüklemede falso, ✕ onayı) düzeltildi. **surum-97**: 1 ajan, 4 bulgu (ad kısalması, Kullanılıyor çerçevesi, güç çubuğunda donan efekt, tuval durumu sızıntısı) düzeltildi.
+- K-00 ve büyük işlerde denetçi yeniden çalıştırılır. Token tasarrufu: denetçiden kısa rapor istenir (en fazla ~15 satır, sadece somut hata + satır + tek satır çözüm).
 
 ### Büyük plan (ayrıntı `docs/YOL_HARITASI.md`)
 - **0.** Kararlar (çoğu verildi) · **G.** Görsel paketi · **K.** Kalite ve profesyonellik
@@ -713,7 +737,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ### Her sürümde izlenen yol
 1. `git pull`; istenen iş yapılır (başka ayar bozulmaz).
-2. Testler: değişen kısmın testleri yerelde, tam takım CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
-3. Commit → push → CI → `surum-N`.
+2. Testler: değişen kısmın testleri ve tam takım (91 test, ~9 dk) yerelde, sonra CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
+3. Commit → push → CI → `surum-N` (N = CI çalıştırma sayısı; belge commit'lerinde `[skip ci]`, görünüş değiştiyse `[görünüş]`).
 4. Furkan'a: indirme bağlantısı (test + yayın APK), kısa değişiklik listesi.
 5. `PROJE_NOTLARI.md`, `YOL_HARITASI.md` ve `GOREV_HARITASI.md` güncellenir.
