@@ -27,6 +27,8 @@ def test_yayin_surumunde_test_seyleri_yok(browser):
         assert g.js("[window.BBA_DEV,TEST_UNLOCK,KEY]") == [False, False, 'bilardo_ustasi_v1_yayin']
         assert g.js("[save.coins,save.cash,save.gems]") == [1000, 5, 10], 'yayında test parası verildi'
         assert g.js("save.cues") == ['basic'], 'yayında ıstakalar açık'
+        # Efsanevi ıstaka yayında görünür ama kilitli
+        assert g.js("[ALL_CUES.some(c=>c.id==='lg_sakura'),save.cue]") == [True, 'basic']
         g.js("save.name='Yeni';save.pid=1;persist()")
         # 5 dokunuş kısayolu bir şey vermemeli
         g.js("show('menu')"); g.wait(200)

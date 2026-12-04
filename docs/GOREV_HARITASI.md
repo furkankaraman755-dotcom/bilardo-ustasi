@@ -523,6 +523,9 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 - Güç eğrisi doğrusal değil (düşük güçte hassas); bant geri tepmesi hıza bağlı (8 Ball Pool ölçümü).
 - 8'i erken/faulle/yanlış cebe sokma, grup seçimi, yanlış top önce, ıskalama, beyaz cebe, süre aşımı mevcut.
 
+## ✅ YAPILDI (surum-97, 04.12.2026 gece): EFSANEVİ ISTAKA — Sakura Katana (animasyonlu)
+- Ayrıntı: PROJE_NOTLARI "4 Aralık gece — surum-97". Kod: `EFS_CUES` (ALL_CUES temizliğinin arkası) + sona eklenen `EFS` betiği; test `test_efsanevi.py`.
+
 ## ✅ YAPILDI (surum-96, 04.12.2026): OLUŞTURUCU MODU — Antrenman → Oluşturucu Modu (masa düzenleyici)
 - Ayrıntı: PROJE_NOTLARI "4 Aralık — surum-96". Kod: sona eklenen `BLD` sarmalayıcısı; test `test_olusturucu.py`.
 

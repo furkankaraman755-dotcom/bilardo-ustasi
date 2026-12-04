@@ -1558,6 +1558,12 @@ const ULKE_CUES=ROOMS.map(r=>{const f=FLAGC[r.name]||['#333333','#cccccc'],W='#f
 ALL_CUES.push(...ULKE_CUES);
 /* 3 Aralık: Furkan "bütün ıstakaları sil, sadece Başlangıç kalsın". Listeden çıkarıldı; tanımlar (CUES, CHEST_CUES…) ödül/görev kodu bozulmasın diye duruyor. */
 {for(let i=ALL_CUES.length-1;i>=0;i--)if(ALL_CUES[i].id!=='basic')ALL_CUES.splice(i,1);}
+/* surum-97: EFSANEVİ koleksiyonu — Furkan'ın animasyonlu ıstakaları. Görsel: şeffaf WebP (kabza solda, uç tam sağ kenarda, şaft dikey ortada);
+   animasyon Canvas ile (sakuraFx, sona eklenen EFS betiği). Kayıt temizliğinden (save.cues süzgeci) önce listeye girmeli → burada. */
+const EFS_CUES=[{id:'lg_sakura',name:'Sakura Katana',cat:'efs',model:'legend',rar:3,st:[10,10,11,10],img:'sakura',sfx:'sakura',tipC:'#ff7ac8',shaft:'#1a0f14',butt:'#120a0e',ring:'#e8b86a',inlay:'#ff9ad0',glow:'#ff6fb5'}];
+CUE_IMG_SRC.sakura='a/f2bf60c62e8a.webp';CUE_IMG_AR.sakura=.125;
+{const im=new Image();im.src=CUE_IMG_SRC.sakura;CUE_IMG.sakura=im;const g=new Image();g.src='a/54fece512265.webp';CUE_IMG.sakura_glow=g;}
+ALL_CUES.push(...EFS_CUES);
 const LANDM={'Portekiz':'⚽','İtalya':'🏛️','Fransa':'🗼','Hollanda':'🌷','Brezilya':'🌴','Japonya':'🗻','Mısır':'🐫','İspanya':'🏟️','Almanya':'🏰','İngiltere':'💂','Rusya':'⛪','Kore':'🏯','Amerika':'🗽','Dubai':'🏙️','Monako':'🏎️','Las Vegas':'🎰','İstanbul':'🕌'};
 const SUBT={'Portekiz':'Futbol Ruhu'};
 const lighten=(h,k)=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(v+(255-v)*k);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;};
@@ -3878,7 +3884,7 @@ function loop(ts){
       else aimDraw+=d*(1-Math.pow(SMOOTHING,dt/16.7));
       aimDraw=Math.atan2(Math.sin(aimDraw),Math.cos(aimDraw));
     }
-    draw();drawTube(ts);drawCueLayer();syncPbar();if(pbShown&&!isAI(turn)&&cueById(save.cue).fx&&(ts|0)%2===0)drawPbar();
+    draw();drawTube(ts);drawCueLayer();syncPbar();if(pbShown&&!isAI(turn)&&(cueById(save.cue).fx||cueById(save.cue).sfx)&&(ts|0)%2===0)drawPbar();
     if(humanTurn()){const dg=((aimDraw*180/Math.PI)%360+360)%360,t=dg.toFixed(2)+'°';if(t!==lastDeg){lastDeg=t;const el=$('aimDeg');if(el)el.textContent=t;}}
   }
   requestAnimationFrame(loop);
@@ -7290,6 +7296,75 @@ $('mSolo').onclick=()=>{try{ensureAudio();}catch(_){}antr();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)endDrag(true);});addEventListener('blur',()=>endDrag(true));
 addEventListener('resize',()=>setTimeout(()=>{try{fit();}catch(_){}},180));
 window.BLD={on,okAt,near,rack:k=>k===9?rack(DIA,DIAP):rack(TRI,TRIP),clear:clearT,restore,exit:exitB,antr,state:()=>({grp,snap,drag:!!drag}),fit};
+})();
+</script>
+<style>
+/* ===== EFSANEVİ ıstakalar (surum-97) ===== */
+#cues .cr.sak:not(.eq){border-color:#ff7ac8!important;box-shadow:0 0 0 1px rgba(255,122,200,.35),0 0 16px rgba(255,90,170,.35)!important;background:linear-gradient(90deg,rgba(60,14,40,.92),rgba(20,8,24,.92))!important}
+#cues .cr.sak .cn{color:#ffd1ea!important;text-shadow:0 0 8px rgba(255,110,190,.6)}
+#cues .cr.sak .bars i.on{background:linear-gradient(180deg,#ffb3dc,#ff5fae)!important;box-shadow:0 0 4px rgba(255,95,174,.7)!important}
+#cues .cqTabs button[data-c="efs"]{color:#ffc2e2}
+</style>
+<script>
+/* ===== EFSANEVİ ıstakalar (surum-97): animasyon katmanı. Istaka görseli sabit şeffaf WebP; ışık şeridi parıltısı, kabza muhafazası (tsuba) atımı,
+   kristal ve uç ışığı, uç kıvılcımları, kiraz yaprakları her karede Canvas ile çizilir (ek dosya yok, 60 FPS). Fizik/nişan/vuruş koduna dokunmaz. */
+(function EFS(){
+for(const c of EFS_CUES)if(c.full)c.name=c.full; /* kısaltma yok: tam ad "Sakura Katana" */
+CUE_CY.sakura=.5; /* şaft çizgisi görselin tam ortasında (ışık şeritleri hesaba katılmasın) */
+const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+let G=null,GC=null;
+function sakuraFx(c,L,hh,t){ /* yerel koordinat: kabza x=-L, uç x=0, şaft y=0 */
+  const X=u=>-L*(1-u),A0=c.globalAlpha;
+  c.save();try{
+  /* 1) ışık şeritleri: nefes alan parlaklık + boyunca kayan parıltı */
+  const gl=CUE_IMG.sakura_glow;
+  if(gl&&gl.complete&&gl.naturalWidth){
+    if(!G){G=document.createElement('canvas');G.width=512;G.height=64;GC=G.getContext('2d');}
+    const p=(t*.45)%1.7-.35,cl=k=>Math.min(1,Math.max(0,k));
+    GC.globalCompositeOperation='source-over';GC.clearRect(0,0,512,64);GC.drawImage(gl,0,0,512,64);GC.globalCompositeOperation='source-in';
+    const lg=GC.createLinearGradient(0,0,512,0);lg.addColorStop(0,'rgba(255,240,250,0)');lg.addColorStop(cl(p-.16),'rgba(255,240,250,0)');lg.addColorStop(cl(p),'rgba(255,240,250,1)');lg.addColorStop(cl(p+.16),'rgba(255,240,250,0)');lg.addColorStop(1,'rgba(255,240,250,0)');
+    GC.fillStyle=lg;GC.fillRect(0,0,512,64);
+    c.globalCompositeOperation='lighter';c.globalAlpha=A0*.85;c.drawImage(G,-L,-hh/2,L,hh);
+    c.globalAlpha=A0*(.16+.12*Math.sin(t*2.2));c.drawImage(gl,-L,-hh/2,L,hh);}
+  c.globalCompositeOperation='lighter';
+  /* 2) kristal ışığı + tsuba atımı (3 sn'de bir altın-pembe halka) */
+  {const x=X(.303),r=hh*.3*(1+.12*Math.sin(t*3.1));c.globalAlpha=A0;const g=c.createRadialGradient(x,0,0,x,0,r);g.addColorStop(0,'rgba(255,150,215,.55)');g.addColorStop(1,'rgba(255,80,170,0)');c.fillStyle=g;c.beginPath();c.arc(x,0,r,0,7);c.fill();
+   const ph=(t%3)/3;if(ph<.32){const k=ph/.32,rr=hh*(.22+.42*k);c.globalAlpha=A0*(1-k);c.lineWidth=Math.max(.6,hh*.045*(1-k));c.strokeStyle='#ffd27a';c.beginPath();c.arc(X(.292),0,rr,0,7);c.stroke();
+     c.strokeStyle='rgba(255,120,200,.8)';c.lineWidth=Math.max(.5,hh*.025*(1-k));c.beginPath();c.arc(X(.292),0,rr*1.18,0,7);c.stroke();}}
+  /* 3) uç ışığı + kıvılcımlar */
+  {const x=X(.994),r=hh*.32*(.85+.15*Math.sin(t*5.3)+.05*Math.sin(t*17));c.globalAlpha=A0;const g=c.createRadialGradient(x,0,0,x,0,r);g.addColorStop(0,'rgba(255,235,248,.85)');g.addColorStop(.3,'rgba(255,120,200,.45)');g.addColorStop(1,'rgba(255,60,160,0)');c.fillStyle=g;c.beginPath();c.arc(x,0,r,0,7);c.fill();
+   for(let i=0;i<8;i++){const T=.9,q=t+i*.29,ph=(q%T)/T,sd=Math.floor(q/T)*13+i,a=(rnd(sd)-.5)*2.6,d=hh*(.06+.5*ph);
+     c.globalAlpha=A0*(1-ph);c.fillStyle=i%3?'#ffd0ec':'#fff4c8';c.beginPath();c.arc(x+Math.cos(a)*d,Math.sin(a)*d,Math.max(.5,hh*.028*(1-ph*.7)),0,7);c.fill();}}
+  /* 4) kiraz yaprakları: şaft boyunca süzülür */
+  c.globalCompositeOperation='source-over';
+  for(let i=0;i<9;i++){const T=2.6+(i%3)*.55,q=t+i*1.13,ph=(q%T)/T,sd=Math.floor(q/T)*7+i*31,u=.33+rnd(sd)*.6,v=(rnd(sd+3)-.5)*.8;
+    const x=X(u)+ph*hh*.7,y=(v+ph*.35)*hh+Math.sin(ph*6.3+i)*hh*.05,rot=ph*5+i;
+    c.globalAlpha=A0*Math.sin(ph*Math.PI)*.9;c.save();c.translate(x,y);c.rotate(rot);c.fillStyle='#ffb3d6';c.beginPath();c.ellipse(0,0,hh*.07,hh*.042,0,0,7);c.fill();
+    c.fillStyle='rgba(255,236,246,.85)';c.beginPath();c.ellipse(-hh*.02,-hh*.008,hh*.03,hh*.014,0,0,7);c.fill();c.restore();}
+  }finally{c.restore();c.globalAlpha=A0;}} /* hata olsa da tuval durumu sızmaz */
+window.sakuraFx=sakuraFx;
+/* drawCue sarmalayıcı: yalnızca sfx'li resimli ıstaka; diğer tüm ıstakalar eski yoldan */
+{const _dc=drawCue;drawCue=function(c,x1,y1,x2,y2,cueD,w){
+  if(cueD&&cueD.sfx==='sakura'){const im=CUE_IMG[cueD.img];if(im&&im.complete&&im.naturalWidth){
+    const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1),hh=L*CUE_IMG_AR[cueD.img];
+    c.save();c.translate(x1,y1);c.rotate(a);c.scale(-1,1);c.drawImage(im,-L,-hh/2,L,hh);try{sakuraFx(c,L,hh,performance.now()/1000);}catch(_){}c.restore();return;}}
+  return _dc.apply(this,arguments);};}
+/* İstaka ekranı: Efsanevi sekmesi + koleksiyon kartı; satırlar canlı çizilir */
+try{CQ_GROUPS.push(['efs','Efsanevi','🌸']);}catch(_){}
+{const tb=$('cueTabs'),own=tb&&tb.querySelector('[data-c="own"]');if(tb&&own&&!tb.querySelector('[data-c="efs"]')){const b=document.createElement('button');b.dataset.c='efs';b.innerHTML='Efsanevi<em></em>';tb.insertBefore(b,own);b.onclick=()=>{cueTab='efs';renderCues();};}}
+{const _rc=renderCues;renderCues=function(){own();const r=_rc.apply(this,arguments);
+  try{for(const cv of document.querySelectorAll('#cueList canvas.cqStd')){if(cv._cue&&cv._cue.sfx){cv.classList.add('fxCv');const row=cv.closest('.cr');if(row){row.classList.add('sak');const lv=row.querySelector('.cqLv');if(lv)lv.innerHTML='<b>Efsanevi Koleksiyon</b>';if(!save.cues.includes(cv._cue.id)){const b=row.querySelector('.ca button');if(b){b.textContent='🔒 Yakında';b.disabled=true;}}}}}
+    if(cueTab==='efs'){const box=$('cueList');if(box&&!box.querySelector('.cqTip'))box.insertAdjacentHTML('afterbegin','<div class="stats cqTip">Efsanevi ıstakalar: canlı ışık, kıvılcım ve yaprak efektli özel koleksiyon.</div>');}
+    if(!cqFxRaf)cqFxRaf=requestAnimationFrame(cqFxLoop);}catch(_){}
+  return r;};}
+/* önizleme penceresinde de canlı */
+{let pr=0;const _op=openPreview;openPreview=function(it,k){const r=_op.apply(this,arguments);cancelAnimationFrame(pr);
+  try{if(k==='cues'&&it&&it.cat==='efs'){const e=$('pvst');e.textContent=e.textContent.replace(/^Standart/,'Efsanevi');if(!save.cues.includes(it.id)){const b=$('pvbtn');b.textContent='🔒 Yakında';b.disabled=true;}}}catch(_){}
+  if(k==='cues'&&it&&it.sfx){const qc=$('pvcue');const f=()=>{if($('pvm').style.display!=='flex'||!qc._cue||!qc._cue.sfx)return;try{cueStdPaint(qc);}catch(_){}pr=requestAnimationFrame(f);};pr=requestAnimationFrame(f);}
+  return r;};}
+/* test sürümünde ücretsiz, İstakalarım'da hazır (eski test kayıtlarına da eklenir). Yayın sürümünde kilitli: nasıl kazanılacağına Furkan karar verecek. */
+function own(){try{if(TEST_UNLOCK&&Array.isArray(save.cues)){let ch=0;save.cl=save.cl||{};for(const c of EFS_CUES){if(!save.cues.includes(c.id)){save.cues.push(c.id);ch=1;}if(!save.cl[c.id]){save.cl[c.id]={lv:1,pc:0};ch=1;}}if(ch)persist();}}catch(_){}}
+own();
 })();
 </script>
 </body>

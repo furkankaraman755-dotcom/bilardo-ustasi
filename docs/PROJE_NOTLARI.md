@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 4 Aralık 2026 · Son sürüm: **surum-96** (Antrenman → Oluşturucu Modu: masa düzenleyici) · Sıradaki: **Furkan surum-96'i telefonda dener**; sonra bayrağı profilde göstermek / diğer pencereler → **10 Top masa görseli** → **yeni ıstakalar** → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
+Son güncelleme: 4 Aralık 2026 (gece) · Son sürüm: **surum-97** (Efsanevi koleksiyonu: Sakura Katana animasyonlu ıstaka) · Sıradaki: **Furkan surum-97'yi telefonda dener**; bekleyen 7 madde (GOREV_HARITASI) → **10 Top masa görseli** → **yeni ıstakalar** (aynı Efsanevi yolu) → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -137,6 +137,7 @@ Son güncelleme: 4 Aralık 2026 · Son sürüm: **surum-96** (Antrenman → Olu�
 ### Istakalar (surum-87)
 - Furkan: "bütün ıstakaları sil, sadece Başlangıç kalsın, görevlere/ödüllere dokunma". `ALL_CUES` (listeler, seçim, ıstaka ekranı) içinde sadece `basic` var. Kayıtta `save.cues` yeni listeye süzülür, `save.cue='basic'`.
 - Tanım dizileri (`CUES`, `CHEST_CUES`, `BOX_CUES`, `EVENT_CUES`, `ULKE_CUES`) **silinmedi**: sandık/kutu/ülke rozeti/turnuva kodu bunları kullanıyor. **Bilinen yan etki:** bu ödüller hâlâ eski bir ıstaka parçası gösterebilir (oyuncu kullanamaz, sonraki açılışta listeden düşer); ülke rozeti mesajı "… İstakası kazandın" der. Yeni ıstakalar gelince ödüller yeni ıstakalara bağlanacak.
+- **surum-97: Efsanevi koleksiyonu** (`cat:'efs'`, `model:'legend'` → "Efsanevi" etiketi; İstakalar'da "Efsanevi" sekmesi + Koleksiyonlar kartı 🌸). `EFS_CUES` listesi `ALL_CUES` temizliğinin hemen arkasında (kayıt süzgecinden önce girmeli, yoksa `save.cues`'tan düşer). Resim `CUE_IMG_SRC/AR`, canlı efekt `sfx:'sakura'` → sona eklenen `EFS` betiğindeki `drawCue` sarmalayıcısı + `sakuraFx`. Test sürümünde açık (`own()`, yalnız `TEST_UNLOCK`); yayın sürümünde listede görünür ama kilitli ("🔒 Yakında") — nasıl kazanılacağına Furkan karar verecek.
 - Yeni ıstaka eklemek: `ALL_CUES`'a girmesi yeter; `cueStdDraw` Ejder ölçüsüne (kabza solda, uç sağda) kendiliğinden oturtur.
 
 ### 10 Top — TEN10 (surum-88)
@@ -162,7 +163,7 @@ Son güncelleme: 4 Aralık 2026 · Son sürüm: **surum-96** (Antrenman → Olu�
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **88 test**)
+### Testler (`tests/`, pytest + Playwright, **91 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -522,6 +523,15 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Test: `test_olusturucu.py` 4 test (menü/panel, diz-temizle-ekle-sürükle-cep, atış-palete dönüş-geri yükle-beyaz, çıkış ve diğer modlar etkilenmiyor). Toplam 88.
 - Not: CI run 95 başka sohbetin belge commit'ine gitti (surum-95 = surum-94 ile aynı oyun); bu iş **surum-96** olarak çıktı. Belge commit'lerine `[skip ci]` konmalı.
 ---
+### 4 Aralık gece — surum-97 (Efsanevi koleksiyonu: Sakura Katana)
+- Furkan: 3 sn'lik animasyon videosu (640×360, 10 fps) + yüksek çözünürlüklü görsel (2048×1143) verdi: tek ıstaka (pembe kiraz çiçekli katana). Video düşük çözünürlüklü olduğu için kare kare sprite yerine **yüksek çözünürlüklü görsel + Canvas animasyon** seçildi.
+- **Görsel işleme** (`/tmp/s/sak.py` yöntemi): arka plan (vinyet) üst/alt bantların sütun medyanından kestirildi; ıstaka gövdesi ölçülmüş çokgen + tsuba renk maskesiyle tam opak; ışık şeritleri/yapraklar "arka planı çıkar" (en düşük alfa) ile yarı saydam. Kırpma: kabza sol kenar, **uç tam sağ kenar**, şaft dikey ortada → 1024×128 WebP (`a/f2bf60c62e8a.webp`, 57 KB) + yalnız ışık şeritleri katmanı (`a/54fece512265.webp`, 41 KB). `CUE_IMG_AR.sakura=.125`, `CUE_CY.sakura=.5`.
+- **Animasyon** (`sakuraFx`, her karede, ek dosya yok): ışık şeritlerinde kayan parıltı + nefes; kristal ışığı; 3 sn'de bir tsuba'dan altın-pembe halka; uç ışığı + 8 kıvılcım; 9 süzülen kiraz yaprağı. Liste satırı (`fxCv`), önizleme penceresi ve masada canlı; ıstaka seç penceresinde sabit.
+- **Masada:** resimli ıstaka yolu aynen: uç (x1,y1) = beyaz topun temas noktası, geri çekme/vuruş/takip animasyonu ve sönme (globalAlpha) mevcut sistemden. Fizik, nişan, vuruş koduna dokunulmadı; ıstakanın kendi statüleri (Güç 10 · Hedef Alma 10 · Falso 11 · Süre 10, en fazla 13) diğer ıstakalar gibi `cueEff` ile etkiler.
+- Denetçi (1 ajan): ad kısalıyordu ("Sakura"), "Kullanılıyor" çerçevesi örtülüyordu, güç çubuğunda efekt donuyordu, hata durumunda tuval durumu sızabilirdi, seviye satırı parça istiyordu → düzeltildi. Ödül sandıklarına karışmadığı doğrulandı.
+- Test: `test_efsanevi.py` 3 test (koleksiyon/sekme/etiket/statü/seçim/kayıt, görsel şeffaflık + uç hizası, çizim hızı < 4 ms). Toplam 91.
+---
+
 ## BÖLÜM 4 — Oyunun içeriği (surum-90 itibarıyla)
 - **Açılış:** her açılışta yükleme ekranı → giriş ekranı (giriş yoksa) ya da ana menü.
 - **Giriş:** Giriş Yap, Üye Ol (+ Kullanım Koşulları), Misafir, Diğer Seçenekler (Facebook/X/Discord), Google, Apple; dil ve ses düğmeleri. Sunucu gerektirenler (sosyal giriş, e-posta doğrulama, şifre sıfırlama) yayında "sunucu kurulunca açılacak" der; test APK'sında e-posta akışı "TEST:" kodla gösterilir.

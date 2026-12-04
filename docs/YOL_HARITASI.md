@@ -298,4 +298,5 @@ Kozmetik dondurma burada kalkar.
 - 4 Aralık 2026 · **surum-93**: Giriş pencereleri — görselsiz kare kalktı (ön yükleme), açılış/geçiş/kapanış animasyonları, basma parlaması. Sırada: aynı sistem diğer pencerelere (onay bekliyor).
 - 4 Aralık 2026 gece · **surum-94**: Giriş ekranı sabit salon + kodla çizilen düğme/paneller, yeni yükleme ekranı, ülke seçimi (kayıttan sonra bir kez). Sırada: bayrağı profilde göstermek.
 - 4 Aralık 2026 · **surum-96**: Antrenman penceresi + Oluşturucu Modu (serbest masa düzenleyici: palet, üçgen/elmas diz, sürükle-büyüteç, dizilimi geri yükle). Sırada: Furkan dener; bekleyen 7 madde (GOREV_HARITASI).
+- 4 Aralık 2026 gece · **surum-97**: Efsanevi ıstaka koleksiyonu + Sakura Katana (şeffaf WebP + Canvas ışık/kıvılcım/yaprak animasyonu, masada aktif). Sırada: Furkan dener; yeni ıstaka görselleri gelince aynı yolla eklenir.
 - **Sıradaki (3 Aralık akşamı):** 10 Top masa görseli (Furkan) → yeni ıstakalar (Furkan üretecek; ödüller bağlanacak) → F-01 özel falso arayüzü → ana ekrandan düşenlerin yeri → fizik his ayarı → Snooker / 3 Bant → K-00. Ayrıntı: PROJE_NOTLARI Bölüm 7.
