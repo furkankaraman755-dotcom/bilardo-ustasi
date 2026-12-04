@@ -651,7 +651,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
-**⏸ BEKLEYEN NOTLAR (05.12 00:23, "başlama"):** **Not 1** — 8 Top kuralları surum-97'deki gibi geri (8T-01 bant faulü ve 8T-02 masadan çıkan top iptal). **Not 2** — ana ekranda isim yanında bayrak (+ ülkesi olmayan eski oyuncuya tahmin edilen ülke); yama hazır: `docs/bekleyen_yamalar/not2_ana_ekran_bayrak.patch`. Ayrıntı GOREV_HARITASI → BEKLEYEN NOTLAR. "Başla" denmeden yapılmaz.
+**⏸ BEKLEYEN NOTLAR (05.12 00:23, "başlama"):** **Not 1** — 8 Top kuralları surum-97'deki gibi geri, hepsi (8T-01 bant faulü, 8T-02 masadan çıkan top, açılışta 8'in geri konması). + **Arkadaşın notu:** cep otomatik seçilmesin (nişan yönüne göre seçiliyor), oyuncu cebe dokunarak kendisi seçsin. **Not 2** — ana ekranda isim yanında bayrak (+ ülkesi olmayan eski oyuncuya tahmin edilen ülke); yama hazır: `docs/bekleyen_yamalar/not2_ana_ekran_bayrak.patch`. Ayrıntı GOREV_HARITASI → BEKLEYEN NOTLAR. "Başla" denmeden yapılmaz.
 
 **Durum (4 Aralık 2026, 23:59):** son sürüm **surum-98** (bekleyen 7 maddeden 6'sı + 8T-01/02/03). Testler 100/100.
 
