@@ -476,6 +476,13 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Furkan'ın 6 maddesi: hayalet top, hedef çizgisi her temasta (açılışta 3 numaraya ince vuruşta çıkmıyordu — sebep: çizgi hedefin kenarından başlayıp bitişik topta boy 0 kalıyordu), boy 4 çap × cos(kesme), beyaz sekme ≤3 çap, büyük gösterge şeffaf, falso paneli küçük. Fizik değişmedi.
 - "Koyu gri daire" kodda bulunamadı; en olası beyaz top çevresindeki halkalar şeffaf yapıldı. Telefonda hâlâ görünürse: Android Geliştirici seçenekleri → "Dokunmaları göster" olabilir (oyun dışı) → Furkan ekran görüntüsü atacak.
 - Test: `tests/test_nisan8bp.py` (2). Toplam 77. Küçük iş, denetçisiz (testler + ekran görüntüsü).
+
+### 4 Aralık — 8 Ball Pool videosu ölçümü (Furkan'ın 101 sn maç kaydı, 2400×1080)
+- **Oranlar neredeyse aynı:** top çapı / oyun alanı boyu 8BP %2,98 · bizde %3,09. Köşe cep deliği 8BP 2,13D · bizde 2,10D; orta cep 1,67D · bizde 1,66D. Masa ekranın 8BP'de %60,8×%67,6'sı · bizde (800×360) %60,7×%67,5. Top telefonda 8BP 43,5 px · bizde 45 px. → Top boyutu değişmesin.
+- **Yuvarlanma yavaşlaması:** 8BP ~1,5 çap/sn² · bizde ~3,2 çap/sn² (toplar bizde ~2 kat çabuk duruyor). Furkan'a söylendi, karar bekliyor.
+- **Nişan:** 8BP basit ıstakada hedef çizgisi tam vuruşta ~2 çap (ıstakanın Aim özelliğiyle uzar), beyaz sekme ~1 çap; çizgi ve hayalet top beyaz + koyu kenarlı. Beyaz topun üstünde falso noktası (kırmızı nokta) görünüyor. Furkan nişanda 0,5–1,5°/0,1 sn ince, ~230°/sn hızlı dönüş yapıyor; tekerlek kullanmıyor.
+- **Ses:** müzik/konuşma yok, olaylar arası tam sessizlik. Sesler: giriş parıltısı (~5,5 kHz), vuruş/top tıkı (~740 Hz), sıra değişimi zili (788 Hz, 0,3 sn, aynı ses), faul sesi (588 Hz), cebe düşüş/oluk yuvarlanması (110–260 Hz uğultu).
+- **Arayüz:** düşen toplar sağdaki oluğa yuvarlanıyor; alt ortada bildirim şeridi ("Top elinde", "Sıra sende."); grup atanınca masada büyük yazı ("Düz renkli toplar senin!"); rakibin topu elindeyken beyaz yarı saydam.
 ---
 
 ## BÖLÜM 4 — Oyunun içeriği (surum-90 itibarıyla)
