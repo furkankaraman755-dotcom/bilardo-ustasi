@@ -76,9 +76,9 @@ def test_ulke_secimi_yeni_oyuncuda_bir_kez(game):
     g.js("LOGIN8.open('misafir')"); g.wait(600)
     g.js("[...document.querySelectorAll('#login .l8m .l8pz .l8h')].find(x=>!/Kapat|Ses|Dil/.test(x.getAttribute('aria-label'))).click()"); g.wait(700)
     r = g.js("""(()=>({cur:LOGIN8.state().cur,sel:(document.querySelector('#login .l8list .l8row.l8sel')||{}).dataset,n:document.querySelectorAll('#login .l8list .l8row').length,
-      guess:BBA_ULKE.guess(),back:bbaBack()}))()""")
+      guess:BBA_ULKE.guess()}))()""")
     assert r['cur'] == 'ulke' and r['n'] > 200 and r['sel'] and r['sel']['c'] == r['guess'], r
-    assert g.js("LOGIN8.state().cur") == 'ulke'      # geri tuşu ülke seçimini atlatmaz
+    assert g.js("LOGIN8.state().cur") == 'ulke'      # (surum-98: geri tuşu = ✕ → tahminle devam; test_bayrak7)
     g.page.fill('#l8uq', 'jap'); g.wait(200)
     names = g.js("[...document.querySelectorAll('#login .l8list .l8row')].map(r=>r.dataset.c)")
     assert 'JP' in names and len(names) < 6, names

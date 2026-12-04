@@ -45,7 +45,8 @@ def test_misafir_dil_ve_ses(game):
     g.js("save.pid=0;save.name='';persist();show('login')"); g.wait(300)
     # dil: İngilizce seç → Dil Güncellendi → ana ekran İngilizce
     l8(g, 'Dil'); g.js("document.querySelector('#login .l8row[data-l=en]').click()"); g.wait(100)
-    assert g.js("document.querySelector('#login .l8m .l8ttl').textContent") == 'English'
+    assert g.js("document.querySelector('#login .l8m .l8ttl').textContent") == 'DİL SEÇ'   # surum-98: başlık hep DİL SEÇ; seçili satır işaretli
+    assert g.js("document.querySelector('#login .l8row.l8sel').dataset.l") == 'en'
     l8(g, 'ONAYLA')
     assert 'LANGUAGE UPDATED' in g.js("document.querySelector('#login .l8m').textContent")
     l8(g, 'OK'); assert g.js("LOGIN8.state().cur") == 'main'
