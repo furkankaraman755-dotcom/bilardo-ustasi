@@ -300,4 +300,5 @@ Kozmetik dondurma burada kalkar.
 - 4 Aralık 2026 · **surum-96**: Antrenman penceresi + Oluşturucu Modu (serbest masa düzenleyici: palet, üçgen/elmas diz, sürükle-büyüteç, dizilimi geri yükle). Sırada: Furkan dener; bekleyen 7 madde (GOREV_HARITASI).
 - 4 Aralık 2026 gece · **surum-97**: Efsanevi ıstaka koleksiyonu + Sakura Katana (şeffaf WebP + Canvas ışık/kıvılcım/yaprak animasyonu, masada aktif). Sırada: Furkan dener; yeni ıstaka görselleri gelince aynı yolla eklenir.
 - 4 Aralık 2026 gece · **surum-98**: bekleyen 7 madde (bayrak profil/maç/sıralama, profilden ülke değiştirme 30 gün, 110 px satırlar, DİL SEÇ, ülke ✕, ÜYE OL, doğrula) + 8T-01 bant faulü, 8T-02 masadan çıkan top, 8T-03 kural testleri.
-- **Sıradaki (4 Aralık 23:59):** Furkan surum-98'i dener → 8 toplu yükleme görseli (Furkan) → **AŞAMA 8T devamı** (8T-04 arkadaşın kararı …) → Sakura kazanılma yolu → 10 Top masa görseli → F-01.
+- 5 Aralık 2026 · **surum-99**: 8 Top kuralları surum-97'ye birebir geri (Furkan), 8 Top'ta cebi oyuncu seçer + 1 kez değiştirme (arkadaşın notu), ana ekranda bayrak.
+- **Sıradaki (5 Aralık):** Furkan surum-99'u dener → 8 toplu yükleme görseli → 8T devamı yalnız arkadaşın/Furkan'ın açık isteğiyle → Sakura kazanılma yolu → 10 Top masa görseli → F-01.

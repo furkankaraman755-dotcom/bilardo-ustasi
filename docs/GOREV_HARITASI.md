@@ -491,9 +491,9 @@ Furkan'ın kararı (04.12): **öncelik fizik ve gerçek bilardo hissi.** 8 Top b
 Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sürümü arkadaş telefonda dener.
 
 ### Kritik (kural hataları)
-**8T-01 · "Temastan sonra bant" faulü yok** · K · ✅ surum-98
+**8T-01 · "Temastan sonra bant" faulü yok** · K · ⛔ surum-98'de yapıldı, surum-99'da Furkan'ın isteğiyle geri alındı
 - Yasal ilk temastan sonra hiçbir top cebe girmez ve hiçbir top (beyaz dahil) banda değmezse faul olmalı (WPA ve 8 Ball Pool'da var). `endShot`'ta yok; `b.cush` sayacı zaten tutuluyor.
-**8T-02 · Masadan çıkan top "cebe girdi" sayılıyor** · K · ✅ surum-98
+**8T-02 · Masadan çıkan top "cebe girdi" sayılıyor** · K · ⛔ surum-98'de yapıldı, surum-99'da Furkan'ın isteğiyle geri alındı
 - `railStep` −2 dönünce `pot(b)` çağrılıyor → `shotPotted`'a giriyor. Doğrusu: renkli top masadan çıkarsa faul + top yerine konur; beyaz çıkarsa faul (beyaz top elde). Grup seçimi/8 numara bundan etkilenmemeli.
 **8T-03 · Kural testleri** · O · ✅ surum-98 (`test_kurallar8.py`)
 - Şu an `test_kurallar.py`'de sadece 3 genel test var. `endShot` için her durum ayrı test: açılış, açık masa, grup seçimi, yanlış top önce, ıskalama, beyaz cebe, 8'i erken/faulle/yanlış cebe sokma, bant kuralı, süre aşımı, 8T-01, 8T-02.
@@ -542,19 +542,20 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 - Ayrıntı: PROJE_NOTLARI "4 Aralık — surum-94". Kaynak görseller sıkıştırıldı: salon `a/f40a38e544c9.webp`, yükleme `a/ad73da01daa0.webp`.
 - **Açık kalanlar (Furkan'a söylendi):** ülke bayrağının profilde/maçta/sıralamada gösterilmesi + profilden 30 günde bir değiştirme (veri hazır: save.country, save.countryT, BBA_ULKE.canChange); aynı animasyon/çizim sistemi diğer pencerelere.
 
-## ⏸ BEKLEYEN NOTLAR (05.12.2026 00:23 — Furkan: "not al, başlama"; "başla" denmeden yapılmaz)
+## ✅ YAPILDI surum-99 — NOTLAR (05.12.2026 00:23, Furkan 00:32'de "başla" dedi)
 - **Not 1 · 8 Top kuralını eski hâline getir:** surum-98'deki 8T-01 (temastan sonra bant faulü) ve 8T-02 (masadan çıkan top faul + geri konur) iptal; 8 Top kuralları surum-97'deki gibi olacak. Geri alınacak yerler: `railHit8`/`shotOff` değişkenleri, `cush()` içindeki bayrak, `physStep`'te `offRule8()/offBall()` (eski: `else if(pk===-2)pot(b);`), `offRule8/offBall/spotFree/respotOff` fonksiyonları, `endShot`'taki `cueOff/objOff/railHit8` satırları ve `if(scratch||cueOff)`; `tests/test_kurallar8.py` kaldırılır ya da eski kurala göre düzeltilir (`endShot` durum testleri işe yarar, korunabilir). **Furkan (00:29): "daha önceki sürümde nasıl ise öyle olacak"** → açılışta 8'in geri konması (spotFree yerine eski `freeSpot`) dahil her şey surum-97'deki gibi.
   - **Arkadaşın notu (Not 1'e ek):** cep seçimi otomatik olmasın. Şu an ıstaka hangi yöne bakıyorsa oyun o cebi kendisi seçiyor (`callRule()` açıkken `!callManual` → nişan yönüne en yakın cep `callPk`'ya yazılıyor: index.html ~3716 ve ~3795; 8 Top "Tüm Toplar Cep Seç" odaları ve 10 Top). İstenen: oyuncu cebi **kendisi** seçsin (cebe dokunarak); seçmeden vurursa "Önce cebi seç" uyarısı (2716'daki mevcut kontrol). Yapay zekâ kendi seçimini yapmaya devam eder. Başlarken Furkan'a sorulacak: 8 numarada da (normal 8 Top odalarında) cep seçimi istenecek mi?
-- **Not 2 · Ana ekranda bayrak:** ana menüde (MENU7) isim yanında bayrak; kayıtta ülke yoksa (eski oyuncu, ör. "Misafir9946") telefondan tahmin edilen ülke profil/maç/sıralamada da kullanılır. Hazır yama: `docs/bekleyen_yamalar/not2_ana_ekran_bayrak.patch` (`git apply` ile; test `test_ana_ekranda_bayrak` dahil). Yapılmadı, kodda yok.
+- **Not 2 · Ana ekranda bayrak:** ana menüde (MENU7) isim yanında bayrak; kayıtta ülke yoksa (eski oyuncu, ör. "Misafir9946") telefondan tahmin edilen ülke profil/maç/sıralamada da kullanılır. ✅ surum-99.
 
 ## Sıradaki görev — NEREDE KALDIK (04.12.2026, 23:59)
-- **Son sürüm:** surum-98 (bekleyen 7 maddeden 6'sı + 8T-01/02/03). Önceki: surum-97 (Sakura Katana), surum-96 (Oluşturucu Modu). Testler 100/100.
+- **Son sürüm:** surum-99 (8 Top kuralları surum-97'ye geri + cebi oyuncu seçer, 1 kez değişir + ana ekranda bayrak). Önceki: surum-98 (7 madde). Testler 99/99.
 - **Önce:** Furkan surum-96 ve surum-97'yi telefonda dener (Oluşturucu paleti, Sakura animasyonu ve uç hizası).
-- **Sıra (TEK SIRA):** ⏸ Önce yukarıdaki **BEKLEYEN NOTLAR** (Not 1, Not 2) — Furkan "başla" deyince. Sonra: 0) Furkan surum-98'i telefonda dener · 1) 7 madde-2: 8 toplu yükleme görseli (Furkan gönderince) · 2) **AŞAMA 8T devamı** (8T-04 arkadaşın kararıyla → 8T-05 referans vuruşlar → 8T-06…10) · 3) Sakura'nın yayında kazanılma yolu + yeni Efsanevi ıstakalar (Furkan isterse) · 4) 10 Top masa görseli · 5) F-01 falso arayüzü · 6) ana ekrandan düşenlerin yeri · 7) pencere animasyonları diğer ekranlara · sonra K-00, 1-10/1-04/1-05, büyük aşamalar.
+- **Sıra (TEK SIRA):** 0) Furkan surum-99'u telefonda dener (cep seçimi, bayraklar) · 1) 7 madde-2: 8 toplu yükleme görseli (Furkan gönderince) · 2) **AŞAMA 8T devamı — sadece arkadaşın/Furkan'ın açık isteğiyle** (8T-01/02 geri alındı; kural değişikliği sormadan yapılmaz) · 3) Sakura'nın yayında kazanılma yolu + yeni Efsanevi ıstakalar (Furkan isterse) · 4) 10 Top masa görseli · 5) F-01 falso arayüzü · 6) ana ekrandan düşenlerin yeri · 7) pencere animasyonları diğer ekranlara · sonra K-00, 1-10/1-04/1-05, büyük aşamalar.
 - **Furkan'dan beklenen:** telefon denemesi, Sakura'nın kazanılma yolu, 8T kararları (arkadaş), 7 madde için "başla", yükleme ekranı için 8 toplu görsel, 10 Top masa görseli, F-01 görseli. Ayrıntı: PROJE_NOTLARI Bölüm 7.
 - **Sunucu kararı (26.11.2026):** Hetzner. Firebase sonra konuşulacak.
 
 ## Değişiklik günlüğü
+- 05.12.2026 — surum-99: 8 Top kuralları surum-97'ye birebir geri (8T-01/02 iptal), 8 Top'ta cebi oyuncu seçer (1 kez değiştirme), ana ekranda bayrak.
 - 04.12.2026 23:59 — surum-98: bekleyen 7 madde (bayrak profil/maç/sıralama + 30 günde bir değiştirme, 110 px satırlar, DİL SEÇ, ülke ✕, ÜYE OL, doğrula) + 8T-01/02/03. 7 madde-2 görsel bekliyor.
 - 04.12.2026 23:15 — Not defterleri baştan güncellendi (PROJE_NOTLARI Bölüm 4–7, "nerede kaldık").
 - 04.12.2026 gece — surum-97: Efsanevi koleksiyonu + Sakura Katana (şeffaf WebP + Canvas animasyon; test APK'da açık, yayında kilitli).

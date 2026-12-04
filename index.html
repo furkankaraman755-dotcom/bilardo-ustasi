@@ -2429,7 +2429,7 @@ const LABEL={solid:'Düz',stripe:'Çizgili'};
 
 let balls=[],cue,aim=0,power=0,spinX=0,spinY=0,shotSpin=null,moving=false,over=false,goDone=false; // goDone: bu oyunun sonucu yazıldı (gameOver bir kez)
 let turn=0,groups=[null,null],ballInHand=false,shots=0,mode='ai',diff='mid',NAMES=['Sen','Rakip'];
-let aiShowAim=false,firstHit=null,shotPotted=[],railHit8=false,shotOff=[],shotCtx=null,dragCue=false,aiming=false,sndCount=0,aiBusy=false,aiTimer=null;
+let aiShowAim=false,firstHit=null,shotPotted=[],shotCtx=null,dragCue=false,aiming=false,sndCount=0,aiBusy=false,aiTimer=null;
 const isAI=p=>mode==='ai'&&p===1;
 const G=()=>gopt.game||'8';
 let tLeft=0,tMax=0,luckyPr=[];
@@ -2558,10 +2558,10 @@ function startGame(m,d,o){
   NAMES=mode==='ai'?[save.name||'Sen',OPP.name]:mode==='solo'?[save.name||'Sen','—']:['Oyuncu 1','Oyuncu 2'];
   show('game');newGame();
 }
-let MS={bank:0,blackBank:0,run:0,maxRun:0},callPk=null,callManual=false;
+let MS={bank:0,blackBank:0,run:0,maxRun:0},callPk=null,callManual=false,callChg=0; /* surum-99: 8 Top'ta cep elle seçilir, 1 kez değiştirilebilir */
 const callRule=()=>G()==='10'||G()==='8'&&gopt.room&&gopt.room.rule==='call_all'; /* 10 Top: her atışta cep seçilir */
 function newGame(){
-  MS={bank:0,blackBank:0,run:0,maxRun:0};callPk=null;callManual=false;goDone=false;
+  MS={bank:0,blackBank:0,run:0,maxRun:0};callPk=null;callManual=false;callChg=0;goDone=false;
   clearTimeout(aiTimer);aiBusy=false;aiShowAim=false;
   balls=[];
   cue={id:0,x:TW*0.25,y:TH/2,vx:0,vy:0,pot:false};balls.push(cue);
@@ -2610,7 +2610,7 @@ let potOrder=[];
 // falso: yan falso bant dönüşünü, üst/alt falso ilk çarpışmadan sonrasını etkiler
 let inDir=null;
 function side(b){inDir=Math.abs(b.wz||0)>.05?{x:b.vx,y:b.vy}:null;}
-function cush(b){b.cush=(b.cush||0)+1;if(firstHit!==null)railHit8=true;} /* 8T-01: temastan sonra bant */
+function cush(b){b.cush=(b.cush||0)+1;}
 function sideKick(b,nx,ny){if(_bbaSim)b.cush=(b.cush||0)+1;else cush(b);
   if(!inDir)return;const sp=Math.hypot(inDir.x,inDir.y);if(sp<.05)return;
   let rx=-inDir.y/sp,ry=inDir.x/sp;const k=Math.max(-sp*.45,Math.min(sp*.45,b.wz*.5));
@@ -2673,7 +2673,7 @@ function physStep(f){
     b.x+=b.vx*f;b.y+=b.vy*f;rollBall(b,b.wx*f,b.wy*f);if(b.wz)rotBall(b,0,0,1,b.wz*f/R*.6);}
   for(const b of balls){
     if(b.pot)continue;
-    const pk=railStep(b,f);if(pk>=0){b.pk=pk;pot(b);}else if(pk===-2){if(offRule8())offBall(b);else pot(b);} /* 8T-02: 8 Top'ta masadan çıkan top cebe sayılmaz */
+    const pk=railStep(b,f);if(pk>=0){b.pk=pk;pot(b);}else if(pk===-2)pot(b);
   }
   // top-top çarpışması: kümelerde (açış, yapışık toplar) iç içe geçme kalmasın diye 3 geçişe kadar çözülür
   for(let pass=0;pass<10;pass++){let hit=false; /* surum-81: 8-12 geçiş → şok dalgası üçgenin içine yayılır */
@@ -2726,8 +2726,8 @@ function shoot(){
   $('spinBig').style.display='none';
   const g=groups[turn];
   const lowB=balls.filter(b=>!b.pot&&b.id).sort((a,b)=>a.id-b.id)[0];
-  shotCtx={g,cleared:g?remaining(g)===0:false,isBreak:shots===0,low:lowB?lowB.id:0,call:callRule()&&shots>0?callPk:null};callPk=null;callManual=false;
-  firstHit=null;shotPotted=[];railHit8=false;shotOff=[];ballInHand=false;moving=true;shots++;aiShowAim=false;for(const b of balls)b.cush=0;
+  shotCtx={g,cleared:g?remaining(g)===0:false,isBreak:shots===0,low:lowB?lowB.id:0,call:callRule()&&shots>0?callPk:null};callPk=null;callManual=false;callChg=0;
+  firstHit=null;shotPotted=[];ballInHand=false;moving=true;shots++;aiShowAim=false;for(const b of balls)b.cush=0;
   setTimeout(()=>snd(sp,2400,.05),TS);setMsg('');
 }
 function freeSpot(x,y){
@@ -2736,17 +2736,7 @@ function freeSpot(x,y){
     if(balls.every(o=>o.pot||o===cue||Math.hypot(o.x-px,o.y-py)>2*R+1))return[px,py];
   }return[x,y];
 }
-/* 8T-02: masadan çıkan top (8 Top). Atış sürerken oyundan çıkar, atış bitince renkli top ayak noktasına geri konur, beyaz top elde. */
-function offRule8(){const g=G();return g!=='9'&&g!=='10'&&g!=='practice'&&g!=='lucky';}
-function offBall(b){b.pot=true;b.off=true;b.vx=b.vy=0;b.wx=b.wy=b.wz=0;if(!shotOff.includes(b.id))shotOff.push(b.id);}
-function spotFree(b,x,y){ /* freeSpot gibi ama beyaz top dahil bütün toplara bakar */
-  for(let r=0;r<400;r+=4)for(let a=0;a<6.28;a+=.5){
-    const px=Math.min(TW-R,Math.max(R,x+Math.cos(a)*r)),py=Math.min(TH-R,Math.max(R,y+Math.sin(a)*r));
-    if(balls.every(o=>o===b||o.pot||Math.hypot(o.x-px,o.y-py)>2*R+1))return[px,py];
-  }return[x,y];}
-function respotOff(){for(const id of shotOff){if(!id)continue;const b=balls.find(o=>o.id===id);if(!b||!b.off)continue;
-  b.pot=false;b.off=false;b.vx=b.vy=0;b.wx=b.wy=b.wz=0;delete b.pk;b.cush=0;[b.x,b.y]=spotFree(b,TW*0.72,TH/2);}}
-function respawnCue(){cue.pot=false;cue.off=false;cue.vx=cue.vy=0;[cue.x,cue.y]=freeSpot(TW*0.2,TH/2);}
+function respawnCue(){cue.pot=false;cue.vx=cue.vy=0;[cue.x,cue.y]=freeSpot(TW*0.2,TH/2);}
 function endShot(){
   drawTray();
   if(over)return; // maç atış sürerken bitti (pes etme vb.): yuvarlanan topun sonucu artık sayılmaz
@@ -2771,14 +2761,9 @@ function endShot(){
   else if(firstHit===null){foul=true;why='hiçbir topa değmedi';}
   else if(s.g){const t=s.cleared?'eight':s.g;if(groupOf(firstHit)!==t){foul=true;why=s.cleared?'önce 8 numaraya vurulmalıydı':'önce kendi grubuna ('+LABEL[s.g]+') vurulmalıydı';}}
   else if(firstHit===8&&!s.isBreak){foul=true;why='ilk 8 numaraya vurulamaz';}
-  const cueOff=shotOff.includes(0),objOff=shotOff.filter(i=>i!==0);
-  if(!scratch&&cueOff){foul=true;why='beyaz top masadan çıktı';}
-  else if(!foul&&objOff.length){foul=true;why=(objOff.length>1?'toplar':objOff[0]+' numara')+' masadan çıktı';}
-  else if(!foul&&!s.isBreak&&!railHit8&&!potted.length){foul=true;why='temastan sonra hiçbir top banda değmedi';} /* 8T-01 (açılış kuralı 8T-04'te) */
-  respotOff();
 
   if(potted.includes(8)){
-    if(s.isBreak){const e=balls.find(b=>b.id===8);e.pot=false;[e.x,e.y]=spotFree(e,TW*0.72,TH/2);} /* denetçi: beyazın üstüne konmasın */
+    if(s.isBreak){const e=balls.find(b=>b.id===8);e.pot=false;[e.x,e.y]=freeSpot(TW*0.72,TH/2);}
     else{
       const eb=balls.find(b=>b.id===8),needBank=gopt.room&&gopt.room.bank;
       if(s.g&&s.cleared&&!foul&&needBank&&!(eb.cush>0))return gameOver(1-p,(you(p)?'8 numarayı bantsız soktun':NAMES[p]+' 8 numarayı bantsız soktu')+' — bu masada 8 bantla girmeli.');
@@ -2787,7 +2772,7 @@ function endShot(){
       return gameOver(1-p,(you(p)?'8 numarayı ':NAMES[p]+' 8 numarayı ')+(foul?'faulle sok':'erken sok')+(you(p)?'tun.':'tu.'));
     }
   }
-  if(scratch||cueOff)respawnCue();
+  if(scratch)respawnCue();
   let extra='';
   const real=potted.filter(i=>i!==8);
   if(!groups[p]&&!foul&&real.length&&!s.isBreak){
@@ -3713,7 +3698,7 @@ function curveGuide(line,L){
   const AM=aimMax(cueById(save.cue)),r0=simTrace(cue.x,cue.y,st,{bounces:AM.bounce,extra:AM.extra,maxLen:2400,keep:false}),r={...r0,hit:r0.b||null},pts=r.pts.filter(p=>Math.hypot(p[0]-cue.x,p[1]-cue.y)>R);
   if(pts.length){const dd=Math.hypot(pts[0][0]-cue.x,pts[0][1]-cue.y)||1,lp=[[cue.x+(pts[0][0]-cue.x)/dd*R,cue.y+(pts[0][1]-cue.y)/dd*R],...pts];line(r.hit?aimTrimEnd(lp):lp);}
   if(!r.hit)return;const ob=r.hit,d=Math.hypot(ob.x-r.gx,ob.y-r.gy)||1,nx=(ob.x-r.gx)/d,ny=(ob.y-r.gy)/d;
-  if(callRule()&&shots>0&&!callManual){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
+  if(callRule()&&shots>0&&!callManual&&(G()!=='8'||isAI(turn))){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
   const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='10'||G()==='practice'||G()==='lucky'?(!(G()==='9'||G()==='10')||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
   {const vl=Math.hypot(r.vx,r.vy)||1;aimGhost(r.gx,r.gy);line(aimTargetLine(ob,nx,ny,r.vx/vl,r.vy/vl));} /* surum-91 */
   const vn=r.vx*nx+r.vy*ny,q=vn>0?vn*(1+BALL_E)/2:0;line(simPath(r.gx,r.gy,{vx:r.vx-q*nx,vy:r.vy-q*ny,wx:r.wx,wy:r.wy},AIM_CUE_LEN,ob,true).pts);
@@ -3792,7 +3777,7 @@ function drawAim(){
     line(pr.b?aimTrimEnd([[cue.x+dx*R,cue.y+dy*R],...tp.pts.slice(1)]):[[cue.x+dx*R,cue.y+dy*R],...tp.pts.slice(1)]); // istaka yönü: beyaz topun kenarından hayalet topun kenarına (surum-91)
     if(pr.b){
       const ob=pr.b,nd=Math.hypot(ob.x-tp.gx,ob.y-tp.gy)||2*R,nx=(ob.x-tp.gx)/nd,ny=(ob.y-tp.gy)/nd;
-      if(callRule()&&shots>0&&!callManual){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
+      if(callRule()&&shots>0&&!callManual&&(G()!=='8'||isAI(turn))){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
       const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='10'||G()==='practice'||G()==='lucky'?(!(G()==='9'||G()==='10')||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
       aimGhost(tp.gx,tp.gy); // surum-91: hayalet top (temas anındaki beyaz top)
       line(aimTargetLine(ob,nx,ny,ldx,ldy)); // surum-91: hedef topun yönü — merkezden, boy = 4 çap × cos(kesme açısı), her temasta çizilir
@@ -3921,7 +3906,8 @@ cv.addEventListener('pointerdown',e=>{
   ensureAudio();try{cv.setPointerCapture(e.pointerId);}catch(_){}
   const p=pt(e);
   if(ballInHand&&Math.hypot(p.x-cue.x,p.y-cue.y)<R*4){dragCue=true;return;}
-  if(callRule()&&shots>0){const k=POCKETS.findIndex(q=>Math.hypot(q.x-p.x,q.y-p.y)<q.r+16);if(k>=0){callPk=k;callManual=true;try{play('click',.4,1.5);}catch(_){}return;}}
+  if(callRule()&&shots>0){const k=POCKETS.findIndex(q=>Math.hypot(q.x-p.x,q.y-p.y)<q.r+16);if(k>=0){if(G()==='8'&&!isAI(turn)){if(callPk===k)return;if(callPk!=null&&callManual){if(Math.hypot(POCKETS[k].x-p.x,POCKETS[k].y-p.y)>POCKETS[k].r+6)return; /* denetçi: cep yanına kazara dokunuş değiştirme hakkını harcamasın */if(callChg>=1){setMsg('Cebi sadece bir kez değiştirebilirsin.');return;}callChg++;setMsg('Cep değiştirildi. Değiştirme hakkın bitti.');}else setMsg('Cep seçildi. İstersen bir kez değiştirebilirsin.');}
+    callPk=k;callManual=true;try{play('click',.4,1.5);}catch(_){}return;}}
   if(aiming)return; // ikinci parmak nişanı bozmaz
   aiming=true;aimPid=e.pointerId;aimStart={x:p.x,y:p.y,px:p.x,py:p.y,t:e.timeStamp||performance.now(),sx:e.clientX,sy:e.clientY,moved:false,h:[]};
 });
@@ -6226,7 +6212,7 @@ function build7(){
   V=el('div','m7');S.append(V);S.classList.add('m7on');R={};
   const bg=el('img','m7bg');bg.src=I7.bg;bg.alt='';V.append(bg);
   R.av=el('div','m7av');V.append(R.av);
-  R.nm=txt(V,264,30,280,44,38,'l v6sh');
+  R.nm=txt(V,264,30,280,44,38,'l v6sh m7nm');
   R.lv=txt(V,264,76,300,38,34,'l v6sh','color:#f6e27a');
   R.xp=el('div','m7xp');V.append(R.xp);
   R.chip=txt(V,1724,38,84,46,34,'l v6sh');R.gem=txt(V,1976,38,104,46,34,'l v6sh');
@@ -6256,7 +6242,7 @@ function build7(){
   for(const [x,w,n,f] of nav)hot(V,x,859,w,176,n,f,34);
   refresh7();fit7();}
 function refresh7(){if(!V||!V.isConnected)return;try{
-  R.nm.textContent=save.name||'Oyuncu';R.lv.textContent='SEVİYE '+save.level;
+  R.nm.textContent=save.name||'Oyuncu';try{const c=save.country||(window.BBA_ULKE&&BBA_ULKE.guess());R.nm.dataset.fl=c&&window.BBA_ULKE?BBA_ULKE.flag(c):'';}catch(_){} /* surum-99: ana ekranda bayrak */R.lv.textContent='SEVİYE '+save.level;
   const need=xpNeed(save.level),pc=Math.max(0,Math.min(1,save.xp/need));R.xp.style.width=(342*pc)+'px';R.xp.style.display=pc>0?'block':'none';
   R.chip.textContent=bigN(save.coins);R.gem.textContent=bigN(save.gems||0);
   const a=save.avatar;if(a&&(a.img||a.e)){R.av.style.background=myAvC();R.av.innerHTML=myAvT();}else{R.av.style.background='transparent';R.av.textContent=((save.name||'O').trim()[0]||'O').toLocaleUpperCase('tr');}
@@ -7397,21 +7383,22 @@ own();
    '@keyframes b7nx{from{opacity:.55}to{opacity:1}}'+
    '.b7fl{flex:none;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;line-height:1}'+
    '#game .pname .b7fl{font-size:1.05em;margin:0 .3em}'+
+   '#menu .m7nm::after{content:attr(data-fl);margin-left:.35em;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:.95em;line-height:1;flex:none}'+
    '#pf4 .pf4Fl.b7e{background:none!important;width:auto!important;height:auto!important;font-size:calc(var(--c)*19);line-height:1;margin-left:calc(var(--c)*4)}'+
    '#pf4 .pf4Ul{font-size:14px!important}#pf4 .pf4Ul small{display:block;font-weight:600;opacity:.85;font-size:12px}';
   document.head.append(st);
-  const U=()=>window.BBA_ULKE,flag=c=>{try{return c&&U()?U().flag(c):'';}catch(_){return '';}};
+  const U=()=>window.BBA_ULKE,myCC=()=>save.country||(U()&&U().guess()),flag=c=>{try{return c&&U()?U().flag(c):'';}catch(_){return '';}};
   const DAY=864e5,LEFT=()=>Math.max(0,Math.ceil(((save.countryT||0)+30*DAY-Date.now())/DAY));
   /* rakibin ülkesi: rakip havuzundaki köken (org) → ülke */
   const ORG={tr:['TR'],en:['US','GB','CA','AU'],ar:['SA','EG','AE','MA'],fa:['IR'],af:['NG','KE','GH','ZA'],br:['BR'],cn:['CN'],de:['DE'],es:['ES','MX','AR','CO'],fr:['FR'],gr:['GR'],in:['IN'],it:['IT'],jp:['JP'],kr:['KR'],pl:['PL'],ru:['RU']};
   {const _m=makeOpp;makeOpp=function(){const o=_m.apply(this,arguments);try{if(o&&!o.cc){const l=ORG[o.org]||['TR'];o.cc=l[Math.floor(Math.random()*l.length)];}}catch(_){}return o;};}
   /* maçta: isimlerin yanında (ortaya bakan tarafta) bayrak; 2 kişilik yerel oyunda yok */
   {const _u=updateHud;updateHud=function(){const r=_u.apply(this,arguments);try{if(mode!=='2p')for(let i=0;i<2;i++){
-      const ai=isAI(i),c=ai?(OPP&&OPP.cc):(i===0?save.country:null),pn=$('p'+i)&&$('p'+i).querySelector('.pname');if(!pn||!c)continue;
+      const ai=isAI(i),c=ai?(OPP&&OPP.cc):(i===0?myCC():null),pn=$('p'+i)&&$('p'+i).querySelector('.pname');if(!pn||!c)continue;
       const nm=[...pn.children].find(e=>e.tagName==='SPAN'&&e.style.flex.startsWith('1'));if(!nm)continue;
       const f=document.createElement('span');f.className='b7fl';f.textContent=flag(c);if(i===0)nm.after(f);else nm.before(f);}}catch(_){}return r;};}
   /* sıralama: kendi satırında bayrak */
-  {const _r=renderLead;renderLead=function(){const r=_r.apply(this,arguments);try{const b=$('ldMe')&&$('ldMe').querySelector('.mt b');if(b&&save.country&&b.textContent.indexOf(flag(save.country))!==0)b.textContent=flag(save.country)+' '+b.textContent;}catch(_){}return r;};}
+  {const _r=renderLead;renderLead=function(){const r=_r.apply(this,arguments);try{const b=$('ldMe')&&$('ldMe').querySelector('.mt b');const c=myCC();if(b&&c&&b.textContent.indexOf(flag(c))!==0)b.textContent=flag(c)+' '+b.textContent;}catch(_){}return r;};}
   /* profil: isim yanında bayrak + ülke satırı (değiştir / kalan gün) */
   {const _p=openProfile;openProfile=function(){const r=_p.apply(this,arguments);try{const P=$('pf4');if(!P)return r;const c=save.country||(U()&&U().guess());
       const fl=P.querySelector('.pf4Fl');if(fl&&c){fl.classList.add('b7e');fl.textContent=flag(c);}

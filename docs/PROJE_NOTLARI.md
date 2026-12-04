@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 4 Aralık 2026 (gece, 23:59) · Son sürüm: **surum-98** (bekleyen 7 madde + 8T-01/02) · Sıradaki: **Furkan surum-98'i telefonda dener** → 7 madde-2 için 8 toplu yükleme görseli (Furkan) → **AŞAMA 8T devamı** (8T-04 arkadaşın kararı, 8T-05…) → bkz. Bölüm 7
+Son güncelleme: 5 Aralık 2026 (gece) · Son sürüm: **surum-99** (8 Top kuralları surum-97'ye geri + cebi oyuncu seçer + ana ekranda bayrak) · Sıradaki: **Furkan surum-99'u telefonda dener** → 8 toplu yükleme görseli (Furkan) → 8T devamı arkadaşın kararıyla → bkz. Bölüm 7
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -163,7 +163,7 @@ Son güncelleme: 4 Aralık 2026 (gece, 23:59) · Son sürüm: **surum-98** (bekl
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **100 test**)
+### Testler (`tests/`, pytest + Playwright, **99 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -177,8 +177,8 @@ Son güncelleme: 4 Aralık 2026 (gece, 23:59) · Son sürüm: **surum-98** (bekl
 | `test_devmode` | Test modu açık/kapalı farkı |
 | `test_gorunus` + `gorunus.py` | Ekranlar önceki commit'le piksel piksel karşılaştırılır (eşik 25 piksel). Bilerek görünüş değiştiren commit'e **`[görünüş]`** yazılır |
 | `test_v6` | LOGIN8 (üye ol + e-posta doğrulama + giriş, misafir, dil, ses, 14 dilde yazı taşmaması, dil↔ses geri döngüsü), açılış yükleme ekranı, sadece Başlangıç ıstakası; menü, mağaza, masalar; pot çipi; amblem ve Android simgeleri (G-04) |
-| `test_kurallar8` | 8T-03: `endShot` her durum (açılış, açık masa, grup seçimi, yanlış top önce, ıskalama, beyaz cebe, 8 erken/faulle/yanlış cebe/kurallı, süre aşımı), 8T-01 bant faulü (elle + gerçek atış), 8T-02 masadan çıkan top (renkli/8/beyaz, 9 Top'ta eski davranış), açılışta 8 beyazın üstüne konmaz |
-| `test_bayrak7` | 7 madde: ülke ✕/geri tuşu tahminle devam, dil başlığı + 110 px satır, ÜYE OL + doğrula, bayrak profil/maç/sıralama + profilden değiştirme (30 gün, Ses'ten dönüşte mod korunur) |
+| `test_kurallar8` | 8 Top kuralları (surum-97 ile birebir): `endShot` her durum (açılış, açık masa, grup seçimi, yanlış top önce, ıskalama, beyaz cebe, 8 erken/faulle/yanlış cebe/kurallı, süre aşımı); bant faulü YOK ve masadan çıkan top cebe sayılır (eski davranış kilidi); cep elle seçilir + 1 kez değişir (surum-99) |
+| `test_bayrak7` | 7 madde + ana ekranda bayrak (surum-99): ülke ✕/geri tuşu tahminle devam, dil başlığı + 110 px satır, ÜYE OL + doğrula, bayrak profil/maç/sıralama + profilden değiştirme (30 gün, Ses'ten dönüşte mod korunur) |
 | `test_on_top` | 10 Top: dizilim, sıralı vuruş faulü, seçilen cep → devam, şans eseri girme → devam/pas, 10 ile kazanma + ödül, 10'un geri konması, bant faulü, dokunarak seçim nişanı bozmaz, ana menü kartı |
 | `test_fizik2` | surum-90 fizik: bant 0.78/≤0.95 ve temas R, çene 0.60 doğru yöne, yan falso sadece bantta, top-top 0.95 + stop atış, kayma→yuvarlanma→durma, tunneling yok + banttan dışarı itme, debug kapalı |
 | `test_bant` | Bant: 4 bantta geliş = yansıma açısı, temas noktası R; nişan noktaları gerçek yolda (<0,001 birim; çoklu bant, falso, cep ağızları); cep açıklığı bant sayılmaz; ekran ölçüsünden bağımsız |
@@ -541,6 +541,13 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Denetçi 2 ajan: 8T ONAY (+ açılışta 8'in beyaz üstüne konması, düzeltildi); 7 madde: profilden açılan ülke penceresinde Ses/Dil'e gidip dönünce "değiştir" modu kayboluyordu (`FS.ulChg`), ✕'te 30 gün kilidi → düzeltildi.
 - Test: `test_kurallar8.py` 5, `test_bayrak7.py` 4; eski 2 test bilerek güncellendi (dil başlığı, ülke geri tuşu). Toplam 100.
 ---
+### 5 Aralık gece — surum-99 (8 Top kuralı geri + cebi oyuncu seçer + ana ekranda bayrak)
+- **Furkan:** "8 ball kuralını önceki sürümdeki kurala birebir aynı yap" → surum-98'deki 8T-01 (bant faulü), 8T-02 (masadan çıkan top) ve açılışta 8'in `spotFree` ile konması **kaldırıldı**; kural/fizik kodu surum-97 ile birebir aynı (`git diff 2d7cc14` ile doğrulandı, denetçi ONAY).
+- **Arkadaşın notu (Furkan'ın videosu):** "Tüm Toplar Cep Seç" odalarında ıstaka hangi yöne bakarsa oyun o cebi kendisi seçiyordu. Artık **8 Top'ta insan oyuncu için otomatik cep yok**: cebe dokunarak seçer ("Cep seçildi. İstersen bir kez değiştirebilirsin."), **bir kez** değiştirebilir ("Cep değiştirildi. Değiştirme hakkın bitti."), sonra "Cebi sadece bir kez değiştirebilirsin." Seçmeden vurursa eski uyarı. Değiştirme için dokunuş cebin içine yakın olmalı (`q.r+6`; ilk seçim eski alan `q.r+16`) — cep yanına kazara dokunuş hakkı harcamasın. `callChg` (shoot/newGame'de sıfır). 10 Top ve yapay zekâ eskisi gibi (otomatik).
+- **Ana ekranda bayrak:** MENU7 isim yanında (`.m7nm` `data-fl` + `::after`). Ülkesi kayıtlı olmayan eski oyuncuya (ör. surum-94 öncesi misafir) telefondan tahmin edilen ülke gösterilir (profil, maç, sıralama, ana ekran; `myCC`), kaydedilmez.
+- Denetçi notları (yapılmadı, eski davranış): yapay zekânın atışında otomatik seçim yapay zekânın kendi seçtiği cebi eziyor (surum-97'den beri); çok uzun isimde ana ekranda bayrak kutudan taşabilir.
+- Test: `test_kurallar8` 3 (durumlar, eski kural kilidi, cep seçimi), `test_bayrak7` 5. Toplam 99.
+---
 
 ## BÖLÜM 4 — Oyunun içeriği (surum-97 itibarıyla)
 - **Açılış:** her açılışta yükleme ekranı → giriş ekranı (giriş yoksa) ya da ana menü. Giriş ekranında salon arka planı hiç oynamaz; düğmeler/paneller kodla çizilir (surum-94). Kayıttan/misafirden sonra bir kez **ülke seçimi** (telefonun bölgesinden tahmin; `save.country`).
@@ -651,9 +658,9 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
-**⏸ BEKLEYEN NOTLAR (05.12 00:23, "başlama"):** **Not 1** — 8 Top kuralları surum-97'deki gibi geri, hepsi (8T-01 bant faulü, 8T-02 masadan çıkan top, açılışta 8'in geri konması). + **Arkadaşın notu:** cep otomatik seçilmesin (nişan yönüne göre seçiliyor), oyuncu cebe dokunarak kendisi seçsin. **Not 2** — ana ekranda isim yanında bayrak (+ ülkesi olmayan eski oyuncuya tahmin edilen ülke); yama hazır: `docs/bekleyen_yamalar/not2_ana_ekran_bayrak.patch`. Ayrıntı GOREV_HARITASI → BEKLEYEN NOTLAR. "Başla" denmeden yapılmaz.
+**✅ Not 1 ve Not 2 surum-99'da yapıldı** (8 Top kuralları surum-97'deki gibi + cebi oyuncu seçer, 1 kez değişir; ana ekranda bayrak).
 
-**Durum (4 Aralık 2026, 23:59):** son sürüm **surum-98** (bekleyen 7 maddeden 6'sı + 8T-01/02/03). Testler 100/100.
+**Durum (5 Aralık 2026):** son sürüm **surum-99**. 8T-01/02 Furkan'ın isteğiyle geri alındı (8 Top kuralları surum-97 ile aynı). Testler 99/99.
 
 **Sıra (Furkan'ın 04.12 önceliğine göre: önce 8 Top'un fiziği ve kuralları):**
 
@@ -663,7 +670,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Giriş ekranı (surum-94) ve ülke seçimi.
 
 **1. AŞAMA 8T — 8 Top'u tamamlama** (ayrıntı `GOREV_HARITASI.md` → AŞAMA 8T; Furkan "başla" dedi, sırası geldi)
-- ✅ **8T-01, 8T-02, 8T-03** surum-98'de yapıldı. Sırada: **8T-04** (arkadaşın kararı).
+- ⛔ **8T-01, 8T-02** surum-98'de yapıldı, surum-99'da **Furkan'ın isteğiyle geri alındı** (kurallar surum-97 gibi). 8T-03 testleri eski kurala göre duruyor. Arkadaşın yeni isteği (cebi oyuncu seçer) ✅ surum-99. Sıradaki 8T işi arkadaşın kararıyla.
 - (eski not) **Kritik:** **8T-01** temastan sonra hiçbir top banda değmezse faul (`b.cush` zaten sayılıyor) · **8T-02** masadan çıkan top "cebe girdi" sayılıyor → doğrusu faul + top yerine (beyazsa top elde) · **8T-03** `endShot` için her duruma ayrı kural testi · **8T-04** açılış kuralları (4 top banda, açılışta beyaz/8 girerse) — **arkadaşın kararı** gerekli.
 - **Önemli:** 8T-05 gerçek masada 10 referans vuruş → test kaydı · 8T-06 yan falsonun hedef topu itmesi (throw) · 8T-07 yan falsoda beyazın sapması (squirt; karar: gerçekçilik mi kolaylık mı) · 8T-08 bant teması (3 Bant öncesi şart) · 8T-09 gerçek kayıt sesleri · 8T-10 botların falso kullanması.
 - Her sürümde 2–3 düzeltme; her sürümü arkadaş telefonda dener.
@@ -751,7 +758,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ### Her sürümde izlenen yol
 1. `git pull`; istenen iş yapılır (başka ayar bozulmaz).
-2. Testler: değişen kısmın testleri ve tam takım (100 test, ~9 dk) yerelde, sonra CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
+2. Testler: değişen kısmın testleri ve tam takım (99 test, ~9 dk) yerelde, sonra CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
 3. Commit → push → CI → `surum-N` (N = CI çalıştırma sayısı; belge commit'lerinde `[skip ci]`, görünüş değiştiyse `[görünüş]`).
 4. Furkan'a: indirme bağlantısı (test + yayın APK), kısa değişiklik listesi.
 5. `PROJE_NOTLARI.md`, `YOL_HARITASI.md` ve `GOREV_HARITASI.md` güncellenir.

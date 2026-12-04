@@ -95,3 +95,15 @@ def test_bayrak_profil_mac_siralama(game):
     g.js("openLead&&openLead()"); g.wait(300)
     assert g.js("document.querySelector('#ldMe .mt b').textContent").startswith('🇫🇷')
     no_errors(g)
+
+
+def test_ana_ekranda_bayrak(game):
+    """surum-99: ana ekranda ismin yanında bayrak; kayıtta ülke yoksa (eski oyuncu) telefondan tahmin edilen ülke."""
+    g = game(init=TR); g.login(); g.js("save.country='DE';persist();show('menu')"); g.wait(1300)
+    r = g.js("""(()=>{const n=document.querySelector('#menu .m7nm');const a=getComputedStyle(n,'::after');return {fl:n.dataset.fl,c:a.content,w:n.getBoundingClientRect().width}})()""")
+    assert r['fl'] == '🇩🇪' and '🇩🇪' in r['c'], r
+    g.js("delete save.country;persist();MENU7.refresh()"); g.wait(200)
+    assert g.js("document.querySelector('#menu .m7nm').dataset.fl") == g.js("BBA_ULKE.flag(BBA_ULKE.guess())")
+    g.js("startGame('ai','easy',{kind:'match',room:ROOMS[1],game:'8',label:'t'})"); g.wait(300)
+    assert g.js("[...document.querySelectorAll('#p0 .b7fl')].map(x=>x.textContent)") == [g.js("BBA_ULKE.flag(BBA_ULKE.guess())")]
+    no_errors(g)
