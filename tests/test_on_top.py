@@ -77,7 +77,7 @@ def test_temastan_sonra_bant_yoksa_faul(game):
     g = game(); g.js(START)
     setup(g, {1: ['TW*0.5', 'TH/2'], 10: ['TW*0.85', 'TH*0.2']})
     g.js("cue.x=TW*0.5-50;cue.y=TH/2")
-    r = shot(g, "0", 12, "[TW,TH/2]")
+    r = shot(g, "0", 15, "[TW,TH/2]")  # surum-92: güç eğrisi 2.2 → %12 temasa yetmiyor, %15 eski %12 hızında
     assert r['turn'] == 1 and r['ballInHand'] is True and 'banda' in r['msg'], r
     no_errors(g)
 

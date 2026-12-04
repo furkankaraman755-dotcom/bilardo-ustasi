@@ -2350,7 +2350,7 @@ $('mMini').onclick=()=>{
 $('sback').onclick=()=>show('menu');
 
 /* ================= OYUN SABİTLERİ ================= */
-const TW=760,TH=380,RAIL=42,CW=15.6,R=11.75,W=TW+2*RAIL,H=TH+2*RAIL,MAXV=27; /* surum-81: açılış daha patlayıcı (23→27) */
+const TW=760,TH=380,RAIL=42,CW=15.6,R=11.75,W=TW+2*RAIL,H=TH+2*RAIL,MAXV=80*23.5/60; /* surum-92: 8 Ball Pool ölçümü — temel ıstakayla tam güç ≈ 80 top çapı/sn (açış 81-85, iki tam güç atış 68-77; eskisi 27 ≈ 69) */
 const cv=$('c');let ctx=cv.getContext('2d');
 let scale=1,dprK=1;
 /* ---- cep geometrisi: köşe ağzı ≈2,3 top, orta ağzı ≈1,7 top; ağızdan içeri daralan çene, arkasında yuvarlak çukur ---- */
@@ -2390,14 +2390,25 @@ function cushResolve(b,list){
   }
 }
 function segHit(b,sg){const i=CUSH.indexOf(sg);if(i>=0)cushResolve(b,[i]);} /* eski imza */
-/* surum-90: sekme — dik bileşen ters döner. Katsayı: dik gelişte 0.78 (CUSH_E), sıyırarak gelişte 0.95'e kadar (CUSH_T); iki bileşen aynı
+/* (surum-92'den beri düz bantlar cushBounce8 kullanır; aşağıdaki ayna yolu yalnızca çene/burun için.) surum-90: sekme — dik bileşen ters döner. Katsayı: dik gelişte 0.78 (CUSH_E), sıyırarak gelişte 0.95'e kadar (CUSH_T); iki bileşen aynı
    katsayıyla çarpılır → geliş açısı = yansıma açısı (sabit 0.78/0.95 ayrımı açıyı %22'ye kadar yatırıyor ve açış isabetini 0.6→0.1'e düşürüyordu).
    Çene/burun ayrı ve yumuşak: 0.60 … 0.85, yan falso uygulanmaz.
    Dönüş (w) da aynı katsayılarla döner: yuvarlanan top banttan sonra da yuvarlanır (yol düz kalır). Çıkış hızı girişten büyük olamaz. */
 let _bbaSim=false;
 const CUSH_T=.95,JAW_E=.6,JAW_T=.85;
-function cushBounce(b,nx,ny,vn,jaw){ /* ayna: dik ve paralel aynı katsayı → geliş açısı = yansıma açısı. Katsayı dik gelişte 0.78 (çene 0.60), açı yatıklaştıkça artar, en çok 0.95 (çene 0.85) */
+/* surum-92: 8 Ball Pool ölçümü (Furkan'ın maç videosu, 7 bant çarpması): dik bileşenin geri dönüşü hıza bağlı — yavaş topta ölü (~0.45),
+   sert topta canlı (~0.8); bant boyunca (paralel) bileşen en az t oranında korunur (sert çarpmada dik ile eşit → ayna gibi). Ayna kalktı: yavaş top banttan daha yatık çıkar.
+   CB8: dik e(v) = hi − (hi−lo)·exp(−v/v0), v = dik hız (top çapı/sn); paralel katsayı = max(e, t). Çene/burun aynı (JAW_E/JAW_T). */
+const CB8={hi:.92,lo:.40,v0:30,t:.86}; /* paralel = max(dik e, t): sert çarpmada ikisi eşit (ayna gibi), hafif çarpmada paralel korunur, dik söner */
+const cushEn=vn=>{const v=Math.abs(vn)*60/(2*R);return CB8.hi-(CB8.hi-CB8.lo)*Math.exp(-v/CB8.v0);};
+function cushBounce(b,nx,ny,vn,jaw){if(!jaw)return cushBounce8(b,nx,ny,vn); /* ayna: dik ve paralel aynı katsayı → geliş açısı = yansıma açısı. Katsayı dik gelişte 0.78 (çene 0.60), açı yatıklaştıkça artar, en çok 0.95 (çene 0.85) */
   const sp=Math.hypot(b.vx,b.vy)||1,c=Math.min(1,-vn/sp),k=jaw?Math.min(JAW_T,1-(1-JAW_E)*c):Math.min(CUSH_T,1-(1-cushE(vn))*c),en=k,et=k,tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;
+  b.vx=-vn*en*nx+vt*et*tx;b.vy=-vn*en*ny+vt*et*ty;
+  const wx=b.wx||0,wy=b.wy||0,wn=wx*nx+wy*ny,wt=wx*tx+wy*ty,wn2=wn<0?-wn*en:wn*en;
+  b.wx=wn2*nx+wt*et*tx;b.wy=wn2*ny+wt*et*ty;
+}
+function cushBounce8(b,nx,ny,vn){ /* surum-92: 8BP tarzı bant — dik ve paralel ayrı katsayı; dönüş (w) aynı katsayılarla döner (yuvarlanan top yuvarlanır) */
+  const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,en=Math.min(.95,cushEn(vn)),et=Math.max(en,CB8.t);
   b.vx=-vn*en*nx+vt*et*tx;b.vy=-vn*en*ny+vt*et*ty;
   const wx=b.wx||0,wy=b.wy||0,wn=wx*nx+wy*ny,wt=wx*tx+wy*ty,wn2=wn<0?-wn*en:wn*en;
   b.wx=wn2*nx+wt*et*tx;b.wy=wn2*ny+wt*et*ty;
@@ -2576,10 +2587,11 @@ function newGame(){
 function pot(b){if(b.pot)return;b.pot=true;b.vx=b.vy=0;b.wx=b.wy=b.wz=0;shotPotted.push(b.id);if(b.id)potOrder.push(b.id);snd(12,180,.18);startSink(b);}
 // güç eğrisi: az çekiş yumuşak/kısa, çok çekiş sert/uzun
 /* surum-81: karesel güç eğrisi (oran^1.8) + çok küçük taban (P0): %5'te bile top hissedilir şekilde yürür */
-const GEXP=1.8,P0=.016,pw2v=p=>p<=0?0:MAXV*(P0+(1-P0)*Math.pow(Math.min(100,p)/100,GEXP)),v2pw=v=>v<=0?0:100*Math.pow(Math.min(1,Math.max(0,(v/MAXV-P0)/(1-P0))),1/GEXP);
+/* surum-92: 8BP güç çubuğu ölçümü — %67.5 çekiş → en yüksek hızın %41i (üs 1.8→2.2) */
+const GEXP=2.2,P0=.016,pw2v=p=>p<=0?0:MAXV*(P0+(1-P0)*Math.pow(Math.min(100,p)/100,GEXP)),v2pw=v=>v<=0?0:100*Math.pow(Math.min(1,Math.max(0,(v/MAXV-P0)/(1-P0))),1/GEXP);
 // çuha sürtünmesi: sabit yuvarlanma direnci + hızla artan kısım (yavaş top yumuşak durur)
 // yuvarlanma direnci (sabit, gerçek çuhaya yakın) + hafif hız sönümü: toplar akıcı ilerler, sonunda yumuşakça durur
-const ROLL_RES=0.0065*1.15,LIN_DAMP=0.0045*1.15,STOP_V=0.05; /* surum-90: durma eşiği 0.035→0.05 */ /* surum-82: çuha sürtünmesi %15 arttı (toplar daha kısa sürede durur); kayma sürtünmesi MU_S/falso aynı */
+const ROLL_RES=1.43*2*R/3600,LIN_DAMP=0,STOP_V=0.05; /* surum-92: 8 Ball Pool ölçümü — sabit yuvarlanma yavaşlaması 1.43 top çapı/sn² (5 atışta aynı), hıza bağlı sönüm yok */ /* surum-90: durma eşiği 0.035→0.05 */ /* surum-82: çuha sürtünmesi %15 arttı (toplar daha kısa sürede durur); kayma sürtünmesi MU_S/falso aynı */
 /* surum-81: yavaşladıkça direnç yumuşakça azalır, top aniden durmaz */
 /* surum-90: yavaş topta direnç artık azalmıyor → top çok yavaşlayınca kısa sürede durur, sürünmez */
 const decel=v=>Math.max(0,v-(ROLL_RES+v*LIN_DAMP));
@@ -2903,17 +2915,24 @@ function bankShots(cx,cy,t){
   const res=[];
   for(const p of AIMPTS){if(p.mid)continue;
     for(const w of [{a:'y',v:R},{a:'y',v:TH-R},{a:'x',v:R},{a:'x',v:TW-R}]){
-      const mp=w.a==='y'?{x:p.x,y:2*w.v-p.y}:{x:2*w.v-p.x,y:p.y};
-      const dx=mp.x-t.x,dy=mp.y-t.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
-      const k=w.a==='y'?(w.v-t.y)/dy:(w.v-t.x)/dx;if(!(k>0&&k<1))continue;
-      const bx=t.x+dx*k,by=t.y+dy*k;
+      /* surum-92: 8BP bandı ayna değil — dik katsayı e, paralel max(e,t): çıkış açısı kr=e/et kadar yatıklaşır. Cebin yansıması
+         banttan (uzaklık/kr) kadar öteye konur; e topun bantta hızına bağlı olduğundan 3 kez yinelenir. keep: bantta kalan hız oranı. */
+      let kr=1,keep=.8,mp,dx,dy,L,ux,uy,k,bx,by,bad=false;
+      for(let it=0;it<3;it++){
+        mp=w.a==='y'?{x:p.x,y:w.v+(w.v-p.y)/kr}:{x:w.v+(w.v-p.x)/kr,y:p.y};
+        dx=mp.x-t.x;dy=mp.y-t.y;L=Math.hypot(dx,dy);ux=dx/L;uy=dy/L;
+        k=w.a==='y'?(w.v-t.y)/dy:(w.v-t.x)/dx;if(!(k>0&&k<1)){bad=true;break;}
+        bx=t.x+dx*k;by=t.y+dy*k;
+        const un=Math.abs(w.a==='y'?uy:ux),ut=Math.abs(w.a==='y'?ux:uy),vb=neededStart(Math.hypot(p.x-bx,p.y-by)+20,.6)/keep;
+        const en=Math.min(.95,cushEn(vb*un)),et=Math.max(en,CB8.t);kr=en/et;keep=Math.max(.3,Math.hypot(en*un,et*ut));}
+      if(bad)continue;
       if(w.a==='y'?(bx<30||bx>TW-30||Math.abs(bx-TW/2)<26):(by<30||by>TH-30))continue;
       const gx=t.x-ux*2*R,gy=t.y-uy*2*R;if(gx<R||gx>TW-R||gy<R||gy>TH-R)continue;
       const ax=gx-cx,ay=gy-cy,d1=Math.hypot(ax,ay);if(d1<2)continue;
       const cos=(ax*ux+ay*uy)/d1;if(cos<.45)continue;
       if(!clearPath(cx,cy,gx,gy,[cue,t])||!clearPath(t.x,t.y,bx,by,[t,cue])||!clearPath(bx,by,p.x,p.y,[t,cue]))continue;
       const d2a=Math.hypot(bx-t.x,by-t.y),d2b=Math.hypot(p.x-bx,p.y-by);
-      const vT=neededStart(d2a,neededStart(d2b+20,.6)/.8),v0=neededStart(d1,vT/(cos*.975));
+      const vT=neededStart(d2a,neededStart(d2b+20,.6)/keep),v0=neededStart(d1,vT/(cos*.975));
       if(v0>MAXV)continue;
       res.push({aim:Math.atan2(ay,ax),power:Math.min(100,Math.max(10,v2pw(v0*1.06))),score:cos*cos*600/(d1+L*1.6+60),pk:AIMPTS.indexOf(p)});
     }}
