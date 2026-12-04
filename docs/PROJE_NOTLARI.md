@@ -3,12 +3,12 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 3 Aralık 2026 (gece) · Son sürüm: **surum-92** (8BP top fiziği) · Sıradaki: **Furkan surum-92'yi telefonda dener** (masa hızı, bant, açış hissi) → **10 Top masa görseli** → **yeni ıstakalar** → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
+Son güncelleme: 3 Aralık 2026 (gece) · Son sürüm: **surum-93** (giriş pencere animasyonları) · Sıradaki: **Furkan surum-92/93'ü telefonda dener** (fizik hissi + giriş animasyonları); beğenirse aynı animasyon sistemi bütün pencerelere → **10 Top masa görseli** → **yeni ıstakalar** → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
 2. Teknik altyapı (kod, kayıt, ekranlar, testler, derleme)
-3. Şimdiye kadar ne yaptık (19 Kasım → surum-92, tarih sırasıyla)
+3. Şimdiye kadar ne yaptık (19 Kasım → surum-93, tarih sırasıyla)
 4. Oyunun içeriği (masalar, fiyatlar, sandıklar, lig)
 5. Yaşanan hatalar ve dersler
 6. Konuşulan kararlar (maliyet, sunucu, paket adı, dil, ıstaka, 10 Top, bant fiziği)
@@ -162,7 +162,7 @@ Son güncelleme: 3 Aralık 2026 (gece) · Son sürüm: **surum-92** (8BP top fiz
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **79 test**)
+### Testler (`tests/`, pytest + Playwright, **81 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -490,6 +490,15 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Açış sonucu (önemli):** eski ayna bantta açışta top girme ~%80–90'dı ama neredeyse hepsi 2–3 bant zikzakla. 8BP bandıyla ortalama ~%15, en iyi konumdan ~%36–57; süre ~6,8 sn (8BP ~5 sn). Furkan'a söylendi; isterse açış ayrıca güçlendirilecek (üçgen/dağılım) — bant 8BP'de kalır.
 - Sürtünme kayma (MU_S) ve top-top (0,95) videodan güvenilir ölçülemedi → değişmedi.
 - Testler: `test_8bp_fizik.py` (2) yeni; ayna/0.78/eski güç varsayan 4 test güncellendi (test_bant, test_fizik %40→%44, test_fizik2 bant, test_on_top %12→%15). Toplam 79. Denetçi alt ajan: tek gerçek bulgu bankShots → düzeltildi.
+
+### 4 Aralık — surum-93 (giriş pencereleri: görselsiz kare yok + animasyon)
+- Furkan'ın videosu (24 sn, giriş ekranı): her pencere açılışında 1–2 kare (40–80 ms) yazılar görselsiz menü düğmelerinin üstüne basılıyordu (görsel açılış anında yükleniyordu), dil bayrakları 3 kare geç; açılış/kapanış tek kare. "Çok kötü, daha profesyonel olmalıyız."
+- LOGIN8'de: `pre/preAll` (bütün `A` görselleri build'den 30 ms sonra yüklenip decode), `mk` yeni katmanı `l8wait` (visibility:hidden) açar, `reveal` içindeki tüm img hazır olunca (en geç 900 ms) gösterir; `mk` mikro görevle de reveal eder (yükleme ekranı open() dışından açılıyor — yoksa görünmez kalıyordu).
+- Panel katmanı `pz`: arka plan görselinde panel deliği (clip-path polygon evenodd), panel aynı görselden kırpılır (`PNL`: 12 pencerenin camgöbeği çerçevesi, görsellerden ölçüldü, +28 px pay). `mk` panel pencerelerinde **pz döndürür** (içerik pz'ye). Açılış `animIn`: panel .86→.89 (40 ms'de opak)→1.022→1, 340 ms; bitince delik kapanır ve animasyon iptal (son görünüş eskiyle piksel piksel aynı, ayrı GPU katmanı kalmaz). Pencere→pencere `swapIn`: yeni arka plan hemen, eski üstte 110 ms söner, yeni yazılar 16 px kayarak 240 ms. Kapanış `animOut`: panel %90'a 90 ms, katman 150 ms; `l8gone`+`inert` (dokunuş almaz). Dil değişimi: eski `.l8` (l8keep) yeni pencere hazır olana kadar üstte, sonra 120 ms söner.
+- Basma: `.l8h:active` parlama. Toast: kayarak gelir/söner. `prefers-reduced-motion`: süreler ~%3.
+- `fitT`: en küçük boyutta hâlâ taşıyorsa %75'e kadar (Rusça "ЗАРЕГИСТРИРОВАТЬСЯ ›" ok simgesi yüklenince taşıyordu — eskiden de vardı, testte simge yüklenmediği için görünmüyordu).
+- Kontrol: Playwright video kaydı kare kare (açılış, geçiş, kapanış, dil). Test: `test_giris_anim.py` (2). Toplam 81. Denetçi 4 bulgu (bekleyen pencerede eski pencere dokunuşu, closeM bekleyeni kapatmıyordu, dil değişiminde menü flaşı, toast gizli) → düzeltildi.
+- **Sıradaki öneri:** aynı animasyon sistemi oyunun diğer pencerelerine (mağaza, ayarlar, maç sonu, ödül) — Furkan onayı bekliyor.
 ---
 
 ## BÖLÜM 4 — Oyunun içeriği (surum-90 itibarıyla)
