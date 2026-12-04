@@ -1,0 +1,68 @@
+diff --git a/index.html b/index.html
+index ac2dfbe..39b541e 100644
+--- a/index.html
++++ b/index.html
+@@ -6226,7 +6226,7 @@ function build7(){
+   V=el('div','m7');S.append(V);S.classList.add('m7on');R={};
+   const bg=el('img','m7bg');bg.src=I7.bg;bg.alt='';V.append(bg);
+   R.av=el('div','m7av');V.append(R.av);
+-  R.nm=txt(V,264,30,280,44,38,'l v6sh');
++  R.nm=txt(V,264,30,280,44,38,'l v6sh m7nm');
+   R.lv=txt(V,264,76,300,38,34,'l v6sh','color:#f6e27a');
+   R.xp=el('div','m7xp');V.append(R.xp);
+   R.chip=txt(V,1724,38,84,46,34,'l v6sh');R.gem=txt(V,1976,38,104,46,34,'l v6sh');
+@@ -6256,7 +6256,7 @@ function build7(){
+   for(const [x,w,n,f] of nav)hot(V,x,859,w,176,n,f,34);
+   refresh7();fit7();}
+ function refresh7(){if(!V||!V.isConnected)return;try{
+-  R.nm.textContent=save.name||'Oyuncu';R.lv.textContent='SEVİYE '+save.level;
++  R.nm.textContent=save.name||'Oyuncu';try{const c=save.country||(window.BBA_ULKE&&BBA_ULKE.guess());R.nm.dataset.fl=c&&window.BBA_ULKE?BBA_ULKE.flag(c):'';}catch(_){} /* surum-99: ana ekranda bayrak */R.lv.textContent='SEVİYE '+save.level;
+   const need=xpNeed(save.level),pc=Math.max(0,Math.min(1,save.xp/need));R.xp.style.width=(342*pc)+'px';R.xp.style.display=pc>0?'block':'none';
+   R.chip.textContent=bigN(save.coins);R.gem.textContent=bigN(save.gems||0);
+   const a=save.avatar;if(a&&(a.img||a.e)){R.av.style.background=myAvC();R.av.innerHTML=myAvT();}else{R.av.style.background='transparent';R.av.textContent=((save.name||'O').trim()[0]||'O').toLocaleUpperCase('tr');}
+@@ -7397,21 +7397,22 @@ own();
+    '@keyframes b7nx{from{opacity:.55}to{opacity:1}}'+
+    '.b7fl{flex:none;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;line-height:1}'+
+    '#game .pname .b7fl{font-size:1.05em;margin:0 .3em}'+
++   '#menu .m7nm::after{content:attr(data-fl);margin-left:.35em;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:.95em;line-height:1;flex:none}'+
+    '#pf4 .pf4Fl.b7e{background:none!important;width:auto!important;height:auto!important;font-size:calc(var(--c)*19);line-height:1;margin-left:calc(var(--c)*4)}'+
+    '#pf4 .pf4Ul{font-size:14px!important}#pf4 .pf4Ul small{display:block;font-weight:600;opacity:.85;font-size:12px}';
+   document.head.append(st);
+-  const U=()=>window.BBA_ULKE,flag=c=>{try{return c&&U()?U().flag(c):'';}catch(_){return '';}};
++  const U=()=>window.BBA_ULKE,myCC=()=>save.country||(U()&&U().guess()),flag=c=>{try{return c&&U()?U().flag(c):'';}catch(_){return '';}};
+   const DAY=864e5,LEFT=()=>Math.max(0,Math.ceil(((save.countryT||0)+30*DAY-Date.now())/DAY));
+   /* rakibin ülkesi: rakip havuzundaki köken (org) → ülke */
+   const ORG={tr:['TR'],en:['US','GB','CA','AU'],ar:['SA','EG','AE','MA'],fa:['IR'],af:['NG','KE','GH','ZA'],br:['BR'],cn:['CN'],de:['DE'],es:['ES','MX','AR','CO'],fr:['FR'],gr:['GR'],in:['IN'],it:['IT'],jp:['JP'],kr:['KR'],pl:['PL'],ru:['RU']};
+   {const _m=makeOpp;makeOpp=function(){const o=_m.apply(this,arguments);try{if(o&&!o.cc){const l=ORG[o.org]||['TR'];o.cc=l[Math.floor(Math.random()*l.length)];}}catch(_){}return o;};}
+   /* maçta: isimlerin yanında (ortaya bakan tarafta) bayrak; 2 kişilik yerel oyunda yok */
+   {const _u=updateHud;updateHud=function(){const r=_u.apply(this,arguments);try{if(mode!=='2p')for(let i=0;i<2;i++){
+-      const ai=isAI(i),c=ai?(OPP&&OPP.cc):(i===0?save.country:null),pn=$('p'+i)&&$('p'+i).querySelector('.pname');if(!pn||!c)continue;
++      const ai=isAI(i),c=ai?(OPP&&OPP.cc):(i===0?myCC():null),pn=$('p'+i)&&$('p'+i).querySelector('.pname');if(!pn||!c)continue;
+       const nm=[...pn.children].find(e=>e.tagName==='SPAN'&&e.style.flex.startsWith('1'));if(!nm)continue;
+       const f=document.createElement('span');f.className='b7fl';f.textContent=flag(c);if(i===0)nm.after(f);else nm.before(f);}}catch(_){}return r;};}
+   /* sıralama: kendi satırında bayrak */
+-  {const _r=renderLead;renderLead=function(){const r=_r.apply(this,arguments);try{const b=$('ldMe')&&$('ldMe').querySelector('.mt b');if(b&&save.country&&b.textContent.indexOf(flag(save.country))!==0)b.textContent=flag(save.country)+' '+b.textContent;}catch(_){}return r;};}
++  {const _r=renderLead;renderLead=function(){const r=_r.apply(this,arguments);try{const b=$('ldMe')&&$('ldMe').querySelector('.mt b');const c=myCC();if(b&&c&&b.textContent.indexOf(flag(c))!==0)b.textContent=flag(c)+' '+b.textContent;}catch(_){}return r;};}
+   /* profil: isim yanında bayrak + ülke satırı (değiştir / kalan gün) */
+   {const _p=openProfile;openProfile=function(){const r=_p.apply(this,arguments);try{const P=$('pf4');if(!P)return r;const c=save.country||(U()&&U().guess());
+       const fl=P.querySelector('.pf4Fl');if(fl&&c){fl.classList.add('b7e');fl.textContent=flag(c);}
+diff --git a/tests/test_bayrak7.py b/tests/test_bayrak7.py
+index 7a07694..ec7905a 100644
+--- a/tests/test_bayrak7.py
++++ b/tests/test_bayrak7.py
+@@ -95,3 +95,15 @@ def test_bayrak_profil_mac_siralama(game):
+     g.js("openLead&&openLead()"); g.wait(300)
+     assert g.js("document.querySelector('#ldMe .mt b').textContent").startswith('🇫🇷')
+     no_errors(g)
++
++
++def test_ana_ekranda_bayrak(game):
++    """surum-99: ana ekranda ismin yanında bayrak; kayıtta ülke yoksa (eski oyuncu) telefondan tahmin edilen ülke."""
++    g = game(init=TR); g.login(); g.js("save.country='DE';persist();show('menu')"); g.wait(1300)
++    r = g.js("""(()=>{const n=document.querySelector('#menu .m7nm');const a=getComputedStyle(n,'::after');return {fl:n.dataset.fl,c:a.content,w:n.getBoundingClientRect().width}})()""")
++    assert r['fl'] == '🇩🇪' and '🇩🇪' in r['c'], r
++    g.js("delete save.country;persist();MENU7.refresh()"); g.wait(200)
++    assert g.js("document.querySelector('#menu .m7nm').dataset.fl") == g.js("BBA_ULKE.flag(BBA_ULKE.guess())")
++    g.js("startGame('ai','easy',{kind:'match',room:ROOMS[1],game:'8',label:'t'})"); g.wait(300)
++    assert g.js("[...document.querySelectorAll('#p0 .b7fl')].map(x=>x.textContent)") == [g.js("BBA_ULKE.flag(BBA_ULKE.guess())")]
++    no_errors(g)
