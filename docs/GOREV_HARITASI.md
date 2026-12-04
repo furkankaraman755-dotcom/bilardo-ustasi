@@ -523,13 +523,9 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 - Güç eğrisi doğrusal değil (düşük güçte hassas); bant geri tepmesi hıza bağlı (8 Ball Pool ölçümü).
 - 8'i erken/faulle/yanlış cebe sokma, grup seçimi, yanlış top önce, ıskalama, beyaz cebe, süre aşımı mevcut.
 
-## BEKLEYEN (Furkan "başla" diyene kadar yapma) — 04.12.2026 akşam: GİRİŞ EKRANI YENİDEN (sabit arka plan + kodla çizilen düğme/paneller)
-- Furkan: arka plan **her zaman sabit** kalsın; Giriş/Üye Ol vb. basınca salon değişmesin/oynamasın (eski 12 pencere görselinin her birinde salon birkaç piksel farklı → geçişte salon "kıpırdıyor").
-- Furkan **sadece temiz arka plan** verdi: `a/ccad68e8f4f3.webp` (2400×1080, düğme/yazı/sürüm/ses/dil YOK; 3,2 MB → uygularken sıkıştır, ~%85 kalite).
-- Yapılacak (başla deyince): **tek sabit arka plan**; ana ekran düğmeleri (Giriş, Üye Ol, Misafir, Google, Apple, Diğerleri), **ses + dil düğmeleri**, **sürüm yazısı** ve **12 pencerenin panelleri kodla çizilir** (camgöbeği neon çerçeve, altın köşe süsleri, mavi parlak düğmeler — eski görünüm örnek). Yazılar 14 dilde canlı. Basınca düğme içeri göçer + parlar; paneller surum-93 animasyonlarıyla (yaylanarak açılış, kapanış, geçiş) — salon hiç değişmez. Ses kapalıyken ses simgesi değişir.
-- **Yükleme ekranı** ("Yükleniyor" yazan ekran): Furkan'ın temiz görseli `a/490ee13d1b25.webp` (2400×1080, snooker oyuncusu, çubuk/yazı YOK; sıkıştır). Eski yükleme görselinin yerine; ilerleme çubuğu + "Yükleniyor %X" yazısı + sürüm kodla çizilir (aynı neon tarz), çubuk akıcı dolar.
-- Önce **ana ekran + Giriş Yap penceresi** yapılıp ekran görüntüsü Furkan'a gösterilecek; beğenirse kalan pencereler.
-- **Ülke seçimi** (karar: girişte değil, **kayıttan/misafirden hemen sonra bir kez**): telefonun dil/bölgesinden otomatik tahmin, tek dokunuşla onay ya da listeden seç; sonra profilden değişir, **30 günde bir** değiştirilebilir (ülke sıralaması/1'e 1 ülke masası hilesine karşı). Aynı tarzda pencere.
+## ✅ YAPILDI (surum-94, 04.12.2026 gece): GİRİŞ EKRANI YENİDEN — sabit arka plan + kodla çizim, yükleme ekranı, ülke seçimi
+- Ayrıntı: PROJE_NOTLARI "4 Aralık — surum-94". Kaynak görseller sıkıştırıldı: salon `a/f40a38e544c9.webp`, yükleme `a/ad73da01daa0.webp`.
+- **Açık kalanlar (Furkan'a söylendi):** ülke bayrağının profilde/maçta/sıralamada gösterilmesi + profilden 30 günde bir değiştirme (veri hazır: save.country, save.countryT, BBA_ULKE.canChange); aynı animasyon/çizim sistemi diğer pencerelere.
 
 ## Sıradaki görev — NEREDE KALDIK (04.12.2026 gece)
 - **YENİ ÖNCELİK (04.12):** AŞAMA 8T — önce 8T-01 + 8T-02 (+ testleri), sonra 8T-04 arkadaşın kararıyla, sonra 8T-05 referans vuruşlar. Aşağıdaki eski sıra bundan sonra gelir.

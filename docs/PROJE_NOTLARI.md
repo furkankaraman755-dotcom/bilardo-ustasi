@@ -3,12 +3,12 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 3 Aralık 2026 (gece) · Son sürüm: **surum-93** (giriş pencere animasyonları) · Sıradaki: **Furkan surum-92/93'ü telefonda dener** (fizik hissi + giriş animasyonları); beğenirse aynı animasyon sistemi bütün pencerelere → **10 Top masa görseli** → **yeni ıstakalar** → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
+Son güncelleme: 3 Aralık 2026 (gece) · Son sürüm: **surum-94** (giriş ekranı sabit arka plan + kodla çizim, ülke seçimi) · Sıradaki: **Furkan surum-94'ü telefonda dener**; sonra bayrağı profilde göstermek / diğer pencereler → **10 Top masa görseli** → **yeni ıstakalar** → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
 2. Teknik altyapı (kod, kayıt, ekranlar, testler, derleme)
-3. Şimdiye kadar ne yaptık (19 Kasım → surum-93, tarih sırasıyla)
+3. Şimdiye kadar ne yaptık (19 Kasım → surum-94, tarih sırasıyla)
 4. Oyunun içeriği (masalar, fiyatlar, sandıklar, lig)
 5. Yaşanan hatalar ve dersler
 6. Konuşulan kararlar (maliyet, sunucu, paket adı, dil, ıstaka, 10 Top, bant fiziği)
@@ -162,7 +162,7 @@ Son güncelleme: 3 Aralık 2026 (gece) · Son sürüm: **surum-93** (giriş penc
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **81 test**)
+### Testler (`tests/`, pytest + Playwright, **84 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -499,6 +499,16 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - `fitT`: en küçük boyutta hâlâ taşıyorsa %75'e kadar (Rusça "ЗАРЕГИСТРИРОВАТЬСЯ ›" ok simgesi yüklenince taşıyordu — eskiden de vardı, testte simge yüklenmediği için görünmüyordu).
 - Kontrol: Playwright video kaydı kare kare (açılış, geçiş, kapanış, dil). Test: `test_giris_anim.py` (2). Toplam 81. Denetçi 4 bulgu (bekleyen pencerede eski pencere dokunuşu, closeM bekleyeni kapatmıyordu, dil değişiminde menü flaşı, toast gizli) → düzeltildi.
 - **Sıradaki öneri:** aynı animasyon sistemi oyunun diğer pencerelerine (mağaza, ayarlar, maç sonu, ödül) — Furkan onayı bekliyor.
+
+### 4 Aralık gece — surum-94 (giriş ekranı: sabit arka plan + kodla çizim, yükleme ekranı, ülke seçimi)
+- Furkan: "arka plan her zaman sabit kalsın, Giriş/Üye Ol'a basınca salon oynamasın"; sadece temiz salon görseli verdi, gerisi kodla. Eski 12 pencere görselinde salon birkaç piksel farklıydı (geçişte "kıpırdıyordu").
+- **Yapı:** V'de tek salon `A.bg8`. `mainChrome` (3 eğik büyük düğme skewX(-13°): camgöbeği/altın/mor; ayırıcı; Google/Apple/Diğerleri hap düğmeler), `topChrome` (ses/dil; sessizde kırmızı çarpılı hoparlör, `spkSync`), `verChrome` (sürüm hapı). Pencereler: `mk` arka plan eklemez, `pz` içine `panel()` (neon çerçeve + altın köşe SVG + elmaslar) ve `CH[key]` (ibox: simge+ayraçlı kutu; btn: altın kenarlı parlak mavi hap; cbox; box; rozet `badge('ex'|'ok')` defneli, `envelope`). X her pencerede panelin sağ üst köşesinde (`mk`). `widen()` düğme/başlık yazılarını kabın genişliğine açar. `.l8modal`: ana menü söner + `.l8dim` karartma. Basma: `linkPress` (görünmez dokunma alanı ↔ çizim aynı dikdörtgen) → `.dn` (göçme + parlama).
+- Ses penceresi: `.l8sl` kaydırıcı, `.l8pp` yüzde (Intl dil biçimi), `.l8tg8` anahtar. Dil/koşul/ülke: `sbar` kaydırma çubuğu, seçili satır CSS.
+- **Yükleme ekranı** (girişten sonra + açılış `boot`): `A.yk8` + `.l8ybar/.l8yfill` (parıltılı dolum).
+- **Ülke seçimi** `W.ulke`: `enter()` başında `!save.country` ise bir kez (kayıt sonrası uygulama kapansa da). `ccGuess` (navigator.languages bölgesi → saat dilimi → dil), `ccName` Intl.DisplayNames (14 dil, yoksa kod), `ccFlag` emoji, arama (aksansız), geri tuşu atlatmaz, X yok (bilinçli). `save.country`, `save.countryT`; `BBA_ULKE.canChange()` 30 gün. **Bayrak henüz hiçbir yerde gösterilmiyor** (profil/maç/sıralama — sıradaki iş).
+- 22 eski görsel + 2 sıkıştırılmamış kaynak silindi (≈11 MB). `pre/preAll` artık az görsel yükler.
+- Denetçiler (kod + görsel, 2 ajan): takılı karartma (hemen kapatılan pencere), ses iptalinde hoparlör simgesi, kayıt sonrası ülke atlanması, ülke oklarının dokunma alanı → düzeltildi; başlık/düğme yazısı darlığı, X yeri/boyu, simge-yazı çakışması, Google/Apple yazı boyu, yüzde biçimi, koşullar kesik madde, yükleme yazısı zemini → düzeltildi. **Bırakılanlar (Furkan'a söylendi):** dil/ülke satırları ~30 dp (dokunma biraz küçük), dil penceresi başlığı seçili dilin adı (eski tasarım), Doğrula ekranının küçük eksikleri, Montserrat'ta "Ol" "OI" gibi okunuyor, yükleme görseli snooker masası.
+- Test: `test_giris_anim.py` 5 test; test_v6 akışları ülke adımıyla. Toplam 84.
 ---
 
 ## BÖLÜM 4 — Oyunun içeriği (surum-90 itibarıyla)

@@ -296,4 +296,5 @@ Kozmetik dondurma burada kalkar.
 - 3 Aralık 2026 · **surum-91**: 8 Ball Pool tarzı nişan — hayalet top, hedef çizgisi her temasta (boy 4 çap × cos kesme), beyaz sekme ≤3 çap, beyaz top göstergesi şeffaf, falso paneli küçük.
 - 4 Aralık 2026 · **surum-92**: Top fiziği 8BP ölçümüne göre — yuvarlanma 1,43 çap/sn² sabit, tam güç 80 çap/sn, güç eğrisi 2,2, bant hıza bağlı (yavaş ölü, sert canlı), yapay zekâ bant atışı uyarlandı. Açışta top girme ~%15 (karar Furkan'da).
 - 4 Aralık 2026 · **surum-93**: Giriş pencereleri — görselsiz kare kalktı (ön yükleme), açılış/geçiş/kapanış animasyonları, basma parlaması. Sırada: aynı sistem diğer pencerelere (onay bekliyor).
+- 4 Aralık 2026 gece · **surum-94**: Giriş ekranı sabit salon + kodla çizilen düğme/paneller, yeni yükleme ekranı, ülke seçimi (kayıttan sonra bir kez). Sırada: bayrağı profilde göstermek.
 - **Sıradaki (3 Aralık akşamı):** 10 Top masa görseli (Furkan) → yeni ıstakalar (Furkan üretecek; ödüller bağlanacak) → F-01 özel falso arayüzü → ana ekrandan düşenlerin yeri → fizik his ayarı → Snooker / 3 Bant → K-00. Ayrıntı: PROJE_NOTLARI Bölüm 7.
