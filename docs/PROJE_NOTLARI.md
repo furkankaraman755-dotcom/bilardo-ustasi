@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 3 Aralık 2026 (gece) · Son sürüm: **surum-94** (giriş ekranı sabit arka plan + kodla çizim, ülke seçimi) · Sıradaki: **Furkan surum-94'ü telefonda dener**; sonra bayrağı profilde göstermek / diğer pencereler → **10 Top masa görseli** → **yeni ıstakalar** → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
+Son güncelleme: 4 Aralık 2026 · Son sürüm: **surum-95** (Antrenman → Oluşturucu Modu: masa düzenleyici) · Sıradaki: **Furkan surum-95'i telefonda dener**; sonra bayrağı profilde göstermek / diğer pencereler → **10 Top masa görseli** → **yeni ıstakalar** → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -162,7 +162,7 @@ Son güncelleme: 3 Aralık 2026 (gece) · Son sürüm: **surum-94** (giriş ekra
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **84 test**)
+### Testler (`tests/`, pytest + Playwright, **88 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -511,10 +511,20 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Test: `test_giris_anim.py` 5 test; test_v6 akışları ülke adımıyla. Toplam 84.
 ---
 
+### 4 Aralık — surum-95 (Antrenman → Oluşturucu Modu)
+- Furkan referans video verdi (akış/yerleşim örnek alındı, logo/yazı/grafik kopyalanmadı; siyah-altın tema).
+- **Giriş:** ana menüdeki "Egzersiz" kartı artık **ANTRENMAN** penceresini açar (`#antr`): *Serbest Egzersiz* (eski egzersiz, aynen) ve *Oluşturucu Modu* (YENİ). Kart görseli değişmedi (yeni kart görseli gelirse takılır).
+- **Yapı:** sona eklenen `(function BLD(){` sarmalayıcısı; `gopt={kind:'practice',game:'practice',builder:true}` → egzersizin rakipsiz/süresiz/kuralsız/ücretsiz akışı aynen. `#game.bld` sınıfı HUD'un sol/orta kısmını ve tüpü gizler; falso topu, güç çubuğu, ince ayar, nişan çizgileri aynı.
+- **Üst panel `#bldP`** (2400×1080 tasarım ölçüsü, `fit()` ile falso topunun soluna sığar): ipucu yazısı, 8 toplu palet (masadakiler soluk), 1-8 / 8-15, Üçgen diz (15, sabit yasal sıra), Elmas diz (9: 1 önde, 9 ortada), Masayı Temizle (beyaz kalır), Dizilimi geri yükle, X (menüye).
+- **Düzenleme:** her top (beyaz dahil) sürüklenir; tutma alanı `max(1.7R, 24 css px)`; sürüklerken kesik halka + büyüteç (masa görüntüsü 1.8× büyütülür, parmağın üstünde). Bırakınca `near()` en yakın geçerli yere oturtur: bant içi, `segContact` ile çene/bant çakışması yok, cebe `p.r+0.6R`'den yakın değil, toplar üst üste değil. Palete dokunma → ayak noktasına en yakın boş yer; paletten sürükleme → bırakılan yer; masa dışına bırakılırsa palette kalır. Topa dokunup kaldırmak eskisi gibi nişan alır.
+- **Atış:** normal atış sistemi. Atıştan önce dizilim saklanır (`snap`). Giren top palete döner (yeni oyun başlamaz); beyaz girerse atıştan önceki yerine döner. "Dizilimi geri yükle" aynı atışı tekrar kurar.
+- Denetçi (1 ajan): ikinci parmak, tutma alanı (top 1.45R, beyaz 1.8R), büyüteç parmak altına düşmesin (yana kayar), takılı sürükleme (visibilitychange/blur), geri yükleme falso+nişanı da getirir, X iki dokunuşla çıkar → düzeltildi.
+- Test: `test_olusturucu.py` 4 test (menü/panel, diz-temizle-ekle-sürükle-cep, atış-palete dönüş-geri yükle-beyaz, çıkış ve diğer modlar etkilenmiyor). Toplam 88.
+---
 ## BÖLÜM 4 — Oyunun içeriği (surum-90 itibarıyla)
 - **Açılış:** her açılışta yükleme ekranı → giriş ekranı (giriş yoksa) ya da ana menü.
 - **Giriş:** Giriş Yap, Üye Ol (+ Kullanım Koşulları), Misafir, Diğer Seçenekler (Facebook/X/Discord), Google, Apple; dil ve ses düğmeleri. Sunucu gerektirenler (sosyal giriş, e-posta doğrulama, şifre sıfırlama) yayında "sunucu kurulunca açılacak" der; test APK'sında e-posta akışı "TEST:" kodla gösterilir.
-- **Ana ekran modları:** 8 Top, 9 Top (giriş 1.000 / ödül 2.000), **10 Top** (giriş 2.500 / ödül 5.000, WPA kuralları), Turnuva, Egzersiz çalışıyor; Snooker, 3 Bant "yakında".
+- **Ana ekran modları:** 8 Top, 9 Top (giriş 1.000 / ödül 2.000), **10 Top** (giriş 2.500 / ödül 5.000, WPA kuralları), Turnuva, Antrenman (Serbest Egzersiz + Oluşturucu Modu) çalışıyor; Snooker, 3 Bant "yakında".
 - **Vuruş türleri:** normal, takip, geri çekme (güçlü geri), yan falso, kavis (ıstaka ~25°), massé (ıstaka ~75°). Yapay zekâ falsosuz/düz vurur.
 - **Ülke masaları (1'e 1):** 17 oda. Ödül = 2 × giriş, net kazanç = giriş. 1'e 1'de ülkenin kendi masası kullanılır.
   - Portekiz 250 · İtalya 1K · Fransa 4K · Hollanda 5K · Brezilya 10K · Japonya 50K · Mısır 100K

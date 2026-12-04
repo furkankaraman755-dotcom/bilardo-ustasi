@@ -523,6 +523,9 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 - Güç eğrisi doğrusal değil (düşük güçte hassas); bant geri tepmesi hıza bağlı (8 Ball Pool ölçümü).
 - 8'i erken/faulle/yanlış cebe sokma, grup seçimi, yanlış top önce, ıskalama, beyaz cebe, süre aşımı mevcut.
 
+## ✅ YAPILDI (surum-95, 04.12.2026): OLUŞTURUCU MODU — Antrenman → Oluşturucu Modu (masa düzenleyici)
+- Ayrıntı: PROJE_NOTLARI "4 Aralık — surum-95". Kod: sona eklenen `BLD` sarmalayıcısı; test `test_olusturucu.py`.
+
 ## BEKLEYEN (Furkan "hepsini düzelt", ama "bekle başlama" — 04.12.2026 21:27): surum-94 sonrası 7 madde
 1. **Bayrak göster:** save.country'yi profilde, maçta (rakip yanında) ve sıralamada göster; profilden ülke değiştirme (BBA_ULKE.canChange, 30 gün kuralı, kalan gün yazsın).
 2. **Yükleme görseli snooker masası** (kırmızı toplar) → 8 top uyumsuz. Furkan'a 8 toplu yeni görsel sor ya da görselde ne yapılacağını sor (görsel değiştirme kararı Furkan'ın).
