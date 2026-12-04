@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 4 Aralık 2026 · Son sürüm: **surum-95** (Antrenman → Oluşturucu Modu: masa düzenleyici) · Sıradaki: **Furkan surum-95'i telefonda dener**; sonra bayrağı profilde göstermek / diğer pencereler → **10 Top masa görseli** → **yeni ıstakalar** → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
+Son güncelleme: 4 Aralık 2026 · Son sürüm: **surum-96** (Antrenman → Oluşturucu Modu: masa düzenleyici) · Sıradaki: **Furkan surum-96'i telefonda dener**; sonra bayrağı profilde göstermek / diğer pencereler → **10 Top masa görseli** → **yeni ıstakalar** → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -511,7 +511,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Test: `test_giris_anim.py` 5 test; test_v6 akışları ülke adımıyla. Toplam 84.
 ---
 
-### 4 Aralık — surum-95 (Antrenman → Oluşturucu Modu)
+### 4 Aralık — surum-96 (Antrenman → Oluşturucu Modu)
 - Furkan referans video verdi (akış/yerleşim örnek alındı, logo/yazı/grafik kopyalanmadı; siyah-altın tema).
 - **Giriş:** ana menüdeki "Egzersiz" kartı artık **ANTRENMAN** penceresini açar (`#antr`): *Serbest Egzersiz* (eski egzersiz, aynen) ve *Oluşturucu Modu* (YENİ). Kart görseli değişmedi (yeni kart görseli gelirse takılır).
 - **Yapı:** sona eklenen `(function BLD(){` sarmalayıcısı; `gopt={kind:'practice',game:'practice',builder:true}` → egzersizin rakipsiz/süresiz/kuralsız/ücretsiz akışı aynen. `#game.bld` sınıfı HUD'un sol/orta kısmını ve tüpü gizler; falso topu, güç çubuğu, ince ayar, nişan çizgileri aynı.
@@ -520,6 +520,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Atış:** normal atış sistemi. Atıştan önce dizilim saklanır (`snap`). Giren top palete döner (yeni oyun başlamaz); beyaz girerse atıştan önceki yerine döner. "Dizilimi geri yükle" aynı atışı tekrar kurar.
 - Denetçi (1 ajan): ikinci parmak, tutma alanı (top 1.45R, beyaz 1.8R), büyüteç parmak altına düşmesin (yana kayar), takılı sürükleme (visibilitychange/blur), geri yükleme falso+nişanı da getirir, X iki dokunuşla çıkar → düzeltildi.
 - Test: `test_olusturucu.py` 4 test (menü/panel, diz-temizle-ekle-sürükle-cep, atış-palete dönüş-geri yükle-beyaz, çıkış ve diğer modlar etkilenmiyor). Toplam 88.
+- Not: CI run 95 başka sohbetin belge commit'ine gitti (surum-95 = surum-94 ile aynı oyun); bu iş **surum-96** olarak çıktı. Belge commit'lerine `[skip ci]` konmalı.
 ---
 ## BÖLÜM 4 — Oyunun içeriği (surum-90 itibarıyla)
 - **Açılış:** her açılışta yükleme ekranı → giriş ekranı (giriş yoksa) ya da ana menü.
