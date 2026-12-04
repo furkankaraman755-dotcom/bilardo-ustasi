@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 4 Aralık 2026 (gece) · Son sürüm: **surum-97** (Efsanevi koleksiyonu: Sakura Katana animasyonlu ıstaka) · Sıradaki: **Furkan surum-97'yi telefonda dener**; bekleyen 7 madde (GOREV_HARITASI) → **10 Top masa görseli** → **yeni ıstakalar** (aynı Efsanevi yolu) → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
+Son güncelleme: 4 Aralık 2026 (gece, 23:59) · Son sürüm: **surum-98** (bekleyen 7 madde + 8T-01/02) · Sıradaki: **Furkan surum-98'i telefonda dener** → 7 madde-2 için 8 toplu yükleme görseli (Furkan) → **AŞAMA 8T devamı** (8T-04 arkadaşın kararı, 8T-05…) → bkz. Bölüm 7
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -163,7 +163,7 @@ Son güncelleme: 4 Aralık 2026 (gece) · Son sürüm: **surum-97** (Efsanevi ko
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **91 test**)
+### Testler (`tests/`, pytest + Playwright, **100 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -177,6 +177,8 @@ Son güncelleme: 4 Aralık 2026 (gece) · Son sürüm: **surum-97** (Efsanevi ko
 | `test_devmode` | Test modu açık/kapalı farkı |
 | `test_gorunus` + `gorunus.py` | Ekranlar önceki commit'le piksel piksel karşılaştırılır (eşik 25 piksel). Bilerek görünüş değiştiren commit'e **`[görünüş]`** yazılır |
 | `test_v6` | LOGIN8 (üye ol + e-posta doğrulama + giriş, misafir, dil, ses, 14 dilde yazı taşmaması, dil↔ses geri döngüsü), açılış yükleme ekranı, sadece Başlangıç ıstakası; menü, mağaza, masalar; pot çipi; amblem ve Android simgeleri (G-04) |
+| `test_kurallar8` | 8T-03: `endShot` her durum (açılış, açık masa, grup seçimi, yanlış top önce, ıskalama, beyaz cebe, 8 erken/faulle/yanlış cebe/kurallı, süre aşımı), 8T-01 bant faulü (elle + gerçek atış), 8T-02 masadan çıkan top (renkli/8/beyaz, 9 Top'ta eski davranış), açılışta 8 beyazın üstüne konmaz |
+| `test_bayrak7` | 7 madde: ülke ✕/geri tuşu tahminle devam, dil başlığı + 110 px satır, ÜYE OL + doğrula, bayrak profil/maç/sıralama + profilden değiştirme (30 gün, Ses'ten dönüşte mod korunur) |
 | `test_on_top` | 10 Top: dizilim, sıralı vuruş faulü, seçilen cep → devam, şans eseri girme → devam/pas, 10 ile kazanma + ödül, 10'un geri konması, bant faulü, dokunarak seçim nişanı bozmaz, ana menü kartı |
 | `test_fizik2` | surum-90 fizik: bant 0.78/≤0.95 ve temas R, çene 0.60 doğru yöne, yan falso sadece bantta, top-top 0.95 + stop atış, kayma→yuvarlanma→durma, tunneling yok + banttan dışarı itme, debug kapalı |
 | `test_bant` | Bant: 4 bantta geliş = yansıma açısı, temas noktası R; nişan noktaları gerçek yolda (<0,001 birim; çoklu bant, falso, cep ağızları); cep açıklığı bant sayılmaz; ekran ölçüsünden bağımsız |
@@ -531,6 +533,14 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Denetçi (1 ajan): ad kısalıyordu ("Sakura"), "Kullanılıyor" çerçevesi örtülüyordu, güç çubuğunda efekt donuyordu, hata durumunda tuval durumu sızabilirdi, seviye satırı parça istiyordu → düzeltildi. Ödül sandıklarına karışmadığı doğrulandı.
 - Test: `test_efsanevi.py` 3 test (koleksiyon/sekme/etiket/statü/seçim/kayıt, görsel şeffaflık + uç hizası, çizim hızı < 4 ms). Toplam 91.
 ---
+### 4 Aralık gece — surum-98 (bekleyen 7 madde + 8T-01/02)
+- **Sıra karışıklığı:** yeni sohbette defter okununca 8T öne alındı; Furkan "biz 7 maddeyi yapacaktık" dedi. İkisi aynı sürümde çıktı.
+- **7 madde:** (1) bayrak profilde (isim yanında emoji + "Ülke · değiştir / N gün sonra" düğmesi), maçta (iki ismin ortaya bakan yanında; rakibin ülkesi `makeOpp` kökeninden `OPP.cc`; 2 kişilik yerel oyunda yok), sıralamada (`#ldMe` "MEVCUT LİGİM" başında). Profilden değiştirme: `show('login')` → `LOGIN8.open('ulke','degis')` → ONAYLA/✕ → menü + profil; 30 günde bir (`countryT`). (2) yükleme görseli → **Furkan'ın 8 toplu görseli bekleniyor**. (3) dil/ülke satırları 110 px. (4) dil başlığı hep "DİL SEÇ" (14 dil, `dl_sec`). (5) ülke penceresinde ✕ + Android geri: tahmin edilen ülkeyle devam, `countryT=0` (profilden hemen düzeltilebilir). (6) TR "Üye Ol" → "ÜYE OL". (7) doğrula: sayaç sürerken "tekrar gönder" %45 soluk, sıradaki kutu parlak çerçeve (`.nx`), "6 haneli" bölünmez.
+- **8T-01:** 8 Top'ta (açılış hariç) temastan sonra hiçbir top banda değmez ve top girmezse faul (`railHit8`, `cush()` içinde `firstHit!==null`). **8T-02:** `railStep` −2 → 8 Top'ta `offBall` (cebe/tepsiye sayılmaz) → faul; renkli top ayak noktasına (`spotFree`, beyaz dahil çakışmasız), beyaz: top elde; 8 masadan çıkarsa oyun bitmez, geri konur. 9/10 Top/egzersizde eski davranış. Açılışta giren 8 artık beyazın üstüne konmaz.
+- Kod: dosya sonunda `/* ===== BAYRAK7 */` (CSS + `makeOpp`/`updateHud`/`renderLead`/`openProfile` sarmalayıcıları, `window.BAYRAK7.left`); LOGIN8 içinde küçük satır içi değişiklikler.
+- Denetçi 2 ajan: 8T ONAY (+ açılışta 8'in beyaz üstüne konması, düzeltildi); 7 madde: profilden açılan ülke penceresinde Ses/Dil'e gidip dönünce "değiştir" modu kayboluyordu (`FS.ulChg`), ✕'te 30 gün kilidi → düzeltildi.
+- Test: `test_kurallar8.py` 5, `test_bayrak7.py` 4; eski 2 test bilerek güncellendi (dil başlığı, ülke geri tuşu). Toplam 100.
+---
 
 ## BÖLÜM 4 — Oyunun içeriği (surum-97 itibarıyla)
 - **Açılış:** her açılışta yükleme ekranı → giriş ekranı (giriş yoksa) ya da ana menü. Giriş ekranında salon arka planı hiç oynamaz; düğmeler/paneller kodla çizilir (surum-94). Kayıttan/misafirden sonra bir kez **ülke seçimi** (telefonun bölgesinden tahmin; `save.country`).
@@ -604,6 +614,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 | `CUE_CY` tanımlanmadan erişim (TDZ) riski | `const` sonradan tanımlıydı | O satır sona eklenen betiğe taşındı |
 | Istaka adı "Sakura" diye kısaldı (denetçi) | `shortenCues` uzun adları kısaltıyor | Efsanevi ıstakalarda tam ad geri yazılır |
 | Yayın testinde "ıstakalar açık" hatası | Efsanevi ıstaka herkese bedava veriliyordu | Bedava yalnız test sürümünde (`TEST_UNLOCK`) |
+| Yeni sohbette yanlış işe başlandı (surum-98) | Defterde iki ayrı "sıra" vardı (başlıkta 7 madde, Bölüm 7'de 8T) | Tek "Sıradaki" satırı; emin değilsem Furkan'a sorarım |
 | İlk geri falso etkisizdi (surum-81 ayarı) | Kayma sürtünmesi (MU_S) gerçek değerde çok güçlüydü, dönüş temastan önce bitiyordu | MU_S 0.16→0.035, SPIN_K 1.7; ölçüm testleri (`test_fizik`) |
 
 > Siyah ekran, bozuk ekran ya da çalışmayan düğme olursa: **Ayarlar → Hakkında → 📋 Hata raporunu kopyala**, sohbete yapıştır (ya da ekran görüntüsü). Oyunu silmeden önce yapılmalı.
@@ -640,21 +651,22 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
-**Durum (4 Aralık 2026, 23:15):** son sürüm **surum-97**. 4 Aralık'ta çıkanlar: surum-92 (8BP top fiziği), 93 (giriş pencere animasyonları), 94 (giriş ekranı sabit arka plan + ülke seçimi), 96 (Antrenman → Oluşturucu Modu), 97 (Efsanevi koleksiyonu: Sakura Katana). Testler 91/91 yeşil.
+**Durum (4 Aralık 2026, 23:59):** son sürüm **surum-98** (bekleyen 7 maddeden 6'sı + 8T-01/02/03). Testler 100/100.
 
 **Sıra (Furkan'ın 04.12 önceliğine göre: önce 8 Top'un fiziği ve kuralları):**
 
-**0. Telefonda deneme — surum-96 ve surum-97** (Furkan)
+**0. Telefonda deneme — surum-96, 97 ve 98** (Furkan) — surum-98: bayrak (profil, maç, sıralama), profilden ülke değiştirme, büyük satırlar, ✕, doğrula ekranı; 8 Top'ta bantsız atış ve masadan çıkan top artık faul.
 - Oluşturucu Modu: palet topları (~33 px) parmakla rahat seçiliyor mu? Sürükleme/büyüteç, Üçgen/Elmas diz, Dizilimi geri yükle, ✕ (iki dokunuş). Paletteki toplar küçük gelirse: ipucu yazısı kısaltılıp toplar büyütülür.
 - Sakura Katana: liste/önizleme/masada animasyon akıcı mı, ucu beyaz topa doğru geliyor mu, güç çekince geri gidiyor mu, ucuz telefonda kasma var mı.
 - Giriş ekranı (surum-94) ve ülke seçimi.
 
 **1. AŞAMA 8T — 8 Top'u tamamlama** (ayrıntı `GOREV_HARITASI.md` → AŞAMA 8T; Furkan "başla" dedi, sırası geldi)
-- **Kritik:** **8T-01** temastan sonra hiçbir top banda değmezse faul (`b.cush` zaten sayılıyor) · **8T-02** masadan çıkan top "cebe girdi" sayılıyor → doğrusu faul + top yerine (beyazsa top elde) · **8T-03** `endShot` için her duruma ayrı kural testi · **8T-04** açılış kuralları (4 top banda, açılışta beyaz/8 girerse) — **arkadaşın kararı** gerekli.
+- ✅ **8T-01, 8T-02, 8T-03** surum-98'de yapıldı. Sırada: **8T-04** (arkadaşın kararı).
+- (eski not) **Kritik:** **8T-01** temastan sonra hiçbir top banda değmezse faul (`b.cush` zaten sayılıyor) · **8T-02** masadan çıkan top "cebe girdi" sayılıyor → doğrusu faul + top yerine (beyazsa top elde) · **8T-03** `endShot` için her duruma ayrı kural testi · **8T-04** açılış kuralları (4 top banda, açılışta beyaz/8 girerse) — **arkadaşın kararı** gerekli.
 - **Önemli:** 8T-05 gerçek masada 10 referans vuruş → test kaydı · 8T-06 yan falsonun hedef topu itmesi (throw) · 8T-07 yan falsoda beyazın sapması (squirt; karar: gerçekçilik mi kolaylık mı) · 8T-08 bant teması (3 Bant öncesi şart) · 8T-09 gerçek kayıt sesleri · 8T-10 botların falso kullanması.
 - Her sürümde 2–3 düzeltme; her sürümü arkadaş telefonda dener.
 
-**2. Bekleyen 7 madde (surum-94 sonrası — Furkan "hepsini düzelt" ama "bekle, başlama" dedi; "başla" denmeden yapılmaz)**
+**2. Bekleyen 7 madde — ✅ surum-98** (2. madde hariç: yükleme ekranındaki snooker masası için Furkan'ın 8 toplu görseli bekleniyor; gelince `a/` içine, `A.yk8` değişir)
 1. Bayrak: profilde, maçta (rakip yanında) ve sıralamada; profilden ülke değiştirme (30 günde bir, `BBA_ULKE.canChange`, kalan gün yazsın).
 2. Yükleme görselinde snooker masası var → Furkan'dan 8 toplu görsel istenecek (görsel kararı Furkan'ın).
 3. Dil/ülke satırları büyüsün (78 → ~110 px, ≈44 dp).
@@ -704,7 +716,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **surum-96/97 telefon denemesi:** Oluşturucu paleti rahat mı? Sakura Katana akıcı mı, ucu doğru mu?
 - **Sakura Katana yayında nasıl kazanılacak?** (çip fiyatı / sandık / turnuva / seviye ödülü) · Başka animasyonlu ıstaka var mı?
 - **AŞAMA 8T kararları (arkadaşla):** 8T-04 açılış kuralları, 8T-07 squirt (gerçekçilik mi kolaylık mı), 8T-05 referans vuruş videoları, 8T-09 gerçek ses kayıtları.
-- **Bekleyen 7 madde** için "başla" · yükleme ekranı için 8 toplu görsel.
+- Yükleme ekranı için **8 toplu görsel** (7 madde-2).
 - **Antrenman kart görseli** (isteğe bağlı) · pencere animasyonları diğer ekranlara yayılsın mı?
 - **10 Top masa görseli** · F-01 falso arayüzü görseli · Görevler/Başarılar/Günlük Sandık'ın yeri · masalar satılık mı · iki APK yan yana mı · eski mor ekranlar için görsel · Firebase kullanılacak mı.
 - surum-92 fizik hissi (açışta daha az top girmesi) uygun mu? 10 Top giriş/ödül (2.500/5.000) uygun mu?
@@ -737,7 +749,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ### Her sürümde izlenen yol
 1. `git pull`; istenen iş yapılır (başka ayar bozulmaz).
-2. Testler: değişen kısmın testleri ve tam takım (91 test, ~9 dk) yerelde, sonra CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
+2. Testler: değişen kısmın testleri ve tam takım (100 test, ~9 dk) yerelde, sonra CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
 3. Commit → push → CI → `surum-N` (N = CI çalıştırma sayısı; belge commit'lerinde `[skip ci]`, görünüş değiştiyse `[görünüş]`).
 4. Furkan'a: indirme bağlantısı (test + yayın APK), kısa değişiklik listesi.
 5. `PROJE_NOTLARI.md`, `YOL_HARITASI.md` ve `GOREV_HARITASI.md` güncellenir.

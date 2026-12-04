@@ -491,11 +491,11 @@ Furkan'ın kararı (04.12): **öncelik fizik ve gerçek bilardo hissi.** 8 Top b
 Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sürümü arkadaş telefonda dener.
 
 ### Kritik (kural hataları)
-**8T-01 · "Temastan sonra bant" faulü yok** · K · ⬜
+**8T-01 · "Temastan sonra bant" faulü yok** · K · ✅ surum-98
 - Yasal ilk temastan sonra hiçbir top cebe girmez ve hiçbir top (beyaz dahil) banda değmezse faul olmalı (WPA ve 8 Ball Pool'da var). `endShot`'ta yok; `b.cush` sayacı zaten tutuluyor.
-**8T-02 · Masadan çıkan top "cebe girdi" sayılıyor** · K · ⬜
+**8T-02 · Masadan çıkan top "cebe girdi" sayılıyor** · K · ✅ surum-98
 - `railStep` −2 dönünce `pot(b)` çağrılıyor → `shotPotted`'a giriyor. Doğrusu: renkli top masadan çıkarsa faul + top yerine konur; beyaz çıkarsa faul (beyaz top elde). Grup seçimi/8 numara bundan etkilenmemeli.
-**8T-03 · Kural testleri** · O · ⬜ (2-01 ile birlikte)
+**8T-03 · Kural testleri** · O · ✅ surum-98 (`test_kurallar8.py`)
 - Şu an `test_kurallar.py`'de sadece 3 genel test var. `endShot` için her durum ayrı test: açılış, açık masa, grup seçimi, yanlış top önce, ıskalama, beyaz cebe, 8'i erken/faulle/yanlış cebe sokma, bant kuralı, süre aşımı, 8T-01, 8T-02.
 **8T-04 · Açılış kuralları (arkadaşla karar)** · K · ⬜
 - Karar verilecek: açılışta en az 4 top banda değmezse faul mü? Açılışta beyaz girerse top elde masanın her yerinde mi, sadece baş çizgisinin gerisinde mi? Açılışta 8 + beyaz birlikte girerse ne olur? Şu an: 8 açılışta girerse sadece yerine konuyor.
@@ -529,7 +529,7 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 ## ✅ YAPILDI (surum-96, 04.12.2026): OLUŞTURUCU MODU — Antrenman → Oluşturucu Modu (masa düzenleyici)
 - Ayrıntı: PROJE_NOTLARI "4 Aralık — surum-96". Kod: sona eklenen `BLD` sarmalayıcısı; test `test_olusturucu.py`.
 
-## BEKLEYEN (Furkan "hepsini düzelt", ama "bekle başlama" — 04.12.2026 21:27): surum-94 sonrası 7 madde
+## ✅ YAPILDI (surum-98) — surum-94 sonrası 7 madde (2. madde Furkan'ın 8 toplu görselini bekliyor)
 1. **Bayrak göster:** save.country'yi profilde, maçta (rakip yanında) ve sıralamada göster; profilden ülke değiştirme (BBA_ULKE.canChange, 30 gün kuralı, kalan gün yazsın).
 2. **Yükleme görseli snooker masası** (kırmızı toplar) → 8 top uyumsuz. Furkan'a 8 toplu yeni görsel sor ya da görselde ne yapılacağını sor (görsel değiştirme kararı Furkan'ın).
 3. **Dil/ülke satırları büyüt** (78 → ~110 px, ≈44 dp); liste/kaydırma çubuğu hesapları buna göre.
@@ -542,14 +542,15 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 - Ayrıntı: PROJE_NOTLARI "4 Aralık — surum-94". Kaynak görseller sıkıştırıldı: salon `a/f40a38e544c9.webp`, yükleme `a/ad73da01daa0.webp`.
 - **Açık kalanlar (Furkan'a söylendi):** ülke bayrağının profilde/maçta/sıralamada gösterilmesi + profilden 30 günde bir değiştirme (veri hazır: save.country, save.countryT, BBA_ULKE.canChange); aynı animasyon/çizim sistemi diğer pencerelere.
 
-## Sıradaki görev — NEREDE KALDIK (04.12.2026, 23:15)
-- **Son sürüm:** surum-97 (Efsanevi koleksiyonu: Sakura Katana). Önceki: surum-96 (Antrenman → Oluşturucu Modu), surum-94 (giriş ekranı sabit arka plan + ülke seçimi), surum-93 (giriş pencere animasyonları), surum-92 (8BP top fiziği), surum-91 (8BP nişan). surum-95 boş (belge commit'i CI'ı tetikledi). Testler 91/91.
+## Sıradaki görev — NEREDE KALDIK (04.12.2026, 23:59)
+- **Son sürüm:** surum-98 (bekleyen 7 maddeden 6'sı + 8T-01/02/03). Önceki: surum-97 (Sakura Katana), surum-96 (Oluşturucu Modu). Testler 100/100.
 - **Önce:** Furkan surum-96 ve surum-97'yi telefonda dener (Oluşturucu paleti, Sakura animasyonu ve uç hizası).
-- **Sıra:** 1) **AŞAMA 8T** (8T-01 + 8T-02 + testleri → 8T-04 arkadaşın kararıyla → 8T-05 referans vuruşlar → diğerleri) · 2) **BEKLEYEN 7 madde** ("başla" denince) · 3) Sakura'nın yayında kazanılma yolu + yeni Efsanevi ıstakalar (Furkan isterse) · 4) 10 Top masa görseli · 5) F-01 falso arayüzü · 6) ana ekrandan düşenlerin yeri · 7) pencere animasyonları diğer ekranlara · sonra K-00, 1-10/1-04/1-05, büyük aşamalar.
+- **Sıra (TEK SIRA):** 0) Furkan surum-98'i telefonda dener · 1) 7 madde-2: 8 toplu yükleme görseli (Furkan gönderince) · 2) **AŞAMA 8T devamı** (8T-04 arkadaşın kararıyla → 8T-05 referans vuruşlar → 8T-06…10) · 3) Sakura'nın yayında kazanılma yolu + yeni Efsanevi ıstakalar (Furkan isterse) · 4) 10 Top masa görseli · 5) F-01 falso arayüzü · 6) ana ekrandan düşenlerin yeri · 7) pencere animasyonları diğer ekranlara · sonra K-00, 1-10/1-04/1-05, büyük aşamalar.
 - **Furkan'dan beklenen:** telefon denemesi, Sakura'nın kazanılma yolu, 8T kararları (arkadaş), 7 madde için "başla", yükleme ekranı için 8 toplu görsel, 10 Top masa görseli, F-01 görseli. Ayrıntı: PROJE_NOTLARI Bölüm 7.
 - **Sunucu kararı (26.11.2026):** Hetzner. Firebase sonra konuşulacak.
 
 ## Değişiklik günlüğü
+- 04.12.2026 23:59 — surum-98: bekleyen 7 madde (bayrak profil/maç/sıralama + 30 günde bir değiştirme, 110 px satırlar, DİL SEÇ, ülke ✕, ÜYE OL, doğrula) + 8T-01/02/03. 7 madde-2 görsel bekliyor.
 - 04.12.2026 23:15 — Not defterleri baştan güncellendi (PROJE_NOTLARI Bölüm 4–7, "nerede kaldık").
 - 04.12.2026 gece — surum-97: Efsanevi koleksiyonu + Sakura Katana (şeffaf WebP + Canvas animasyon; test APK'da açık, yayında kilitli).
 - 04.12.2026 — surum-96: Antrenman penceresi + Oluşturucu Modu (masa düzenleyici). surum-95 boş sürüm (belge commit'i).
