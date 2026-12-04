@@ -485,6 +485,13 @@ Claude kod yazarken Furkan bunları hazırlayabilir. Böylece hiçbir aşama bek
 - Dikkat: Furkan'ın telefonu daire maskesi kullanıyor → tam doldurunca gümüş çerçevenin köşeleri dairede kesilir, "BLACKBALL ARENA" yazısının uçları kenara yaklaşır. Başlamadan Furkan'a sorulacak: dairede köşeler kesilsin mi (amblem büyük), yoksa gümüş çerçeve hiç kesilmesin mi (daha küçük)? Telefonundaki daireyle önizleme gösterilir.
 - Bitti: telefonda simge (uygulama listesi, ana ekran, Uygulama bilgisi) Furkan'ın onayı.
 
+## BEKLEYEN (Furkan "başla" diyene kadar yapma) — 04.12.2026 akşam: GİRİŞ EKRANI YENİDEN (sabit arka plan + kodla çizilen düğme/paneller)
+- Furkan: arka plan **her zaman sabit** kalsın; Giriş/Üye Ol vb. basınca salon değişmesin/oynamasın (eski 12 pencere görselinin her birinde salon birkaç piksel farklı → geçişte salon "kıpırdıyor").
+- Furkan **sadece temiz arka plan** verdi: `a/ccad68e8f4f3.webp` (2400×1080, düğme/yazı/sürüm/ses/dil YOK; 3,2 MB → uygularken sıkıştır, ~%85 kalite).
+- Yapılacak (başla deyince): **tek sabit arka plan**; ana ekran düğmeleri (Giriş, Üye Ol, Misafir, Google, Apple, Diğerleri), **ses + dil düğmeleri**, **sürüm yazısı** ve **12 pencerenin panelleri kodla çizilir** (camgöbeği neon çerçeve, altın köşe süsleri, mavi parlak düğmeler — eski görünüm örnek). Yazılar 14 dilde canlı. Basınca düğme içeri göçer + parlar; paneller surum-93 animasyonlarıyla (yaylanarak açılış, kapanış, geçiş) — salon hiç değişmez. Ses kapalıyken ses simgesi değişir.
+- Önce **ana ekran + Giriş Yap penceresi** yapılıp ekran görüntüsü Furkan'a gösterilecek; beğenirse kalan pencereler.
+- **Ülke seçimi** (karar: girişte değil, **kayıttan/misafirden hemen sonra bir kez**): telefonun dil/bölgesinden otomatik tahmin, tek dokunuşla onay ya da listeden seç; sonra profilden değişir, **30 günde bir** değiştirilebilir (ülke sıralaması/1'e 1 ülke masası hilesine karşı). Aynı tarzda pencere.
+
 ## Sıradaki görev — NEREDE KALDIK (03.12.2026 gece)
 - **Son sürüm:** surum-90 (profesyonel top/masa fiziği). Önceki: surum-89 (bant yansıma hatası: nişan = gerçek motor), surum-88 (10 Top), surum-87 (açılış yükleme ekranı, sadece Başlangıç ıstakası).
 - **Önce:** Furkan surum-90'ı telefonda dener → bant ayna mı ayrı 0.78/0.95 mi, Başlangıç'ta 1 yansıma kalsın mı, bant/açış canlılığı (PROJE_NOTLARI Bölüm 7 madde 0).
