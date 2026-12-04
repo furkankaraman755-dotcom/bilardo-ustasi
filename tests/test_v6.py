@@ -27,7 +27,8 @@ def test_uye_ol_dogrula_ve_giris(game):
     g.js("l8kod.value='000000'"); l8(g, 'DOĞRULA'); assert 'hatalı' in toast(g)
     g.js("l8kod.value=LOGIN8.state().code"); l8(g, 'DOĞRULA')
     assert g.js("LOGIN8.state().cur") == 'olustu'
-    l8(g, 'OYUNA BAŞLA'); assert g.js("LOGIN8.state().cur") == 'yukle'
+    l8(g, 'OYUNA BAŞLA'); assert g.js("LOGIN8.state().cur") == 'ulke'   # surum-94: yeni oyuncuya önce ülke sorulur
+    l8(g, 'ONAYLA'); assert g.js("LOGIN8.state().cur") == 'yukle' and g.js('!!save.country')
     g.wait(2800)
     assert g.js("[document.querySelector('.screen.show').id,save.name,save.pid>0,save.email]") == ['menu', 'Ali', True, 'ali@ornek.com']
     acc = g.js("JSON.parse(localStorage.getItem('bba_acc'))")
@@ -57,7 +58,8 @@ def test_misafir_dil_ve_ses(game):
     # misafir: pencere → devam → yükleme → menü
     g.js("LOGIN8.setLang('tr')")
     l8(g, 'MİSAFİR OLARAK OYNA'); assert g.js("LOGIN8.state().cur") == 'misafir'
-    l8(g, 'MİSAFİR OLARAK DEVAM ET'); g.wait(2900)
+    l8(g, 'MİSAFİR OLARAK DEVAM ET'); g.wait(600)
+    assert g.js("LOGIN8.state().cur") == 'ulke'; l8(g, 'ONAYLA'); g.wait(2900)   # surum-94: ülke seçimi
     assert g.js("[document.querySelector('.screen.show').id,/^Misafir\\d{4}$/.test(save.name)]") == ['menu', True]
     no_errors(g)
 
@@ -176,7 +178,7 @@ def test_acilista_yukleme_ekrani_sonra_menu(game):
     g = game()
     g.login()
     g.page.goto(URL + '?boot=1'); g.page.wait_for_function("typeof save==='object'&&!!window.LOGIN8"); g.wait(900)
-    assert g.js("!!document.querySelector('#intro .l8 .l8fill') && !document.getElementById('inImg')"), 'açılışta yükleme ekranı olmalı'
+    assert g.js("!!document.querySelector('#intro .l8 .l8ybar') && !document.getElementById('inImg')"), 'açılışta yükleme ekranı olmalı'  # surum-94: kodla çizilen çubuk
     assert 'bağlanılıyor' in g.js("document.getElementById('intro').textContent") or 'server' in g.js("document.getElementById('intro').textContent")
     g.wait(2800)
     assert g.js("[!!document.getElementById('intro'),document.querySelector('.screen.show').id]") == [False, 'menu']
