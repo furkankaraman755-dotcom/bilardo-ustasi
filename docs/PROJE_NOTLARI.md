@@ -658,6 +658,8 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
+**⏸ BEKLEYEN (05.12 01:21, "bekle başlama"):** **Not 3** — uzun isimde ana ekranda bayrak kutudan taşmasın (isim kısalsın, bayrak hep görünsün). **Not 4** — "Tüm Toplar Cep Seç" odalarında yapay zekânın seçtiği cep nişan yönüne göre ezilmesin / sol üst cebe düşmesin (10 Top'a dokunulmaz). Ayrıntı GOREV_HARITASI → BEKLEYEN NOTLAR 2.
+
 **✅ Not 1 ve Not 2 surum-99'da yapıldı** (8 Top kuralları surum-97'deki gibi + cebi oyuncu seçer, 1 kez değişir; ana ekranda bayrak).
 
 **Durum (5 Aralık 2026):** son sürüm **surum-99**. 8T-01/02 Furkan'ın isteğiyle geri alındı (8 Top kuralları surum-97 ile aynı). Testler 99/99.
