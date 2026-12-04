@@ -3,12 +3,12 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 3 Aralık 2026 (gece) · Son sürüm: **surum-91** (8BP tarzı nişan) · Sıradaki: **Furkan surum-90/91'i telefonda dener** (fizik hissi + 3 soru, nişan) → **10 Top masa görseli** → **yeni ıstakalar** → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
+Son güncelleme: 3 Aralık 2026 (gece) · Son sürüm: **surum-92** (8BP top fiziği) · Sıradaki: **Furkan surum-92'yi telefonda dener** (masa hızı, bant, açış hissi) → **10 Top masa görseli** → **yeni ıstakalar** → **özel falso arayüzü (F-01)** (bkz. Bölüm 7)
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
 2. Teknik altyapı (kod, kayıt, ekranlar, testler, derleme)
-3. Şimdiye kadar ne yaptık (19 Kasım → surum-91, tarih sırasıyla)
+3. Şimdiye kadar ne yaptık (19 Kasım → surum-92, tarih sırasıyla)
 4. Oyunun içeriği (masalar, fiyatlar, sandıklar, lig)
 5. Yaşanan hatalar ve dersler
 6. Konuşulan kararlar (maliyet, sunucu, paket adı, dil, ıstaka, 10 Top, bant fiziği)
@@ -162,7 +162,7 @@ Son güncelleme: 3 Aralık 2026 (gece) · Son sürüm: **surum-91** (8BP tarzı 
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **77 test**)
+### Testler (`tests/`, pytest + Playwright, **79 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -479,10 +479,17 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ### 4 Aralık — 8 Ball Pool videosu ölçümü (Furkan'ın 101 sn maç kaydı, 2400×1080)
 - **Oranlar neredeyse aynı:** top çapı / oyun alanı boyu 8BP %2,98 · bizde %3,09. Köşe cep deliği 8BP 2,13D · bizde 2,10D; orta cep 1,67D · bizde 1,66D. Masa ekranın 8BP'de %60,8×%67,6'sı · bizde (800×360) %60,7×%67,5. Top telefonda 8BP 43,5 px · bizde 45 px. → Top boyutu değişmesin.
-- **Yuvarlanma yavaşlaması:** 8BP ~1,5 çap/sn² · bizde ~3,2 çap/sn² (toplar bizde ~2 kat çabuk duruyor). Furkan'a söylendi, karar bekliyor.
+- **Yuvarlanma yavaşlaması:** 8BP 1,43 çap/sn² (sabit) · eskiden bizde 3,2 → surum-92'de eşitlendi.
 - **Nişan:** 8BP basit ıstakada hedef çizgisi tam vuruşta ~2 çap (ıstakanın Aim özelliğiyle uzar), beyaz sekme ~1 çap; çizgi ve hayalet top beyaz + koyu kenarlı. Beyaz topun üstünde falso noktası (kırmızı nokta) görünüyor. Furkan nişanda 0,5–1,5°/0,1 sn ince, ~230°/sn hızlı dönüş yapıyor; tekerlek kullanmıyor.
 - **Ses:** müzik/konuşma yok, olaylar arası tam sessizlik. Sesler: giriş parıltısı (~5,5 kHz), vuruş/top tıkı (~740 Hz), sıra değişimi zili (788 Hz, 0,3 sn, aynı ses), faul sesi (588 Hz), cebe düşüş/oluk yuvarlanması (110–260 Hz uğultu).
 - **Arayüz:** düşen toplar sağdaki oluğa yuvarlanıyor; alt ortada bildirim şeridi ("Top elinde", "Sıra sende."); grup atanınca masada büyük yazı ("Düz renkli toplar senin!"); rakibin topu elindeyken beyaz yarı saydam.
+
+### 4 Aralık — surum-92 (top fiziği 8 Ball Pool ölçümüne göre)
+- Furkan: "8 pool gibi top ayarı, ne gerekiyorsa yap". Ölçüm (video, tam kare hızı, beyaz top izleme): yuvarlanma sabit **1,43 çap/sn²** (5 atış, ±0,05); tam güç **~80 çap/sn** (açış 81–85, iki tam güç atış 68–77; güç çubuğu dibe = %100); %67,5 çekiş → 33 çap/sn (%41) → **GEXP 2,2**; bant dik oranı hıza bağlı (1,7→0,42 · 5,5→0,44 · 7,4→0,45 · 22,7→0,64 · 26,2→0,70 · 50,4→0,72 · 65,5→0,78; ölçüm penceresi ±0,03–0,22 sn).
+- Kod: `ROLL_RES=1.43·2R/3600`, `LIN_DAMP=0`; `MAXV=80·23,5/60`; `GEXP=2.2`; düz bant `cushBounce8`: dik e(v)=hi−(hi−lo)·exp(−v/v0), paralel=max(e,t), `CB8={hi:.92,lo:.40,v0:30,t:.86}` (aynı pencereyle 7 çarpmaya uyum, hata 0,007). Çene/burun eski yol (JAW). `bankShots` (yapay zekâ bant atışı) yeni banda göre: cep yansıması uzaklık/kr, bantta kalan hız `keep` (3 yineleme) → bant odası 8 isabeti %1→%21 (eski oyun %19). Sesler/efektler değişmedi.
+- **Açış sonucu (önemli):** eski ayna bantta açışta top girme ~%80–90'dı ama neredeyse hepsi 2–3 bant zikzakla. 8BP bandıyla ortalama ~%15, en iyi konumdan ~%36–57; süre ~6,8 sn (8BP ~5 sn). Furkan'a söylendi; isterse açış ayrıca güçlendirilecek (üçgen/dağılım) — bant 8BP'de kalır.
+- Sürtünme kayma (MU_S) ve top-top (0,95) videodan güvenilir ölçülemedi → değişmedi.
+- Testler: `test_8bp_fizik.py` (2) yeni; ayna/0.78/eski güç varsayan 4 test güncellendi (test_bant, test_fizik %40→%44, test_fizik2 bant, test_on_top %12→%15). Toplam 79. Denetçi alt ajan: tek gerçek bulgu bankShots → düzeltildi.
 ---
 
 ## BÖLÜM 4 — Oyunun içeriği (surum-90 itibarıyla)
