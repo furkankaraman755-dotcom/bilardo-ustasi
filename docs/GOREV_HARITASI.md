@@ -523,6 +523,15 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 - Güç eğrisi doğrusal değil (düşük güçte hassas); bant geri tepmesi hıza bağlı (8 Ball Pool ölçümü).
 - 8'i erken/faulle/yanlış cebe sokma, grup seçimi, yanlış top önce, ıskalama, beyaz cebe, süre aşımı mevcut.
 
+## BEKLEYEN (Furkan "hepsini düzelt", ama "bekle başlama" — 04.12.2026 21:27): surum-94 sonrası 7 madde
+1. **Bayrak göster:** save.country'yi profilde, maçta (rakip yanında) ve sıralamada göster; profilden ülke değiştirme (BBA_ULKE.canChange, 30 gün kuralı, kalan gün yazsın).
+2. **Yükleme görseli snooker masası** (kırmızı toplar) → 8 top uyumsuz. Furkan'a 8 toplu yeni görsel sor ya da görselde ne yapılacağını sor (görsel değiştirme kararı Furkan'ın).
+3. **Dil/ülke satırları büyüt** (78 → ~110 px, ≈44 dp); liste/kaydırma çubuğu hesapları buna göre.
+4. **Dil penceresi başlığı** "DİL SEÇ" (14 dilde), seçili dil satırda görünür.
+5. **Ülke penceresi:** X yok (bilinçli) — Furkan "hepsini düzelt" dedi → kapatma eklenirse ne olur kararı: X = varsayılan tahmini ülkeyle devam (zorunlu seçim bozulmasın).
+6. **"Ol" → "OI" okunuyor** (Montserrat küçük L): bağlantı yazılarında (l8lnk) farklı yazı tipi ya da küçük harf l ayırt edici (ör. Noto Sans) veya "Üye Ol" büyük harf "ÜYE OL".
+7. **Doğrula ekranı:** "Kodu tekrar gönder" sayaç sürerken soluk/pasif görünsün, bitince altın bağlantı; sıradaki kod kutusu parlak çerçeveyle belli olsun (odakta değilken de); açıklamada "6" satır sonunda tek kalmasın (bağlı boşluk).
+
 ## ✅ YAPILDI (surum-94, 04.12.2026 gece): GİRİŞ EKRANI YENİDEN — sabit arka plan + kodla çizim, yükleme ekranı, ülke seçimi
 - Ayrıntı: PROJE_NOTLARI "4 Aralık — surum-94". Kaynak görseller sıkıştırıldı: salon `a/f40a38e544c9.webp`, yükleme `a/ad73da01daa0.webp`.
 - **Açık kalanlar (Furkan'a söylendi):** ülke bayrağının profilde/maçta/sıralamada gösterilmesi + profilden 30 günde bir değiştirme (veri hazır: save.country, save.countryT, BBA_ULKE.canChange); aynı animasyon/çizim sistemi diğer pencerelere.
