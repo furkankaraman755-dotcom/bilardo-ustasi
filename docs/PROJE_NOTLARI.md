@@ -674,6 +674,8 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
+**⏸ BEKLEYEN (05.12 04:50, "not al"):** **Not 5** — Masalar ekranında kartlar sağa kayınca bütün ekran kayıyor, sağda siyah alan açılıyor → ekran sabit, sadece kart şeridi kaysın. **Not 6** — ekranlar aşağı-yukarı çekilince oynuyor → bütün ekranlar sabit. Ayrıntı GOREV_HARITASI → BEKLEYEN NOTLAR 3.
+
 **✅ Not 3 ve Not 4 surum-100'de yapıldı.**
 
 **✅ Not 1 ve Not 2 surum-99'da yapıldı** (8 Top kuralları surum-97'deki gibi + cebi oyuncu seçer, 1 kez değişir; ana ekranda bayrak).
