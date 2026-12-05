@@ -1,4 +1,4 @@
-"""surum-89/90/92: bant yansıması — 8BP ölçümü: çıkış açısı hiç dikleşmez, hafif çarpmada yatıklaşır (4 bant), nişan çizgisi gerçek motorla aynı (çoklu bant, falso, cep ağızları), ölçekten bağımsız."""
+"""surum-89/90/92: bant yansıması — referans video ölçümü: çıkış açısı hiç dikleşmez, hafif çarpmada yatıklaşır (4 bant), nişan çizgisi gerçek motorla aynı (çoklu bant, falso, cep ağızları), ölçekten bağımsız."""
 from conftest import no_errors
 
 PREP = r"""
@@ -27,11 +27,11 @@ def test_bant_gelis_acisi_yansima_acisina_esit(game):
       return out;})()""")
     for c in r:
         assert 'err' not in c, c
-        assert c['gout'] >= c['gin'] - 0.05, c                # surum-92: çıkış açısı dikleşmez (8BP: yavaş topta yatıklaşır)
+        assert c['gout'] >= c['gin'] - 0.05, c                # surum-92: çıkış açısı dikleşmez (referans video: yavaş topta yatıklaşır)
         assert c['gout'] - c['gin'] < 30, c                   # ama abartılı değil
         assert c['same'] and c['back'], c                    # doğru yöne seker
         assert abs(c['dist'] - 11.75) < 0.05, c              # gerçek temas noktası
-        assert 0.4 < c['keep'] <= 0.951, c                   # surum-92: hıza bağlı (8BP: yavaş 0.43 … sert 0.92), en çok 0.95
+        assert 0.4 < c['keep'] <= 0.951, c                   # surum-92: hıza bağlı (referans video: yavaş 0.43 … sert 0.92), en çok 0.95
     no_errors(g)
 
 

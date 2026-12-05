@@ -39,7 +39,7 @@ Sebebi: görsel eklemek kolay ve her zaman yapılabilir. Ama temel sağlam olmad
 | 7 | Yayın hazırlığı | 7 | ⬜ |
 | 8 | Kapalı test ve çıkış | 6 | ⬜ |
 | 9 | Büyüme ve içerik | 8 | ⬜ |
-| K | Kalite ve profesyonellik (8 Ball Pool çıtası) | denetimden sonra belli olacak | ⏸ Furkan "başla" diyecek |
+| K | Kalite ve profesyonellik (referans video çıtası) | denetimden sonra belli olacak | ⏸ Furkan "başla" diyecek |
 | P | Furkan'ın paralel görevleri | 8 | ⬜ |
 
 Kabaca toplam: **60–75 oturum.** Düzenli çalışmayla çıkışa 3–4 ay.
@@ -398,7 +398,7 @@ Furkan'ın tespiti: ✅ işareti sadece "çalışıyor ve test edildi" demek, "p
 Karar: K aşaması eklenecek. Tahminle değil, ölçerek yapılacak. **K görevleri en sona bırakılmaz, teknik görevlerin arasına yerleştirilir.**
 
 **K-00 · Profesyonellik denetimi** · O · ⏸ (Furkan "başla" deyince ilk iş bu)
-- Oyun 8 Ball Pool ile ekran ekran ve özellik özellik karşılaştırılır. Kanıt olarak ekran görüntüleri kullanılır.
+- Oyun referans video ile ekran ekran ve özellik özellik karşılaştırılır. Kanıt olarak ekran görüntüleri kullanılır.
 - Bakılacak başlıklar:
   - Oynanış hissi: nişan, güç, falso, ses, vuruş anı.
   - Ekranların tutarlılığı: hangileri Furkan'ın görsellerinden, hangileri hâlâ kodla çizilmiş eski ekran.
@@ -409,7 +409,7 @@ Karar: K aşaması eklenecek. Tahminle değil, ölçerek yapılacak. **K görevl
   - Mağaza vitrini: ikon, Play Store sayfası, tanıtım.
 - Her madde puanlanır: 🔴 amatör · 🟡 idare eder · 🟢 profesyonel.
 - Çıktı: ekran görüntülü eksikler listesi (`docs/KALITE_DENETIMI.md`). Eksikler önem sırasıyla K-01, K-02… görevleri olarak bu bölüme yazılır ve sıraya yerleştirilir.
-- K görevlerinin bitme şartı: "8 Ball Pool'un yanına koyunca utandırmıyor". **Son onay Furkan'ın.**
+- K görevlerinin bitme şartı: "referans videonun yanına koyunca utandırmıyor". **Son onay Furkan'ın.**
 - Denetçi alt ajan bu denetimde de bağımsız göz olarak kullanılır.
 
 ---
@@ -492,7 +492,7 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 
 ### Kritik (kural hataları)
 **8T-01 · "Temastan sonra bant" faulü yok** · K · ⛔ surum-98'de yapıldı, surum-99'da Furkan'ın isteğiyle geri alındı
-- Yasal ilk temastan sonra hiçbir top cebe girmez ve hiçbir top (beyaz dahil) banda değmezse faul olmalı (WPA ve 8 Ball Pool'da var). `endShot`'ta yok; `b.cush` sayacı zaten tutuluyor.
+- Yasal ilk temastan sonra hiçbir top cebe girmez ve hiçbir top (beyaz dahil) banda değmezse faul olmalı (WPA ve referans videoda var). `endShot`'ta yok; `b.cush` sayacı zaten tutuluyor.
 **8T-02 · Masadan çıkan top "cebe girdi" sayılıyor** · K · ⛔ surum-98'de yapıldı, surum-99'da Furkan'ın isteğiyle geri alındı
 - `railStep` −2 dönünce `pot(b)` çağrılıyor → `shotPotted`'a giriyor. Doğrusu: renkli top masadan çıkarsa faul + top yerine konur; beyaz çıkarsa faul (beyaz top elde). Grup seçimi/8 numara bundan etkilenmemeli.
 **8T-03 · Kural testleri** · O · ✅ surum-98 (`test_kurallar8.py`)
@@ -506,7 +506,7 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 **8T-06 · Yan falsodan doğan itme (throw) yok** · O · ⬜
 - Hedef topa itme sadece kesme hızından geliyor (`jt`); beyazdaki yan dönüş (`wz`) hedef topun gidişini değiştirmiyor. Gerçekte yan falso hedef topu 1–4° iter; ileri seviye oyuncu bunu kullanır.
 **8T-07 · Yan falsoda beyazın sapması (squirt) yok** · K · ⬜ (arkadaşla karar)
-- `strikeState`: beyaz her zaman tam nişan yönünde gider. 8 Ball Pool'da da yok; gerçekçilik için ıstakaya göre küçük sapma eklenip nişan çizgisi buna göre çizilebilir. Karar: gerçekçilik mi, kolaylık mı?
+- `strikeState`: beyaz her zaman tam nişan yönünde gider. referans videoda da yok; gerçekçilik için ıstakaya göre küçük sapma eklenip nişan çizgisi buna göre çizilebilir. Karar: gerçekçilik mi, kolaylık mı?
 **8T-08 · Bant teması basit** · O · ⬜ (3 Bant öncesi şart)
 - Banda çarpan topun ileri dönüşü anında tersine dönüyor (`cushBounce8`); gerçekte bant yüksekliği yüzünden top banttan kayarak çıkar, sonra yuvarlanır. Yan falsonun bant etkisi (`sideKick`) sabit bir yaklaşım. 3 Bant'ta açıları bu belirler → arkadaşın ölçüm videolarıyla ayarlanmalı.
 **8T-09 · Sesler kodla üretiliyor** · K · ⬜
@@ -520,7 +520,7 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 ### İyi durumda olanlar (denetimde sorun bulunmadı)
 - Sabit zaman adımı (1/60 sn × 20 alt adım), top içinden geçme yok; nişan çizgisi oyunla aynı motoru kullanıyor.
 - Kayma → yuvarlanma geçişi, stop/takip/çekme fiziksel olarak dönüşten doğuyor; massé/kavis var.
-- Güç eğrisi doğrusal değil (düşük güçte hassas); bant geri tepmesi hıza bağlı (8 Ball Pool ölçümü).
+- Güç eğrisi doğrusal değil (düşük güçte hassas); bant geri tepmesi hıza bağlı (referans video ölçümü).
 - 8'i erken/faulle/yanlış cebe sokma, grup seçimi, yanlış top önce, ıskalama, beyaz cebe, süre aşımı mevcut.
 
 ## ✅ YAPILDI (surum-97, 04.12.2026 gece): EFSANEVİ ISTAKA — Sakura Katana (animasyonlu)
@@ -555,14 +555,15 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 - **Not 5 · Masalar ekranı kayınca sağda siyah alan:** Masalar (TURNUVA · Seçili Masa, altta masa kartları "Kara Altın / Gümüş Saray / Lav Alevi · KULLAN") ekranında kartlar sağa kaydırılınca bütün ekran da kayıyor, ekranın sağında siyah boşluk açılıyor (Furkan'ın ekran görüntüsü: görsel ~2/3 genişlikte, sağ 1/3 siyah). İstenen: arka plan, logo, para çubuğu, seçili masa **sabit** kalsın; sadece alttaki kart şeridi kendi içinde kaysın, ekran dışına taşma/siyah alan olmasın.
 - **Not 6 · Ekranlar aşağı-yukarı çekince oynuyor:** ekranlar parmakla aşağı/yukarı çekilince sayfa hareket ediyor (lastik gibi kayma / sayfa kaydırması). İstenen: **bütün ekranlar sabit**; sadece içinde liste olan bölmeler (kart şeritleri, listeler) kendi içinde kaysın. Muhtemel yer: `html/body` ve ekran kapsayıcılarında `overflow:hidden`, `overscroll-behavior:none`, `touch-action`; ekran genişliğini aşan öğe (sağda siyahın sebebi). Test: her ekranda `document.scrollingElement` scrollWidth/Height = pencere, sürükleyince `scrollX/scrollY` 0 kalır.
 
-## Sıradaki görev — NEREDE KALDIK (05.12.2026, 18:30)
-- **Son sürüm:** surum-108 (sapma çizgisi videodaki gibi: düz, 90°, 1,5 çap) ✅. Önceki: surum-107 = surum-106 (vuruş hissi: tekerlek 0,02°/px, güç çubuğu sarı→kırmızı + iptal, test sürümünde debug mesafeleri) ✅. Önceki: surum-105 (sapma çizgisi + Çıkış Yap). Testler 131/131.
+## Sıradaki görev — NEREDE KALDIK (05.12.2026, 23:00)
+- **Son sürüm:** surum-109 (referans video kıyası: açılış dağılır, cebe giriş, çizgili top, ıstaka, halka) ✅. Önceki: surum-108 (sapma çizgisi). Daha önce: surum-107 = surum-106 (vuruş hissi: tekerlek 0,02°/px, güç çubuğu sarı→kırmızı + iptal, test sürümünde debug mesafeleri) ✅. Önceki: surum-105 (sapma çizgisi + Çıkış Yap). Testler 136/136.
 - **Önce:** Furkan surum-96 ve surum-97'yi telefonda dener (Oluşturucu paleti, Sakura animasyonu ve uç hizası).
-- **Sıra (TEK SIRA, PROJE_NOTLARI Bölüm 7 ile aynı):** 0) Furkan surum-108'i telefonda dener (kontrol listesi Bölüm 7) · 1) Kızıl Taç 1. formun büyük görseli · 2) Furkan'ın kararları (efsanevi ıstakalar nasıl kazanılacak, Başlangıç hızı %85, 10 Top'ta cep elle mi, 8T-04) · 3) 8 toplu yükleme görseli · 4) eski ödül bağlantıları + boş ıstaka sekmeleri · 5) 10 Top masa görseli · 6) F-01 falso arayüzü · 7) ana ekrandan düşenlerin yeri · 8) pencere animasyonları · 9) 8T devamı yalnız açık istekle · 10) fizik/kod artıkları · 11) 3 Bant, Snooker · sonra K-00, Aşama 1 teknik, büyük aşamalar.
+- **Sıra (TEK SIRA, PROJE_NOTLARI Bölüm 7 ile aynı):** 0) Furkan surum-109'u telefonda dener (kontrol listesi Bölüm 7) · 1) Kızıl Taç 1. formun büyük görseli · 2) Furkan'ın kararları (efsanevi ıstakalar nasıl kazanılacak, Başlangıç hızı %85, 10 Top'ta cep elle mi, 8T-04) · 3) 8 toplu yükleme görseli · 4) eski ödül bağlantıları + boş ıstaka sekmeleri · 5) 10 Top masa görseli · 6) F-01 falso arayüzü · 7) ana ekrandan düşenlerin yeri · 8) pencere animasyonları · 9) 8T devamı yalnız açık istekle · 10) fizik/kod artıkları · 11) 3 Bant, Snooker · sonra K-00, Aşama 1 teknik, büyük aşamalar.
 - **Furkan'dan beklenen:** telefon denemesi, Sakura'nın kazanılma yolu, 8T kararları (arkadaş), 7 madde için "başla", yükleme ekranı için 8 toplu görsel, 10 Top masa görseli, F-01 görseli. Ayrıntı: PROJE_NOTLARI Bölüm 7.
 - **Sunucu kararı (26.11.2026):** Hetzner. Firebase sonra konuşulacak.
 
 ## Değişiklik günlüğü
+- 05.12.2026 23:00 — surum-109: referans video ↔ Blackball video kıyası uygulandı ✅.
 - 05.12.2026 18:30 — surum-108: referans video ölçümü (fizik aynı), sapma çizgisi düz 90° 1,5 çap ✅.
 - 05.12.2026 17:30 — surum-106: vuruş hissi görevi ✅ (kararlar: güç eğrisi 2,2, ıstaka çarpanı, kalın çizgi kalır).
 - 05.12.2026 11:30 — surum-105: beyazın sapma çizgisi falsoya göre (postTrace, gerçek atışla <1 birim), AIM_LEN 2/4, Çıkış Yap düğmesi.
@@ -577,8 +578,8 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 - 04.12.2026 gece — surum-97: Efsanevi koleksiyonu + Sakura Katana (şeffaf WebP + Canvas animasyon; test APK'da açık, yayında kilitli).
 - 04.12.2026 — surum-96: Antrenman penceresi + Oluşturucu Modu (masa düzenleyici). surum-95 boş sürüm (belge commit'i).
 - 04.12.2026 — surum-94: giriş ekranı sabit arka plan + kodla çizim, yükleme ekranı, ülke seçimi; sonrası için 7 madde "BEKLEYEN".
-- 04.12.2026 — surum-92: 8BP videosundan ölçülen top fiziği; surum-93: giriş pencere animasyonları.
-- 03.12.2026 gece — surum-91: 8 Ball Pool tarzı nişan.
+- 04.12.2026 — surum-92: referans videodan ölçülen top fiziği; surum-93: giriş pencere animasyonları.
+- 03.12.2026 gece — surum-91: referans video tarzı nişan.
 - 04.12.2026 gece — AŞAMA 8T eklendi: 8 Top fizik/kural denetimi (10 eksik; kritik: 8T-01 bant faulü yok, 8T-02 masadan çıkan top cebe sayılıyor). Kod değişmedi.
 - 03.12.2026 gece — surum-89: bant yansıma hatası (nişan çizgisi oyunun aynı fizik koduyla, çeneler/cep ağızları dahil). surum-90: profesyonel fizik (bant 0.78 ayna, yumuşak çene, top-top 0.95/stop, sabit 20 alt adım, sürünme yok, BANT_DEBUG). Not defteri güncellendi.
 - 03.12.2026 akşam — surum-87: açılışta yükleme ekranı, ıstakalar silindi (sadece Başlangıç). surum-88: 10 Top (WPA). Not defteri baştan güncellendi.

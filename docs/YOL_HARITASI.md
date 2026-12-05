@@ -275,7 +275,7 @@ Kozmetik dondurma burada kalkar.
 
 ## Değişiklik günlüğü (bu defterin)
 - 27.11.2026 — **surum-78**: Furkan'ın 3 görsel işi (G-01 pot çipi, G-02 amblem + giriş efekti + simge, G-03 Efsane Sandıklar yeni ekranı ve sandık yuvaları). Eski mor mağaza artık hiçbir yoldan açılmıyor. Sırada K-00.
-- 26.11.2026 07:36 — Furkan'ın kararı: oyun sadece çalışır değil, **eksiksiz ve profesyonel** olmalı. Görev haritasına AŞAMA K (Kalite ve profesyonellik) eklendi; ilk iş K-00 Profesyonellik denetimi (8 Ball Pool karşılaştırması). Şu an ⏸ beklemede; Furkan "başla" deyince oradan devam.
+- 26.11.2026 07:36 — Furkan'ın kararı: oyun sadece çalışır değil, **eksiksiz ve profesyonel** olmalı. Görev haritasına AŞAMA K (Kalite ve profesyonellik) eklendi; ilk iş K-00 Profesyonellik denetimi (referans video karşılaştırması). Şu an ⏸ beklemede; Furkan "başla" deyince oradan devam.
 - 26.11.2026 — **surum-75**: Test modu tek bayrağa bağlandı (1.5 ✅). CI artık test APK'sı ile yayın APK'sını ayrı veriyor. Görünüş karşılaştırma testi eklendi.
 - 26.11.2026 — **surum-74**: Görev haritasındaki güvenlik ağı tamamlandı: çift yuvalı kayıt, hafıza dolu koruması, liste sınırları, hata raporu + açılış izi, dosyaya yedek, cihaz test listesi, liderlik belleği. Testler depoya taşındı ve CI'da APK'dan önce çalışıyor (1.1 ✅).
 - 25.11.2026 — **surum-73: hata avı, 22 düzeltme** (Furkan'ın isteği; denetçi alt ajan her düzeltmeyi ayrıca test edip onayladı). En önemlileri: pes edince çift maç sonucu, resimli avatarla açılışta betiğin yarıda kalması (fullFit/hile koruması çalışmıyordu), sıfırla/yedekten yükle çalışmıyordu, çift kutu alımı, kayıp çark/kart ödülleri, iade sonrası bedava maç, isimde HTML kodu. Liste: `PROJE_NOTLARI.md` → surum-73. Plan sırası değişmedi.
@@ -293,8 +293,8 @@ Kozmetik dondurma burada kalkar.
 - 3 Aralık 2026 · **surum-88**: 10 Top modu (WPA 10-Ball kuralları); masa görseli bekleniyor.
 - 3 Aralık 2026 · **surum-89**: Bant yansıma hatası düzeltildi — bant fiziği ayna yansıması, nişan çizgisi gerçek motorla aynı benzetim (çeneler/cep ağızları dahil).
 - 3 Aralık 2026 · **surum-90**: Profesyonel fizik — bant 0.78 (ayna, ≤0.95), yumuşak çene, top-top 0.95/stop atış, sabit alt adım (tunneling yok), sürünme yok, bant debug modu (kapalı).
-- 3 Aralık 2026 · **surum-91**: 8 Ball Pool tarzı nişan — hayalet top, hedef çizgisi her temasta (boy 4 çap × cos kesme), beyaz sekme ≤3 çap, beyaz top göstergesi şeffaf, falso paneli küçük.
-- 4 Aralık 2026 · **surum-92**: Top fiziği 8BP ölçümüne göre — yuvarlanma 1,43 çap/sn² sabit, tam güç 80 çap/sn, güç eğrisi 2,2, bant hıza bağlı (yavaş ölü, sert canlı), yapay zekâ bant atışı uyarlandı. Açışta top girme ~%15 (karar Furkan'da).
+- 3 Aralık 2026 · **surum-91**: referans video tarzı nişan — hayalet top, hedef çizgisi her temasta (boy 4 çap × cos kesme), beyaz sekme ≤3 çap, beyaz top göstergesi şeffaf, falso paneli küçük.
+- 4 Aralık 2026 · **surum-92**: Top fiziği referans video ölçümüne göre — yuvarlanma 1,43 çap/sn² sabit, tam güç 80 çap/sn, güç eğrisi 2,2, bant hıza bağlı (yavaş ölü, sert canlı), yapay zekâ bant atışı uyarlandı. Açışta top girme ~%15 (karar Furkan'da).
 - 4 Aralık 2026 · **surum-93**: Giriş pencereleri — görselsiz kare kalktı (ön yükleme), açılış/geçiş/kapanış animasyonları, basma parlaması. Sırada: aynı sistem diğer pencerelere (onay bekliyor).
 - 4 Aralık 2026 gece · **surum-94**: Giriş ekranı sabit salon + kodla çizilen düğme/paneller, yeni yükleme ekranı, ülke seçimi (kayıttan sonra bir kez). Sırada: bayrağı profilde göstermek.
 - 4 Aralık 2026 · **surum-96**: Antrenman penceresi + Oluşturucu Modu (serbest masa düzenleyici: palet, üçgen/elmas diz, sürükle-büyüteç, dizilimi geri yükle). Sırada: Furkan dener; bekleyen 7 madde (GOREV_HARITASI).
@@ -308,4 +308,5 @@ Kozmetik dondurma burada kalkar.
 - 05.12.2026 — surum-105: beyazın sapma çizgisi falsoya göre (motorla ön-simülasyon), L 2–4 çap; Ayarlar → Hesap → Çıkış Yap.
 - 05.12.2026 — surum-106: vuruş hissi (tekerlek 0,02°/px, güç çubuğu sarı→kırmızı + iptal mesajı, test sürümünde debug mesafeleri); güç eğrisi/ıstaka çarpanı/kalın çizgi Furkan'ın kararıyla aynı kaldı.
 - 05.12.2026 — surum-108: referans video ölçüldü (fizik uyumlu, değişmedi); sapma çizgisi videodaki gibi düz 90° 1,5 çap.
-- **Sıradaki (5 Aralık, PROJE_NOTLARI Bölüm 7 tek sıra):** Furkan surum-108'i dener → Kızıl Taç 1. form büyük görseli → Furkan'ın kararları (efsanevi ıstaka kazanma yolu, Başlangıç hızı, 10 Top cep) → 8 toplu yükleme görseli → ödül bağlantıları → 10 Top masa görseli → F-01 → … → K-00 → Aşama 2 (Hetzner, giriş/bulut kayıt).
+- 05.12.2026 — surum-109: referans video ↔ Blackball video kıyası; açılış küme çözücü, referans videodaki gibi cebe giriş, çizgili top rengi, ıstaka hemen kaybolur, kalın hayalet halka.
+- **Sıradaki (5 Aralık, PROJE_NOTLARI Bölüm 7 tek sıra):** Furkan surum-109'u dener → Kızıl Taç 1. form büyük görseli → Furkan'ın kararları (efsanevi ıstaka kazanma yolu, Başlangıç hızı, 10 Top cep) → 8 toplu yükleme görseli → ödül bağlantıları → 10 Top masa görseli → F-01 → … → K-00 → Aşama 2 (Hetzner, giriş/bulut kayıt).

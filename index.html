@@ -2377,7 +2377,7 @@ $('mMini').onclick=()=>{
 $('sback').onclick=()=>show('menu');
 
 /* ================= OYUN SABİTLERİ ================= */
-const TW=760,TH=380,RAIL=42,CW=15.6,R=11.75,W=TW+2*RAIL,H=TH+2*RAIL,MAXV=80*23.5/60; /* surum-92: 8 Ball Pool ölçümü — temel ıstakayla tam güç ≈ 80 top çapı/sn (açış 81-85, iki tam güç atış 68-77; eskisi 27 ≈ 69) */
+const TW=760,TH=380,RAIL=42,CW=15.6,R=11.75,W=TW+2*RAIL,H=TH+2*RAIL,MAXV=80*23.5/60; /* surum-92: referans video ölçümü — temel ıstakayla tam güç ≈ 80 top çapı/sn (açış 81-85, iki tam güç atış 68-77; eskisi 27 ≈ 69) */
 const cv=$('c');let ctx=cv.getContext('2d');
 let scale=1,dprK=1;
 /* ---- cep geometrisi: köşe ağzı ≈2,3 top, orta ağzı ≈1,7 top; ağızdan içeri daralan çene, arkasında yuvarlak çukur ---- */
@@ -2423,7 +2423,7 @@ function segHit(b,sg){const i=CUSH.indexOf(sg);if(i>=0)cushResolve(b,[i]);} /* e
    Dönüş (w) da aynı katsayılarla döner: yuvarlanan top banttan sonra da yuvarlanır (yol düz kalır). Çıkış hızı girişten büyük olamaz. */
 let _bbaSim=false;
 const CUSH_T=.95,JAW_E=.6,JAW_T=.85;
-/* surum-92: 8 Ball Pool ölçümü (Furkan'ın maç videosu, 7 bant çarpması): dik bileşenin geri dönüşü hıza bağlı — yavaş topta ölü (~0.45),
+/* surum-92: referans video ölçümü (Furkan'ın maç videosu, 7 bant çarpması): dik bileşenin geri dönüşü hıza bağlı — yavaş topta ölü (~0.45),
    sert topta canlı (~0.8); bant boyunca (paralel) bileşen en az t oranında korunur (sert çarpmada dik ile eşit → ayna gibi). Ayna kalktı: yavaş top banttan daha yatık çıkar.
    CB8: dik e(v) = hi − (hi−lo)·exp(−v/v0), v = dik hız (top çapı/sn); paralel katsayı = max(e, t). Çene/burun aynı (JAW_E/JAW_T). */
 const CB8={hi:.92,lo:.40,v0:30,t:.86}; /* paralel = max(dik e, t): sert çarpmada ikisi eşit (ayna gibi), hafif çarpmada paralel korunur, dik söner */
@@ -2434,7 +2434,7 @@ function cushBounce(b,nx,ny,vn,jaw){if(!jaw)return cushBounce8(b,nx,ny,vn); /* a
   const wx=b.wx||0,wy=b.wy||0,wn=wx*nx+wy*ny,wt=wx*tx+wy*ty,wn2=wn<0?-wn*en:wn*en;
   b.wx=wn2*nx+wt*et*tx;b.wy=wn2*ny+wt*et*ty;
 }
-function cushBounce8(b,nx,ny,vn){ /* surum-92: 8BP tarzı bant — dik ve paralel ayrı katsayı; dönüş (w) aynı katsayılarla döner (yuvarlanan top yuvarlanır) */
+function cushBounce8(b,nx,ny,vn){ /* surum-92: referans videodaki gibi bant — dik ve paralel ayrı katsayı; dönüş (w) aynı katsayılarla döner (yuvarlanan top yuvarlanır) */
   const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,en=Math.min(.95,cushEn(vn)),et=Math.max(en,CB8.t);
   b.vx=-vn*en*nx+vt*et*tx;b.vy=-vn*en*ny+vt*et*ty;
   const wx=b.wx||0,wy=b.wy||0,wn=wx*nx+wy*ny,wt=wx*tx+wy*ty,wn2=wn<0?-wn*en:wn*en;
@@ -2449,6 +2449,7 @@ const groupOf=id=>id===0?'cue':id===8?'eight':id<8?'solid':'stripe';
 const LABEL={solid:'Düz',stripe:'Çizgili'};
 
 let balls=[],cue,aim=0,power=0,spinX=0,spinY=0,shotSpin=null,moving=false,over=false,goDone=false; // goDone: bu oyunun sonucu yazıldı (gameOver bir kez)
+let brkOn=false; /* surum-109: açılış atışı sürüyor mu (clusterSolve) */
 let turn=0,groups=[null,null],ballInHand=false,shots=0,mode='ai',diff='mid',NAMES=['Sen','Rakip'];
 let aiShowAim=false,firstHit=null,shotPotted=[],shotCtx=null,dragCue=false,aiming=false,sndCount=0,aiBusy=false,aiTimer=null;
 const isAI=p=>mode==='ai'&&p===1;
@@ -2600,7 +2601,7 @@ function newGame(){
     cue.x=TW*.2;cue.y=TH*(.3+Math.random()*.4);
     luckyPr=shuffle([500,1000,2500,5000,10000,50000]);
   }else for(let r=0;r<5;r++)for(let c=0;c<=r;c++)balls.push({id:order[k++],x:TW*0.72+r*rowH,y:TH/2+(c-r/2)*gap,vx:0,vy:0,pot:false});
-  aim=G()==='lucky'?Math.atan2(balls[1].y-cue.y,balls[1].x-cue.x):0;moving=false;over=false;turn=0;groups=[null,null];ballInHand=G()!=='lucky';shots=0;power=0;spinX=spinY=0;drawSpin();drawPbar();
+  aim=G()==='lucky'?Math.atan2(balls[1].y-cue.y,balls[1].x-cue.x):0;moving=false;over=false;turn=0;groups=[null,null];ballInHand=G()!=='lucky';shots=0;brkOn=false;power=0;spinX=spinY=0;drawSpin();drawPbar();
   $('over').style.display='none';
   setMsg('Açılış senin! Beyaz topu sürükleyip yerleştirebilir, masaya dokunarak nişan alabilirsin.');
   if(mode==='2p')setMsg('Açılış: '+NAMES[0]+'. Beyaz topu sürükleyebilir, masaya dokunarak nişan alabilirsin.');
@@ -2611,14 +2612,14 @@ function newGame(){
 }
 
 /* ================= FİZİK ================= */
-function pot(b){if(b.pot)return;b.pot=true;b.vx=b.vy=0;b.wx=b.wy=b.wz=0;shotPotted.push(b.id);if(b.id)potOrder.push(b.id);snd(12,180,.18);startSink(b);}
+function pot(b){if(b.pot)return;const pvx=b.vx||0,pvy=b.vy||0;b.pot=true;b.vx=b.vy=0;b.wx=b.wy=b.wz=0;shotPotted.push(b.id);if(b.id)potOrder.push(b.id);snd(12,180,.18);startSink(b,pvx,pvy);} /* surum-109: giriş hızı cep animasyonuna */
 // güç eğrisi: az çekiş yumuşak/kısa, çok çekiş sert/uzun
 /* surum-81: karesel güç eğrisi (oran^1.8) + çok küçük taban (P0): %5'te bile top hissedilir şekilde yürür */
-/* surum-92: 8BP güç çubuğu ölçümü — %67.5 çekiş → en yüksek hızın %41i (üs 1.8→2.2) */
+/* surum-92: referans video güç çubuğu ölçümü — %67.5 çekiş → en yüksek hızın %41i (üs 1.8→2.2) */
 const GEXP=2.2,P0=.016,pw2v=p=>p<=0?0:MAXV*(P0+(1-P0)*Math.pow(Math.min(100,p)/100,GEXP)),v2pw=v=>v<=0?0:100*Math.pow(Math.min(1,Math.max(0,(v/MAXV-P0)/(1-P0))),1/GEXP);
 // çuha sürtünmesi: sabit yuvarlanma direnci + hızla artan kısım (yavaş top yumuşak durur)
 // yuvarlanma direnci (sabit, gerçek çuhaya yakın) + hafif hız sönümü: toplar akıcı ilerler, sonunda yumuşakça durur
-const ROLL_RES=1.43*2*R/3600,LIN_DAMP=0,STOP_V=0.05; /* surum-92: 8 Ball Pool ölçümü — sabit yuvarlanma yavaşlaması 1.43 top çapı/sn² (5 atışta aynı), hıza bağlı sönüm yok */ /* surum-90: durma eşiği 0.035→0.05 */ /* surum-82: çuha sürtünmesi %15 arttı (toplar daha kısa sürede durur); kayma sürtünmesi MU_S/falso aynı */
+const ROLL_RES=1.43*2*R/3600,LIN_DAMP=0,STOP_V=0.05; /* surum-92: referans video ölçümü — sabit yuvarlanma yavaşlaması 1.43 top çapı/sn² (5 atışta aynı), hıza bağlı sönüm yok */ /* surum-90: durma eşiği 0.035→0.05 */ /* surum-82: çuha sürtünmesi %15 arttı (toplar daha kısa sürede durur); kayma sürtünmesi MU_S/falso aynı */
 /* surum-81: yavaşladıkça direnç yumuşakça azalır, top aniden durmaz */
 /* surum-90: yavaş topta direnç artık azalmıyor → top çok yavaşlayınca kısa sürede durur, sürünmez */
 const decel=v=>Math.max(0,v-(ROLL_RES+v*LIN_DAMP));
@@ -2724,6 +2725,29 @@ function postTrace(b,ob,i0,ns,P,others,gx,gy){
     if(!fricBall(b))return fin(b.x,b.y);
   }
   return fin(b.x,b.y);}
+/* surum-109: KÜME ÇÖZÜCÜ. Sıralı çözümde (her çift tek tek) dizili üçgende vuruş Newton beşiği gibi sıra sıra
+   arkadaki toplara geçer, ortadaki toplar yerinde kalır (referans videoda üçgen tamamen dağılıyor). Bir top aynı anda
+   2+ topa değiyorsa (CL_EPS içinde) o temaslar birlikte, birikimli dürtüyle (Gauss-Seidel, dürtü ≥ 0) çözülür:
+   her temasın hedef ayrılma hızı = BALL_E × (alt adım başındaki yaklaşma hızı). Sonuç, aynı alt adımın eski sıralı
+   çözümüyle CL_MIX oranında harmanlanır. İki topun tek başına çarpışması etkilenmez (bbImpulse aynen; nişan ön-simülasyonu
+   birebir kalır); sadece bir top aynı anda iki+ topa değiyorsa (açılış, yapışık toplar) devreye girer. */
+const CL_EPS=0.05,CL_IT=12,CL_MIX=0.6; /* CL_MIX: eşzamanlı çözümün payı (0 = eski sıralı). referans videoyla karşılaştırma (12 açılış, %80/%100):
+   0 → 4,9 top yerinde kalıyor, 0 top giriyor; 0,6 → 0,2 top yerinde, ~1 top giriyor, beyaz geri sekiyor (referans videodaki gibi); 1 → ~3 top giriyor (fazla). */
+function clusterSolve(){
+  const n=balls.length,cnt=new Array(n).fill(0),C=[],lim=(2*R+CL_EPS)**2;
+  for(let i=0;i<n;i++){const a=balls[i];if(a.pot)continue;
+    for(let j=i+1;j<n;j++){const b=balls[j];if(b.pot)continue;const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
+      if(d2<lim&&d2>1e-6){const d=Math.sqrt(d2),nx=dx/d,ny=dy/d;C.push({i,j,a,b,nx,ny,v0:(a.vx-b.vx)*nx+(a.vy-b.vy)*ny,P:0});cnt[i]++;cnt[j]++;}}}
+  const K=C.filter(c=>(cnt[c.i]>1||cnt[c.j]>1));if(!K.length||!K.some(c=>c.v0>0))return null;
+  const S=new Set();for(const c of K){S.add(c.a);S.add(c.b);}const pre=[...S].map(b=>[b,b.vx,b.vy]);
+  for(let it=0;it<CL_IT;it++)for(const c of K){const {a,b,nx,ny}=c,vn=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny,tg=c.v0>0?-BALL_E*c.v0:0;
+    const np=Math.max(0,c.P+(vn-tg)/2),j=np-c.P;if(!j)continue;c.P=np;a.vx-=j*nx;a.vy-=j*ny;b.vx+=j*nx;b.vy+=j*ny;}
+  for(const c of K)if(c.P>1e-9){const {a,b}=c;
+    if(firstHit===null){if(a.id===0)firstHit=b.id;else if(b.id===0)firstHit=a.id;}
+    if((a===cue||b===cue)&&shotSpin&&!shotSpin.used)shotSpin.used=1;
+    if(c.P>.05)snd(c.P*2,1900,.05);}
+  const out=pre.map(([b])=>[b,b.vx,b.vy]);for(const [b,vx,vy] of pre){b.vx=vx;b.vy=vy;} /* sıralı çözüm eski hızlardan çalışır */
+  return out;}
 function physStep(f){
   if(shotSpin&&!shotSpin.used&&cue&&!cue.pot)shotSpin.dist=(shotSpin.dist||0)+Math.hypot(cue.vx,cue.vy)*f;
   if(cue&&cue.curve)cue.curve=null; /* eski eğri yöntemi yerine gerçek dönüş (w) */
@@ -2734,6 +2758,7 @@ function physStep(f){
     if(b.pot)continue;
     const pk=railStep(b,f);if(pk>=0){b.pk=pk;pot(b);}else if(pk===-2)pot(b);
   }
+  const CS=brkOn?clusterSolve():null; /* surum-109: SADECE açılış atışında, yapışık kümelerde eşzamanlı çözüm (CL_MIX harman); sonraki atışların fiziği eskisi gibi */
   // top-top çarpışması: kümelerde (açış, yapışık toplar) iç içe geçme kalmasın diye 3 geçişe kadar çözülür
   for(let pass=0;pass<10;pass++){let hit=false; /* surum-81: 8-12 geçiş → şok dalgası üçgenin içine yayılır */
   for(let i=0;i<balls.length;i++){const a=balls[i];if(a.pot)continue;
@@ -2754,6 +2779,7 @@ function physStep(f){
     }
   }
   if(!hit)break;}
+  if(CS)for(const [b,vx,vy] of CS){b.vx=CL_MIX*vx+(1-CL_MIX)*b.vx;b.vy=CL_MIX*vy+(1-CL_MIX)*b.vy;}
 }
 function friction(){
   let any=false;
@@ -2782,6 +2808,7 @@ function shoot(){
   $('spinBig').style.display='none';
   const g=groups[turn];
   const lowB=balls.filter(b=>!b.pot&&b.id).sort((a,b)=>a.id-b.id)[0];
+  brkOn=shots===0; /* surum-109: açılış atışı → küme çözücü açık */
   shotCtx={g,cleared:g?remaining(g)===0:false,isBreak:shots===0,low:lowB?lowB.id:0,call:callRule()&&shots>0?callPk:null};callPk=null;callManual=false;callChg=0;
   firstHit=null;shotPotted=[];ballInHand=false;moving=true;shots++;aiShowAim=false;for(const b of balls)b.cush=0;
   setTimeout(()=>snd(sp,2400,.05),TS);setMsg('');
@@ -2985,7 +3012,7 @@ function bankShots(cx,cy,t){
   const res=[];
   for(const p of AIMPTS){if(p.mid)continue;
     for(const w of [{a:'y',v:R},{a:'y',v:TH-R},{a:'x',v:R},{a:'x',v:TW-R}]){
-      /* surum-92: 8BP bandı ayna değil — dik katsayı e, paralel max(e,t): çıkış açısı kr=e/et kadar yatıklaşır. Cebin yansıması
+      /* surum-92: referans video bandı ayna değil — dik katsayı e, paralel max(e,t): çıkış açısı kr=e/et kadar yatıklaşır. Cebin yansıması
          banttan (uzaklık/kr) kadar öteye konur; e topun bantta hızına bağlı olduğundan 3 kez yinelenir. keep: bantta kalan hız oranı. */
       let kr=1,keep=.8,mp,dx,dy,L,ux,uy,k,bx,by,bad=false;
       for(let it=0;it<3;it++){
@@ -3645,7 +3672,7 @@ const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-
 function ballTex(b,S){ // topun yön matrisine göre kürenin yüzeyini piksel piksel boya
   const cnv=b._cv||(b._cv=document.createElement('canvas'));if(cnv.width!==S){cnv.width=cnv.height=S;}
   const q=cnv.getContext('2d'),img=q.createImageData(S,S),d=img.data,M=b.M||[1,0,0,0,1,0,0,0,1],LT=lightLUT(S);
-  const id=b.id,base=id===0?[246,244,236]:hexRgb(col(id)),W8=[248,246,238],stripe=id>8,gl=id>0?glyph(id):null,rr=S/2,DR=.79;
+  const id=b.id,base=id===0?[246,244,236]:hexRgb(col(id)),W8=[248,246,238],stripe=id>8,gl=id>0?glyph(id):null,rr=S/2,DR=.893; /* surum-109 (referans video): numara dairesi çapın ~%45'i (önce .79 → ~%61); çizgili topun rengi belirgin */
   for(let py=0;py<S;py++){const v=(py+.5-rr)/rr;
     for(let px=0;px<S;px++){const u=(px+.5-rr)/rr,s2=u*u+v*v;if(s2>=1)continue;
       const z=Math.sqrt(1-s2),qx=M[0]*u+M[3]*v+M[6]*z,qy=M[1]*u+M[4]*v+M[7]*z,qz=M[2]*u+M[5]*v+M[8]*z,aw=1.4/(rr*Math.max(z,.22));
@@ -3784,7 +3811,7 @@ function curveGuide(line,L){
   line(aimTangentLine(r.gx,r.gy,nx,ny,r.vx/vl,r.vy/vl)); /* surum-108: kalkık ıstakada da düz 90° kısa sapma çizgisi */
   if(!ok){ctx.strokeStyle='#ff4040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(r.gx+RAIL-6,r.gy+RAIL-6);ctx.lineTo(r.gx+RAIL+6,r.gy+RAIL+6);ctx.moveTo(r.gx+RAIL+6,r.gy+RAIL-6);ctx.lineTo(r.gx+RAIL-6,r.gy+RAIL+6);ctx.stroke();}}
 
-/* surum-91: 8 Ball Pool tarzı nişan parçaları.
+/* surum-91: referans video tarzı nişan parçaları.
    aimGhost: temas anındaki beyaz topun yerine ince beyaz daire (dolgusuz, ~2 px, hafif şeffaf).
    aimTrimEnd: ana çizgi hayalet topun merkezinde değil kenarında biter (son parça R kadar kısalır).
    aimTargetLine: hedef top merkezinden temas normali yönünde; boy = AIM_TGT_MAX (4 çap) × cos(kesme açısı); başka topa bakmaz
@@ -3792,7 +3819,7 @@ function curveGuide(line,L){
    AIM_CUE_LEN: beyazın sekme çizgisi en çok 3 çap. */
 const AIM_TGT_MAX=8*R,AIM_TGT_MIN=1.6*R,AIM_CUE_LEN=6*R;
 function aimPx(){try{const k=ctx.canvas.getBoundingClientRect().width/W;if(k>0)return 1/k;}catch(_){}return 1;}
-function aimGhost(x,y){ctx.save();ctx.setLineDash([]);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2*aimPx();ctx.beginPath();ctx.arc(x+RAIL,y+RAIL,R,0,7);ctx.stroke();ctx.restore();}
+function aimGhost(x,y){ctx.save();ctx.setLineDash([]);const w=aimPx();ctx.beginPath();ctx.arc(x+RAIL,y+RAIL,R,0,7);ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=4.6*w;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2.8*w;ctx.stroke();ctx.restore();} /* surum-109 (referans video): kalın beyaz halka, ince koyu kenar */
 function aimTrimEnd(pts){if(pts.length<2)return pts;const g=pts[pts.length-1];let i=pts.length-2; /* hayalet topun çemberinin dışındaki son noktayı bul, çember kesişiminde bitir */
   while(i>0&&Math.hypot(pts[i][0]-g[0],pts[i][1]-g[1])<R)i--;const a=pts[i],b=pts[i+1],ax=a[0]-g[0],ay=a[1]-g[1],dx=b[0]-a[0],dy=b[1]-a[1],A=dx*dx+dy*dy;
   if(Math.hypot(ax,ay)<R||A<1e-12)return pts.slice(0,i+1).length>1?pts.slice(0,i+1):[]; /* surum-102 denetçi: beyaz banda yapışıkken geri çizgi olmasın */
@@ -3897,11 +3924,10 @@ function drawCueLayer(){
   clx.setTransform(1,0,0,1,0,0);clx.clearRect(0,0,cl.width,cl.height);
   if(!$('game').classList.contains('show')||$('over').style.display==='flex'||$('spinBig').style.display==='flex'||$('dlg').style.display==='flex'||$('emoBar').style.display==='flex'||$('giftBar').style.display==='flex')return;
   let d=cueDraw;
-  if(cueAnim){const A=cueAnim,k=performance.now()-A.t0,TS=A.ts||90,FT=150,ft=7+(A.pw||50)*.16,END=TS+FT+60+220;
+  if(cueAnim){const A=cueAnim,k=performance.now()-A.t0,TS=A.ts||90,FT=70,ft=3+(A.pw||50)*.06,END=TS+FT; /* surum-109 (referans video): vuruştan sonra ıstaka ~0,07 sn'de kaybolur (önce ~0,43 sn takip + solma) */
     if(k>END){cueAnim=null;d=null;}else{let back,fade=1;
       if(k<TS){const u=k/TS;back=A.back+(R-A.back)*u*u;}                       // geri çekili konumdan hızlanarak topa
-      else if(k<TS+FT){const u=(k-TS)/FT;back=R-ft*(1-(1-u)*(1-u));}            // takip hareketi (follow-through)
-      else{back=R-ft;fade=Math.max(0,1-(k-TS-FT-60)/220);}
+      else{const u=(k-TS)/FT;back=R-ft*u;fade=Math.max(0,1-u);}               // kısa takip, hızla solar
       d={...A,back,fade};}}
   else if(d&&humanTurn()){const k=performance.now()-cueIntroT;if(k<340){const u=k/340;d={...d,back:d.back+44*Math.pow(1-u,3)};} // sıra gelince istaka topa yaklaşır
     d={...d,off:spinX*R*.55};}
@@ -4105,26 +4131,41 @@ fineEl.addEventListener('pointermove',e=>{if(!fDrag||!humanTurn())return;const e
 const fEnd=()=>{fDrag=false;clearTimeout(fNudge);fNudge=null;};fineEl.addEventListener('pointerup',fEnd);fineEl.addEventListener('pointercancel',fEnd);window.addEventListener('resize',()=>setTimeout(drawFine,80));
 /* ---- falso topu ---- */
 /* ---- cebe süzülme animasyonu ---- */
-let sinks=[],tube=[];const SINK_MS=460;
-function startSink(b){
+let sinks=[],tube=[];const SINK_MS=460; /* SINK_MS: eski süre (surum-109'dan beri kullanılmıyor) */
+/* surum-109 (referans video): top cebe girince kararıp küçülmez. Giriş hızıyla deliğin içinde ilerler; yavaşsa iç duvardan
+   bir iki kez seker (e=0,5), deliğin dışa doğru eğimi onu yavaşça dış kenara çeker; ~0,25 sn sonra dış taraf açılır,
+   top kenarın altına kayar ve delik dairesiyle kırpılarak kaybolur. Hızlı top (≥ SINK_FAST) sekmeden geçip gider.
+   Numara hareket yönünde dönmeye devam eder. Sadece görüntü: oyun durumu pot() anında belli, haznede aynı sıra. */
+const SINK_FAST=0.33,SINK_MAX=1400; /* masa birimi/ms (≈ 5,5 birim/kare), en uzun süre ms */
+function startSink(b,vx,vy){
   let pk=b.pk;if(pk==null){let bd=1e9;POCKETS.forEach((p,i)=>{const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd){bd=d;pk=i;}});}
-  sinks.push({b,x0:b.x,y0:b.y,pk,t0:performance.now(),M:b.M?b.M.slice():null});
+  const k=60/1000,ux=(vx||0)*k,uy=(vy||0)*k,now=performance.now();
+  sinks.push({b,x:b.x,y:b.y,vx:ux,vy:uy,pk,t0:now,tl:now,fast:Math.hypot(ux,uy)>=SINK_FAST,nb:0,M:b.M?b.M.slice():[1,0,0,0,1,0,0,0,1],rv:0});
+}
+function sinkStep(s,now){ /* zaman adımlı (kare hızından bağımsız) */
+  const p=POCKETS[s.pk],mid=p.x===TW/2,ex0=mid?0:(p.x<TW/2?-1:1),ey0=p.y<TH/2?-1:1,el=Math.hypot(ex0,ey0),ex=ex0/el,ey=ey0/el,rin=p.r-R*.55;
+  let dt=Math.min(60,now-s.tl);s.tl=now;
+  while(dt>0){const h=Math.min(4,dt);dt-=h;const age=now-dt-s.t0;
+    if(!s.fast){const g=age>140?.0006:.00025;s.vx+=ex*g*h;s.vy+=ey*g*h;const dm=Math.exp(-h/420);s.vx*=dm;s.vy*=dm;}
+    let nx=s.x+s.vx*h,ny=s.y+s.vy*h;const rx=nx-p.x,ry=ny-p.y,d=Math.hypot(rx,ry);
+    if(!s.fast&&d>rin){const ux=rx/d,uy=ry/d,open=age>250&&ux*ex+uy*ey>.35,vn=s.vx*ux+s.vy*uy;
+      if(!open&&vn>0){s.vx-=1.5*vn*ux;s.vy-=1.5*vn*uy;nx=p.x+ux*rin;ny=p.y+uy*rin;if(s.nb++<2)try{clack(.12+vn*2);}catch(_){}}}
+    rollBall(s,nx-s.x,ny-s.y);s.x=nx;s.y=ny;}
+  const dd=Math.hypot(s.x-p.x,s.y-p.y),out=(s.x-p.x)*ex+(s.y-p.y)*ey;
+  return {p,ex,ey,gone:(out>0&&dd>p.r+R)||now-s.t0>SINK_MAX,clip:out>0};
 }
 function drawSinks(){
   const now=performance.now();
   sinks=sinks.filter(s=>{
     if(!s.b.pot)return false;
-    const k=Math.min(1,(now-s.t0)/SINK_MS),e=k*k*(3-2*k),p=POCKETS[s.pk];
-    // top ağızdan çukura kayar, sonra aşağı düşer: küçülür, kararır ve dudağın altında kaybolur
-    const mid=p.x===TW/2,ox=mid?0:(p.x<TW/2?-1:1),oy=p.y<TH/2?-1:1,L=Math.hypot(ox,oy),tx=p.x+ox/L*p.r*.22,ty=p.y+oy/L*p.r*.22;
-    const m=Math.min(1,k/.45),em=m*m*(3-2*m),f=Math.max(0,(k-.3)/.7),x=s.x0+(tx-s.x0)*em,y=s.y0+(ty-s.y0)*em,sc=1-.55*f*f;
-    ctx.save();ctx.beginPath();ctx.arc(p.x+RAIL,p.y+RAIL,p.r+(k<.25?60:0),0,7);ctx.clip();
-    ctx.translate(x+RAIL,y+RAIL);ctx.scale(sc,sc);
-    drawBall({id:s.b.id,x:-RAIL,y:-RAIL,M:s.M,noShadow:1,_cv:s._cv,_S:s._S,_ver:s._ver,rv:0,_own:s});
-    ctx.fillStyle=`rgba(0,0,0,${Math.min(.95,.15*em+.85*f)})`;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
-    ctx.restore();
-    if(k>=1){if(s.b.id)tubeAdd(s.b);return false;}
-    return true;
+    const st=sinkStep(s,now),p=st.p;
+    if(!st.gone){
+      ctx.save();
+      if(st.clip){ctx.beginPath();ctx.arc(p.x+RAIL,p.y+RAIL,p.r,0,7);ctx.clip();} /* dış tarafta: kenarın altına girer (delikle kırpılır) */
+      ctx.translate(s.x+RAIL,s.y+RAIL);
+      drawBall({id:s.b.id,x:-RAIL,y:-RAIL,M:s.M,noShadow:1,_cv:s._cv,_S:s._S,_ver:s._ver,_lv:s._lv,rv:s.rv,_own:s});
+      ctx.restore();return true;}
+    if(s.b.id)tubeAdd(s.b);return false;
   });
 }
 /* ---- cam silindir top haznesi ---- */

@@ -1,4 +1,4 @@
-"""surum-90/92 fizik: çarpışma çizgisi = bant iç kenarı, bant e(v) 8BP ölçümü (yavaş 0.43 → sert 0.92, paralel ≥ dik), yumuşak çene, top-top 0.95 ve stop atış,
+"""surum-90/92 fizik: çarpışma çizgisi = bant iç kenarı, bant e(v) referans video ölçümü (yavaş 0.43 → sert 0.92, paralel ≥ dik), yumuşak çene, top-top 0.95 ve stop atış,
 kayma → yuvarlanma → durma (sürünme yok), sabit alt adım (tunneling yok, banda giren top dışarı itilir), debug modu kapalı."""
 from conftest import no_errors
 
@@ -10,7 +10,7 @@ window._set=(b,x,y,vx,vy,roll)=>{b.x=x;b.y=y;b.vx=vx;b.vy=vy;b.wx=roll?vx:0;b.wy
 def test_bant_katsayilari_ve_cene(game):
     g = game(); g.login(); g.js(H)
     r = g.js(r"""(()=>{const o={};const hit=(x,y,vx,vy)=>{_solo();_set(cue,x,y,vx,vy,true);let vb=null;for(let n=0;n<400;n++){for(let i=0;i<NSUB;i++){const c0=cue.cush,v0=[cue.vx,cue.vy];physStep(1/NSUB);if(cue.cush>c0)return {vin:v0,vout:[cue.vx,cue.vy],x:cue.x,y:cue.y};}friction();}return null;};
-      let h=hit(200,190,0,-8);o.dik=[-h.vout[1]/h.vin[1],h.vout[0],+h.y.toFixed(4),cushEn(h.vin[1])];  /* dik: e(v) 8BP eğrisi, merkez tam R'de */
+      let h=hit(200,190,0,-8);o.dik=[-h.vout[1]/h.vin[1],h.vout[0],+h.y.toFixed(4),cushEn(h.vin[1])];  /* dik: e(v) referans video eğrisi, merkez tam R'de */
       o.ev=[2,10,20,40,65].map(v=>+cushEn(v*2*R/60).toFixed(3));                                        /* surum-92: hız (D/s) → dik e */
       for(const [vt,vn] of [[9,-1.2],[2,-1],[12,-12]]){h=hit(150,R+20,vt,vn);const tx=1,ty=0;
         (o.yat=o.yat||[]).push([Math.abs(h.vout[0]/h.vin[0]),Math.abs(h.vout[1]/h.vin[1]),Math.atan2(Math.abs(h.vout[1]),Math.abs(h.vout[0]))<=Math.atan2(Math.abs(h.vin[1]),Math.abs(h.vin[0]))+1e-9]);}
@@ -19,7 +19,7 @@ def test_bant_katsayilari_ve_cene(game):
       o.cene=h?[Math.hypot(...h.vout)/Math.hypot(...h.vin),h.vout[0]*N.nx+h.vout[1]*N.ny>0]:null;
       return o;})()""")
     assert abs(r['dik'][0] - r['dik'][3]) < 0.005 and abs(r['dik'][1]) < 1e-9 and abs(r['dik'][2] - 11.75) < 1e-3, r
-    e = r['ev']                                                   # surum-92 (8BP ölçümü): yavaş topta ölü, sert topta canlı
+    e = r['ev']                                                   # surum-92 (referans video ölçümü): yavaş topta ölü, sert topta canlı
     assert 0.4 <= e[0] < 0.5 and e[0] < e[1] < e[2] < e[3] < e[4] <= 0.92 and 0.6 < e[2] < 0.72, r
     for et, en, flat in r['yat']:                                 # paralel ≥ dik, en çok 0.95; çıkış açısı hiç dikleşmez
         assert en - 1e-9 <= et <= 0.9501 and flat, r

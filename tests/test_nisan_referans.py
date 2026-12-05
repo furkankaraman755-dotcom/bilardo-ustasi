@@ -1,4 +1,4 @@
-"""surum-91: 8 Ball Pool tarzı nişan — hayalet top, hedef çizgisi her temasta (ince vuruşta da), boy = 4 çap × cos(kesme),
+"""surum-91: referans video tarzı nişan — hayalet top, hedef çizgisi her temasta (ince vuruşta da), boy = 4 çap × cos(kesme),
 beyazın sekme çizgisi en çok 3 çap."""
 from conftest import no_errors
 

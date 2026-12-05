@@ -24,6 +24,7 @@
 | `test_falso_cizgi.py` | surum-105 motor yolu (surum-108den beri çizilmez, aimPost): falsoya göre (takip/geri çekme/durdurma, eğri, bantta kırılma, sol/sağ falso), gerçek atış çizgiden gider, AIM_LEN 2–4 çap |
 | `test_cikis.py` | surum-105: Ayarlar → Hesap → Çıkış Yap (gerçek dokunuş, iki dokunuşla onay) → giriş; açılışta giriş; tekrar girişte ilerleme korunur |
 | `test_vurus_hissi.py` | surum-106: 10 aynı vuruş birebir aynı; kayma→yuvarlanma, sabit yavaşlama, tam durma; doku dönüşü yol/R; tekerlek 0,02°/px; güç çubuğu renk + iptal; debug mesafeleri |
+| `test_referans_kiyas.py` | surum-109: açılış dağılımı (küme çözücü), tekli çarpışma aynı, yapışık toplar, referans videodaki gibi cebe giriş, ıstaka hemen kaybolur, çizgili top rengi |
 | `test_sapma_kisa.py` | surum-108: sapma çizgisi düz, 90° teğet, 1,5 çap; falso/güç/Nişan değiştirmez; tam vuruşta yok; bantta biter; kalkık ıstakada da |
 
 Yeni bir hata düzeltildiğinde, o hatanın geri gelmesini önleyen bir test buraya eklenir.

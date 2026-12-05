@@ -32,7 +32,7 @@ def test_fizik_falso_guc_bant_acilis(game):
     assert r['bank_left'] - r['bank_none'] >= 6 and r['bank_none'] - r['bank_right'] >= 4, r  # yan falso sekme açısını değiştirir
     assert r['low5'][0] - 190 >= 8 and r['low20'][0] > r['low5'][0] + 40, r  # düşük güç: hassas ama hissedilir
     assert r['break']['spread'] >= 10, r['break']      # %100 açılış üçgeni dağıtır
-    assert g.js("[pw2v(50)/pw2v(100)<0.32, Math.abs(v2pw(pw2v(37))-37)<0.01, GEXP, Math.round(MAXV*60/(2*R)), Math.round(ROLL_RES*3600/(2*R)*100)/100, LIN_DAMP]") == [True, True, 2.2, 80, 1.43, 0]  # surum-92: 8BP ölçümü
+    assert g.js("[pw2v(50)/pw2v(100)<0.32, Math.abs(v2pw(pw2v(37))-37)<0.01, GEXP, Math.round(MAXV*60/(2*R)), Math.round(ROLL_RES*3600/(2*R)*100)/100, LIN_DAMP]") == [True, True, 2.2, 80, 1.43, 0]  # surum-92: referans video ölçümü
     no_errors(g)
 
 

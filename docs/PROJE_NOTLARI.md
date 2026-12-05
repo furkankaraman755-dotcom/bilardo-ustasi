@@ -3,25 +3,25 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-108** · Sıradaki: **Furkan surum-108'i telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
+Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-109** · Sıradaki: **Furkan surum-109'u telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
 
 **İçindekiler**
 0. **Tek bakışta: neredeyiz** (yeni sohbette önce burası)
 1. Projenin kimliği ve Furkan'ın kuralları
 2. Teknik altyapı (kod, kayıt, ekranlar, testler, derleme)
-3. Şimdiye kadar ne yaptık (19 Kasım → surum-108, tarih sırasıyla)
+3. Şimdiye kadar ne yaptık (19 Kasım → surum-109, tarih sırasıyla)
 4. Oyunun içeriği (masalar, fiyatlar, sandıklar, lig)
 5. Yaşanan hatalar ve dersler
-6. Konuşulan kararlar (maliyet, sunucu, paket adı, dil, ıstaka, 10 Top, bant fiziği, 8BP fiziği, giriş, Antrenman, Efsanevi, nişan çizgileri, cep seçimi, 8 Top kuralları)
+6. Konuşulan kararlar (maliyet, sunucu, paket adı, dil, ıstaka, 10 Top, bant fiziği, referans video fiziği, giriş, Antrenman, Efsanevi, nişan çizgileri, cep seçimi, 8 Top kuralları)
 7. Bundan sonra ne yapacağız (TEK SIRA, bekleyen kararlar, eksikler listesi)
 
 ---
 
-## BÖLÜM 0 — Tek bakışta: neredeyiz (5 Aralık 2026, surum-108)
+## BÖLÜM 0 — Tek bakışta: neredeyiz (5 Aralık 2026, surum-109)
 
 **Oyun şu an ne durumda?** Telefonda çalışan, çevrim dışı (sunucusuz) bir bilardo oyunu. 8 Top, 9 Top, 10 Top, Turnuva, Antrenman (Serbest + Oluşturucu Modu) oynanıyor; rakip yapay zekâ. Giriş ekranları (14 dil), ülke seçimi, mağaza, masalar, ıstakalar, lig, günlük ödüller var. Online, hesap sunucusu, gerçek ödeme ve reklam **henüz yok** (Hetzner kurulunca).
 
-**Son iki günde yapılanlar (surum-96 → 108):**
+**Son iki günde yapılanlar (surum-96 → 109):**
 | Sürüm | Ne yapıldı |
 |---|---|
 | 96 | Antrenman → **Oluşturucu Modu** (masa düzenleyici) |
@@ -32,6 +32,7 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-108** · Sıradak
 | 101 | Hedef çizgisi ve beyaz sapma çizgisi **ıstakanın Nişan değerine**, en yüksek hız **Güç değerine** bağlı (Başlangıç ıstakası en çok %85 hız) |
 | 102 | Beyazın ilk çizgisi **sınırsız** (ilk topa ya da banda kadar, halka ucunda, sekme yok); **ekranlar sabit** (Masalar'da sağda siyah alan ve lastik kayma bitti) |
 | 103→104 | **Kızıl Taç**: şekil ve renk değiştiren efsanevi ıstaka (mor-altın → kara-kızıl, 60 FPS dönüşüm) · 103 testte numpy yüzünden APK'sız kaldı, 104 aynısı |
+| 109 | **referans video ↔ Blackball video kıyası:** açılışta üçgen tamamen dağılır (küme çözücü), cebe giriş referans videodaki gibi (içeride seker, kenarın altına kayar), çizgili toplarda numara dairesi küçük, ıstaka vuruştan hemen sonra kaybolur, hayalet halka kalın |
 | 108 | **Sapma çizgisi referans videodaki gibi:** her zaman düz, 90° teğet, 1,5 çap; falso/güç/Nişan değiştirmez; kalın. Fizik videoyla ölçüldü, zaten uyumlu (değişmedi) |
 | 106→107 | **Vuruş hissi:** ince ayar tekerleği 0,02°/px · güç çubuğu sarı→kırmızı, başa dönünce "Vuruş iptal edildi" · test sürümünde **debug** (Ayarlar → Hakkında): %25/%50/%100 mesafe + son vuruş · fizik zaten istenen gibiydi (değişmedi), tekrarlanabilirlik testi |
 | 105 | **Beyazın sapma çizgisi falsoya göre** (motorla ön-simülasyon: takip ileri, geri çekme geri, durdurmada ~0, eğri, bantta kırılır) · L = **2…4 çap** · **Ayarlar → Hesap → Çıkış Yap** |
@@ -42,7 +43,7 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-108** · Sıradak
 - Atış hızı: en yüksek hız = MAXV × (0,85 + 0,15 × Güç/10). Istakanın Nişan/Güç değeri = statü × 10/13 (tanımda `nisan`/`guc` varsa o).
 - Cep seçimi: 8 Top "Tüm Toplar Cep Seç" odalarında oyuncu cebe dokunarak seçer, 1 kez değiştirebilir; yapay zekâ kendi seçer; 10 Top'ta otomatik (nişan yönüne göre).
 
-**Sıradaki (tek sıra, ayrıntı Bölüm 7):** 0) Furkan surum-108'i dener → 1) Kızıl Taç 1. formun büyük görseli → 2) Furkan'ın kararları (efsanevi ıstakalar nasıl kazanılacak, Başlangıç hızı %85 uygun mu, 10 Top'ta cep elle mi) → 3) 8 toplu yükleme görseli → 4) eski ödül bağlantıları → 5) 10 Top masa görseli → 6) F-01 falso arayüzü → … → büyük aşamalar (sunucu, online, gelir, Play Store).
+**Sıradaki (tek sıra, ayrıntı Bölüm 7):** 0) Furkan surum-109'u dener → 1) Kızıl Taç 1. formun büyük görseli → 2) Furkan'ın kararları (efsanevi ıstakalar nasıl kazanılacak, Başlangıç hızı %85 uygun mu, 10 Top'ta cep elle mi) → 3) 8 toplu yükleme görseli → 4) eski ödül bağlantıları → 5) 10 Top masa görseli → 6) F-01 falso arayüzü → … → büyük aşamalar (sunucu, online, gelir, Play Store).
 
 ---
 
@@ -53,7 +54,7 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-108** · Sıradak
 | Oyunun adı | **Blackball Arena** (önce "Bilardo Ustası", kısa süre "8 Blackball Arena") |
 | Tür | Mobil 8 top bilardo; online ve çok oyunculu olacak |
 | Hedef | Google Play Store, sonra global (milyonlarca indirme hedefleniyor) |
-| Örnek alınan | 8 Ball Pool |
+| Örnek alınan | referans video |
 | Sahibi | Furkan. Sadece telefondan çalışıyor, bilgisayar yok |
 | Önemi | Furkan'ın sözü: "bu oyun umudumuz, son çaremiz". Para az; her harcama dikkatle seçilir |
 | Depo | github.com/furkankaraman755-dotcom/bilardo-ustasi |
@@ -77,6 +78,7 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-108** · Sıradak
 10. "✅ işareti yetmez": görev bitti demek, oyunun o kısmının **eksiksiz ve profesyonel** olması demek (AŞAMA K bunun için var).
 11. Her işten sonra: test → commit → push → CI (`surum-N`) → indirme bağlantısı. Sonra bu defter ve `YOL_HARITASI.md` güncellenir. Başka sohbet de çalışıyor olabilir: işe başlamadan `git pull`.
 12. **Token tasarrufu (30.11.2026, kalıcı):** kısa cevap, gereksiz tekrar yok (aynı dosyayı tekrar tekrar okuma yok, az ekran görüntüsü), alt ajanlara sadece değişen kısım verilir ve kısa rapor istenir. **Ama iş asla kötü yapılmaz:** test, denetçi onayı ve kalite kontrolünden ödün verilmez. Tam test takımı CI'da çalışır.
+13. **Başka oyunun adı yazılmaz (05.12.2026, kalıcı):** kodda, yorumlarda, testlerde ve notlarda başka bir oyunun adı geçmez; "referans video" denir. Tasarım bizim temamızda kalır.
 
 ---
 
@@ -188,12 +190,15 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-108** · Sıradak
 - **Kızıl Taç (surum-103):** `lg_kizil`, EFS_CUES'in başında (ALL_CUES: basic, lg_kizil, lg_sakura), statü [11,10,11,10], test sürümünde açık / yayında "🔒 Yakında" (Sakura gibi, kazanılma yolu Furkan'ın kararı). Görseller `a/f465e7439359.webp` (1. form mor-altın taç) ve `a/e9910969384e.webp` (2. form kara-kızıl taç): 2048×256 RGBA, siyah zemin alfa ile çıkarıldı (gövde sütun sütun taranıp tam opak, duman/alev parlaklığa göre yarı saydam), kabza solda 8 px, uç tam sağ kenarda, şaft dikey ortada. **1. form Furkan'ın videosundaki 640 px kareden** büyütüldü (yumuşak) — büyük görsel gelirse aynı hizalama betiğiyle değiştirilecek. 2. form Furkan'ın 2048 px görselinden. Dönüşüm: dosya sonunda `/* ===== DONUSUM */` — 4,4 sn döngü (1 sn 1. form, 0,5 sn kabzadan uca enerji dalgası: iki form `clip` ile, dalga ışığı 512×64 tuvalde iki formun birleşik şekliyle maskeli + kıvılcım, uçta patlama; 2,5 sn 2. form kızıl nefes + uç ışığı; 0,4 sn gövde saydamlaşmadan geri). Kart `kzl` (kızıl-altın) sınıfı; Alınanlar'da Başlangıç en üstte, Kızıl Taç hemen altında (favoriler yine üstte). `window.DONUSUM={phase,draw,CYC}`.
 - **Beyazın ilk çizgisi (surum-102, Furkan'ın düzeltmesi):** `CUE_LINE_MIN/MAX` ve `cueLineL` **kaldırıldı**. İlk çizgi `AIM_FULL={bounce:0,extra:4000,maxLen:4000}` ile ilk temasa kadar tam: yolda top varsa hayalet topa (halka), yoksa banda (halka bantta, `aimGhost`), sekme yok; çizgi `aimTrimEnd` ile halkanın kenarında biter (boşluk yok). Cebe giden çizgi cebe kadar, halkasız. Kavisli yol (`curveGuide`) de aynı, önbellekli (`_cgC`). Nişan'a göre kısalan sadece hedef çizgisi ve sapma çizgisi. Banda yapışık beyazda geri çizgi yok (`aimTrimEnd` → boş).
 - **Ekranlar sabit (surum-102, Not 5/6):** `/* ===== EKRAN102 */` bloğu: html/body/.screen `overscroll-behavior:none`, `.v6Row` contain, `#tbl6` ve `.screen:has(> .v6)` `overflow:clip` (programla da kaymaz), kayma olunca 0'a döner, show'da sıfırlanır. Sebep: Masalar (`#tbl6`) bir `.screen` (overflow:auto) ve 1600×900'lük tasarım kutusu kaydırma alanı bırakıyordu; şerit sonunda kayma ekrana geçiyordu. **Ders:** `.screen *{overscroll-behavior:contain}` mağaza/giriş görünüşünü değiştirdi (görünüş testi yakaladı) → sadece şeride verildi.
+- **Küme çözücü (surum-109, SADECE açılış atışında):** `brkOn` (shoot'ta `shots===0`, newGame'de false) açıkken `clusterSolve()` physStep'in başında: CL_EPS (0,05) içinde değen çiftler; bir top 2+ temastaysa o temaslar Gauss-Seidel birikimli dürtüyle (CL_IT 12, dürtü ≥0, hedef = −BALL_E·başlangıç yaklaşma hızı) çözülür, hızlar saklanır, eski hızlar geri konur; eski sıralı döngü çalışır; sonda küme toplarının hızı = CL_MIX·eşzamanlı + (1−CL_MIX)·sıralı (CL_MIX 0,6). İki topun tek çarpışmasında devreye girmez (nişan ön-simülasyonu aynı). Açılıştan sonraki atışlarda hiç çağrılmaz (Furkan: "açılıştan sonraki fiziğe dokunma"). Üçgen teğet kaldı (sabit, rastgele yok → çevrimiçi iki oyuncuda aynı).
+- **Cebe giriş (surum-109):** `pot()` giriş hızını `startSink(b,vx,vy)`'ye verir; `sinkStep` (4 ms adım, kare hızından bağımsız): yavaş topta deliğin dışa eğimi (0,25→0,6 ·10⁻³ birim/ms²) + sönüm, iç duvar (p.r−0,55R) e=0,5 sekme (en çok 2 ses), 250 ms sonra dış taraf açılır; dış yarıda delik dairesiyle kırpılır; tamamen geçince ya da 1,4 sn'de hazneye. `SINK_FAST` (0,33 birim/ms) üstü sekmeden geçer. Numara `rollBall` ile döner.
+- **Top dokusu (surum-109):** numara dairesi `DR=.893` (çapın ~%45'i). **Istaka:** vuruştan sonra FT 70 ms takip + solma. **Hayalet halka:** `aimGhost` 2,8 px beyaz + 4,6 px koyu kenar.
 - **Kontroller (surum-106):** ince ayar tekerleği `FINE_K` = 0,02°/px (hassas modda ×0,35). Güç çubuğu (`drawPbar`) sarı→kırmızı; `pMax` ile çekip başa getirince iptal mesajı. Debug: `DBG106` betiği (dosya sonu, sadece `BBA_DEV`): `shotDist(güç,ıstaka)` motorun `strikeState`/`slipStep`/`fricBall`'ıyla bantsız mesafe (çap), `save.set.dbg` maç kutusu `#dbgDist` (`.tblwrap` içinde), `shoot`/`stepFrame` sarmalanır (son vuruş yolu).
 - **Sapma çizgisi (surum-108, Furkan'ın kararı — referans video):** `aimTangentLine(gx,gy,nx,ny,ldx,ldy)`: hayalet toptan, temas normaline 90°, beyazın gideceği yana, `DEFLECT_LEN_D`=1,5 çap; bantta (`rayWall`) biter; ~1°'den ince teğette (tam vuruş) çizilmez. Falso/güç/Nişan değiştirmez. `drawAim` ve kalkık ıstakada `curveGuide` kullanır. Aşağıdaki surum-105 motor yolu **çizilmiyor** (`AIM_POST=false`); `aimPost()` hesaplar (testler `test_falso_cizgi`).
 - **Sapma çizgisi = motor (surum-105):** `simTrace(…,{post:{L}})` topa değdiği alt adımda `postTrace`'i çağırır: çarpışma physStep'teki gibi (iç içe geçme payı + `bbImpulse`: BALL_E darbesi + throw), sonra beyaz **ve hedef topun kopyası** aynı alt adım/kare düzeniyle (`slipStep`, `railStep`, `fricBall`) yürür. Çizgi temas noktasından başlar, L (=`aimL`) yol gidince kesilir; banda değerse orada kırılır ve en az 0,8 çaplık parça daha çizilir, 2. bantta biter; top durursa (durdurma) orada, üçüncü topa değerse temas noktasında, cepte cepte biter. Noktalar her 1,5 birimde (eğri). `aimSim`: beyaz %50'de topa ulaşamıyorsa (uzak top) post %100 hızla alınır. Önbellek: `_aimC`/`_cgC` anahtarı açı+falso+ıstaka açısı+konumlar+`aimL`; her karede yeniden hesap yok. `drawAim` ve kalkık ıstakada `curveGuide` bunu çizer.
 - **Çizgi boyları ve hız (surum-101, Furkan'ın görseli "NİŞAN 0 / NİŞAN 10"):** dosyanın başında (`SENSITIVITY`'nin üstü) `AIM_LEN_MIN 1.2`, `AIM_LEN_MAX 2.4`, `CUE_LINE_MIN 3.5`, `CUE_LINE_MAX 5.5`, `DEFLECT_SCALE 0.65`, `POWER_BONUS_MAX 0.15` (birim top çapı). Istakanın Nişan/Güç (0–10): `cueNisan(c)`/`cueGuc(c)` — tanımda `nisan`/`guc` varsa o, yoksa statü (Hedef Alma / Güç, seviye yükseltmeleri dahil) ×10/SMAX (13 → 10; Başlangıç 0/0, Sakura ≈7,7/7,7). `aimL` = L, `cueLineL` (beyazın kenarından görünen boy; merkezden +R), `deflectL(cosθ)`, `cuePowF` = 0,85+0,15·Güç/10. Hedef top çizgisi `L·cosθ` (bantta biter, en az boy yok); beyaz sapma `0,65·L·sinθ` (yönü falso fiziğiyle); ilk çizgi topa/banda değince durur, **bant yansıması çizilmez** (`aimMax` artık sadece 10 Top otomatik cebi için uzun izde, `_aimC2`). HASSAS sadece açı hassasiyeti. Atış: `sp = pw2v(power)·cuePowF` (eskiden `cueEff.pow`); yapay zekânın gücü çarpana göre telafi edilir, `findShots` en yüksek hızı `MAXV·cuePowF` alır. Sıfır boylu çizgi çizilmez (`lineIf`). Eski `AIM_TGT_MAX/MIN`, `AIM_CUE_LEN` kullanılmıyor.
 - **Nişan güçten bağımsız (surum-100):** rehber çizgileri sabit referans güçle (`AIM_REF_PW`=50, eskiden güç çekilmeden gösterilen değer) hesaplanır: `calcAimGuide(angle,{x,y,el})` → `strikeState`. `aimTrace`, `curveGuide`, `predictCue` güç kullanmaz; önbellek anahtarında güç yok. Istakanın geri çekilme görüntüsü `cueBack()` (rehber değil). Atış hızı yine güç çubuğundan; fizik değişmedi. Not: çizgi %50 güçteki gerçek yolla birebir; çok düşük/yüksek güçte gerçek yol çizgiden ayrılabilir (bant sonrası, top duracaksa) — bilinçli (Furkan'ın isteği).
-- **Nişan (surum-91, 8BP tarzı):** `aimGhost` hayalet top (R, ~2 px, %70 beyaz, dolgusuz); ana çizgi `aimTrimEnd` ile hayalet topun kenarında biter. `aimTargetLine`: hedef top merkezinden temas normali yönünde, boy `AIM_TGT_MAX`(8R)×cos(kesme), en az `AIM_TGT_MIN`(1.6R); başka toplara bakmaz (eski `rayLine` bitişik topta boy 0 veriyordu → açılışta ince vuruşta çizgi yoktu), sadece bant/cepte biter. Beyaz sekme `AIM_CUE_LEN`=6R. Kavisli yol (`curveGuide`) da aynı. Beyaz top çevresindeki altın halkalar `globalAlpha .22`. Falso paneli küçük (`spinL` min(th·.4,200), başlık 15 px, sol panel 19vw, arka plan .3).
+- **Nişan (surum-91, referans videodaki gibi):** `aimGhost` hayalet top (R, ~2 px, %70 beyaz, dolgusuz); ana çizgi `aimTrimEnd` ile hayalet topun kenarında biter. `aimTargetLine`: hedef top merkezinden temas normali yönünde, boy `AIM_TGT_MAX`(8R)×cos(kesme), en az `AIM_TGT_MIN`(1.6R); başka toplara bakmaz (eski `rayLine` bitişik topta boy 0 veriyordu → açılışta ince vuruşta çizgi yoktu), sadece bant/cepte biter. Beyaz sekme `AIM_CUE_LEN`=6R. Kavisli yol (`curveGuide`) da aynı. Beyaz top çevresindeki altın halkalar `globalAlpha .22`. Falso paneli küçük (`spinL` min(th·.4,200), başlık 15 px, sol panel 19vw, arka plan .3).
 - **Nişan çizgisi (`drawAim`):** kalın düz beyaz, kesikli çizgi/halka yok. Düz vuruşta `tracePath` + hedef yönü (`rayLine`) + beyazın sonrası (`predictCue`); ıstaka kalkıkken `curveGuide`/`simPath` (kavisli yol). Devam çizgileri ekranda ~3 cm (`guideLen`), banda/topa değince biter. Güç çekilmeden %50 varsayılır.
 - **Falso penceresi:** siyah nokta (sürüklenir, çapraz, merkez = normal), sol panelde İstaka açısı + hazır vuruşlar (Normal, Takip, Güçlü geri, ◀/▶ Kavis, ◀/▶ Massé) + ⟲ Sıfırla. Atıştan sonra falso ve açı sıfırlanır.
 
@@ -201,7 +206,7 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-108** · Sıradak
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **131 test**)
+### Testler (`tests/`, pytest + Playwright, **136 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -223,6 +228,7 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-108** · Sıradak
 | `test_ekran_sabit` | surum-102: Masalar ekranı kaymaz (kart şeridi kayar, sağda siyah yok), bütün ekranlarda lastik kayma yok |
 | `test_kizil_tac` | surum-103: iki form şeffaf, 2048×256, aynı hizada (kabza/uç); kayıt/sıra (Başlangıç'ın altında); döngü zamanları; masada uç x1'de, karede <4 ms; seçiliyken atış hatasız |
 | `test_falso_cizgi` | surum-105: sabitler 2/4; aynı nişanda Durdurma/Takip/Geri çekme sapma çizgisi belirgin değişir (takip ileri, geri çekme geri, tam vuruş durdurmada ~0); çizgi eğri, falso değişince anında; **gerçek atış çizgiden gider (<1 birim)**; bantta kırılır, sol/sağ falso bant sonrası yönü iki yana değiştirir; kalkık ıstakada da |
+| `test_referans_kiyas` | surum-109: 12 açılışta yerinde kalan top ≤1 (önce 4,9), ~1 top girer, beyaz geri seker, aynı vuruş birebir; tekli çarpışma küme çözücüye girmez; yapışık iki top birlikte gider; cebe giriş (hızlı <0,3 sn, yavaş içeride kalır + numara döner, delik çevresinde, hazneye gider); ıstaka hemen kaybolur; çizgili topta renk >%40 |
 | `test_sapma_kisa` | surum-108: sapma çizgisi 1,5 çap, 90° teğet, beyazın yanına, hayalet toptan; falso/güç/Nişan değiştirmez; tam vuruşta yok; bantta biter; kalkık ıstakada da |
 | `test_vurus_hissi` | surum-106: aynı güç+açı+falso ile 10 vuruş birebir aynı; kayma→yuvarlanma, sabit yavaşlama (=ROLL_RES), eşikte tam durma; doku dönüşü = yol/R; tekerlek 100 px ≈ 2° (gerçek dokunuş); güç çubuğu renkleri, başa dönünce iptal, çekip bırakınca vuruş; debug mesafeleri ve maç kutusu |
 | `test_cikis` | surum-105: Ayarlar → Hesap → Çıkış Yap (gerçek dokunuş, 2 dokunuşla onay, 3 sn'de söner) → giriş ekranı; yeniden açılışta giriş; tekrar girişte menü, bayrak silinir, ilerleme korunur |
@@ -276,7 +282,7 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-108** · Sıradak
   - Görevler, şans çarkı, kazı kazan, başarımlar, gelen kutusu, ayarlar, avatar seçimi, maç içi emojiler.
 - **Masalar:** Turnuva (kırmızı bantlı açık mavi), Saray Halısı, Mor Saray.
 - **Ses:** Örnek tabanlı gerçekçi bilardo sesleri.
-- **Ekran yerleşimi:** Tam ekran (çentik dahil). Oyun ekranı 8 Ball Pool düzeninde (üstte oyuncu-pot-rakip, solda güç, sağ üstte falso).
+- **Ekran yerleşimi:** Tam ekran (çentik dahil). Oyun ekranı referans video düzeninde (üstte oyuncu-pot-rakip, solda güç, sağ üstte falso).
 - Oyun içi menü (Devam / Pes Et / Kapat), test için 5 milyar altın.
 
 ### 20 Kasım — Fizik, ıstaka, tema
@@ -287,7 +293,7 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-108** · Sıradak
   3. Gerçekçi top aydınlatması
 - **Vuruş hissi:** Gerçek vuruş hareketi (ıstaka topa değince top çıkar), sıra gelince ıstakanın topa yaklaşması.
 - **Eşleşme ve ilerleme:**
-  - 8 Ball Pool tarzı sinematik eşleşme: rakip arama, VS ekranı, çiplerin pota akışı, İptal.
+  - referans video tarzı sinematik eşleşme: rakip arama, VS ekranı, çiplerin pota akışı, İptal.
   - 1000 seviyelik XP/unvan sistemi.
   - Sohbet, hediye ve beğeni; kız/erkek, çok dilli rakipler.
 - **Masalar:** Ligli ülke masaları (Underdog → Royal), her ülkeye özel çuha rengi ve deseni, "Tüm Toplar Cep Seç" kuralı.
@@ -396,7 +402,7 @@ Furkan: "görev haritasına disiplinli şekilde uy." Haritadaki eksik/hatalı g�
 
 ### 26 Kasım — "✅ yetmez" kararı ve bekleme
 - Furkan: "Görev haritası iyi hoş, tik yetmiyor; oyunun eksiksiz ve profesyonel olması lazım."
-- Karar: `GOREV_HARITASI.md`'ye **AŞAMA K (Kalite ve profesyonellik)** eklendi. İlk iş **K-00 Profesyonellik denetimi** (oyun 8 Ball Pool ile ekran ekran karşılaştırılacak, ekran görüntülü eksikler listesi çıkacak, her eksik bir K görevi olacak).
+- Karar: `GOREV_HARITASI.md`'ye **AŞAMA K (Kalite ve profesyonellik)** eklendi. İlk iş **K-00 Profesyonellik denetimi** (oyun referans video ile ekran ekran karşılaştırılacak, ekran görüntülü eksikler listesi çıkacak, her eksik bir K görevi olacak).
 - Furkan "bekle, başlama" dedi → K-00 ⏸. Nerede kalındığı haritaya yazıldı.
 
 ### 26 Kasım — surum-76 (Furkan'ın 12 yeni görseli: giriş, menü, mağaza, masalar)
@@ -524,24 +530,24 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Testler: `tests/test_fizik2.py` (6). `test_fizik`/`test_bant` yeni adım ve katsayılara uyarlandı.
 
 
-### 3 Aralık — surum-91 (8 Ball Pool tarzı nişan)
+### 3 Aralık — surum-91 (referans video tarzı nişan)
 - Furkan'ın 6 maddesi: hayalet top, hedef çizgisi her temasta (açılışta 3 numaraya ince vuruşta çıkmıyordu — sebep: çizgi hedefin kenarından başlayıp bitişik topta boy 0 kalıyordu), boy 4 çap × cos(kesme), beyaz sekme ≤3 çap, büyük gösterge şeffaf, falso paneli küçük. Fizik değişmedi.
 - "Koyu gri daire" kodda bulunamadı; en olası beyaz top çevresindeki halkalar şeffaf yapıldı. Telefonda hâlâ görünürse: Android Geliştirici seçenekleri → "Dokunmaları göster" olabilir (oyun dışı) → Furkan ekran görüntüsü atacak.
-- Test: `tests/test_nisan8bp.py` (2). Toplam 77. Küçük iş, denetçisiz (testler + ekran görüntüsü).
+- Test: `tests/test_nisan_referans.py` (2). Toplam 77. Küçük iş, denetçisiz (testler + ekran görüntüsü).
 
-### 4 Aralık — 8 Ball Pool videosu ölçümü (Furkan'ın 101 sn maç kaydı, 2400×1080)
-- **Oranlar neredeyse aynı:** top çapı / oyun alanı boyu 8BP %2,98 · bizde %3,09. Köşe cep deliği 8BP 2,13D · bizde 2,10D; orta cep 1,67D · bizde 1,66D. Masa ekranın 8BP'de %60,8×%67,6'sı · bizde (800×360) %60,7×%67,5. Top telefonda 8BP 43,5 px · bizde 45 px. → Top boyutu değişmesin.
-- **Yuvarlanma yavaşlaması:** 8BP 1,43 çap/sn² (sabit) · eskiden bizde 3,2 → surum-92'de eşitlendi.
-- **Nişan:** 8BP basit ıstakada hedef çizgisi tam vuruşta ~2 çap (ıstakanın Aim özelliğiyle uzar), beyaz sekme ~1 çap; çizgi ve hayalet top beyaz + koyu kenarlı. Beyaz topun üstünde falso noktası (kırmızı nokta) görünüyor. Furkan nişanda 0,5–1,5°/0,1 sn ince, ~230°/sn hızlı dönüş yapıyor; tekerlek kullanmıyor.
+### 4 Aralık — referans video videosu ölçümü (Furkan'ın 101 sn maç kaydı, 2400×1080)
+- **Oranlar neredeyse aynı:** top çapı / oyun alanı boyu referans video %2,98 · bizde %3,09. Köşe cep deliği referans video 2,13D · bizde 2,10D; orta cep 1,67D · bizde 1,66D. Masa ekranın referans videoda %60,8×%67,6'sı · bizde (800×360) %60,7×%67,5. Top telefonda referans video 43,5 px · bizde 45 px. → Top boyutu değişmesin.
+- **Yuvarlanma yavaşlaması:** referans video 1,43 çap/sn² (sabit) · eskiden bizde 3,2 → surum-92'de eşitlendi.
+- **Nişan:** referans video basit ıstakada hedef çizgisi tam vuruşta ~2 çap (ıstakanın Aim özelliğiyle uzar), beyaz sekme ~1 çap; çizgi ve hayalet top beyaz + koyu kenarlı. Beyaz topun üstünde falso noktası (kırmızı nokta) görünüyor. Furkan nişanda 0,5–1,5°/0,1 sn ince, ~230°/sn hızlı dönüş yapıyor; tekerlek kullanmıyor.
 - **Ses:** müzik/konuşma yok, olaylar arası tam sessizlik. Sesler: giriş parıltısı (~5,5 kHz), vuruş/top tıkı (~740 Hz), sıra değişimi zili (788 Hz, 0,3 sn, aynı ses), faul sesi (588 Hz), cebe düşüş/oluk yuvarlanması (110–260 Hz uğultu).
 - **Arayüz:** düşen toplar sağdaki oluğa yuvarlanıyor; alt ortada bildirim şeridi ("Top elinde", "Sıra sende."); grup atanınca masada büyük yazı ("Düz renkli toplar senin!"); rakibin topu elindeyken beyaz yarı saydam.
 
-### 4 Aralık — surum-92 (top fiziği 8 Ball Pool ölçümüne göre)
+### 4 Aralık — surum-92 (top fiziği referans video ölçümüne göre)
 - Furkan: "8 pool gibi top ayarı, ne gerekiyorsa yap". Ölçüm (video, tam kare hızı, beyaz top izleme): yuvarlanma sabit **1,43 çap/sn²** (5 atış, ±0,05); tam güç **~80 çap/sn** (açış 81–85, iki tam güç atış 68–77; güç çubuğu dibe = %100); %67,5 çekiş → 33 çap/sn (%41) → **GEXP 2,2**; bant dik oranı hıza bağlı (1,7→0,42 · 5,5→0,44 · 7,4→0,45 · 22,7→0,64 · 26,2→0,70 · 50,4→0,72 · 65,5→0,78; ölçüm penceresi ±0,03–0,22 sn).
 - Kod: `ROLL_RES=1.43·2R/3600`, `LIN_DAMP=0`; `MAXV=80·23,5/60`; `GEXP=2.2`; düz bant `cushBounce8`: dik e(v)=hi−(hi−lo)·exp(−v/v0), paralel=max(e,t), `CB8={hi:.92,lo:.40,v0:30,t:.86}` (aynı pencereyle 7 çarpmaya uyum, hata 0,007). Çene/burun eski yol (JAW). `bankShots` (yapay zekâ bant atışı) yeni banda göre: cep yansıması uzaklık/kr, bantta kalan hız `keep` (3 yineleme) → bant odası 8 isabeti %1→%21 (eski oyun %19). Sesler/efektler değişmedi.
-- **Açış sonucu (önemli):** eski ayna bantta açışta top girme ~%80–90'dı ama neredeyse hepsi 2–3 bant zikzakla. 8BP bandıyla ortalama ~%15, en iyi konumdan ~%36–57; süre ~6,8 sn (8BP ~5 sn). Furkan'a söylendi; isterse açış ayrıca güçlendirilecek (üçgen/dağılım) — bant 8BP'de kalır.
+- **Açış sonucu (önemli):** eski ayna bantta açışta top girme ~%80–90'dı ama neredeyse hepsi 2–3 bant zikzakla. referans video bandıyla ortalama ~%15, en iyi konumdan ~%36–57; süre ~6,8 sn (referans video ~5 sn). Furkan'a söylendi; isterse açış ayrıca güçlendirilecek (üçgen/dağılım) — bant referans videoda kalır.
 - Sürtünme kayma (MU_S) ve top-top (0,95) videodan güvenilir ölçülemedi → değişmedi.
-- Testler: `test_8bp_fizik.py` (2) yeni; ayna/0.78/eski güç varsayan 4 test güncellendi (test_bant, test_fizik %40→%44, test_fizik2 bant, test_on_top %12→%15). Toplam 79. Denetçi alt ajan: tek gerçek bulgu bankShots → düzeltildi.
+- Testler: `test_referans_fizik.py` (2) yeni; ayna/0.78/eski güç varsayan 4 test güncellendi (test_bant, test_fizik %40→%44, test_fizik2 bant, test_on_top %12→%15). Toplam 79. Denetçi alt ajan: tek gerçek bulgu bankShots → düzeltildi.
 
 ### 4 Aralık — surum-93 (giriş pencereleri: görselsiz kare yok + animasyon)
 - Furkan'ın videosu (24 sn, giriş ekranı): her pencere açılışında 1–2 kare (40–80 ms) yazılar görselsiz menü düğmelerinin üstüne basılıyordu (görsel açılış anında yükleniyordu), dil bayrakları 3 kare geç; açılış/kapanış tek kare. "Çok kötü, daha profesyonel olmalıyız."
@@ -607,7 +613,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Furkan "NİŞAN 0 / NİŞAN 10" örnek görseli + sabitlerle tarif verdi (ayrıntı Bölüm 2 "Çizgi boyları ve hız"). Önceki uzunluk kuralları (bant yansımaları, 8 çaplık hedef çizgisi, 3 çaplık sekme) kaldırıldı.
 - Etkisi: Başlangıç ıstakası (Nişan 0, Güç 0) → hedef çizgisi en çok 1,2 çap, ilk çizgi 3,5 çap, **en yüksek hız %85** (eskiden %100). Uzaktaki topa nişanda hayalet top/hedef çizgisi görünmez (ilk çizgi topa ulaşmaz) — Furkan'ın tarifine göre.
 - Denetçi 3 bulgu: 90°'ye yakın kesmede sıfır boylu çizgi nokta bırakıyordu (`lineIf`), 10 Top'ta kısa çizgi uzak topa değmeyince otomatik cep eski kalıyordu (ayrı uzun iz `_aimC2`), yapay zekâ çok uzun atışı aday sayıyordu (`MAXV·cuePowF`) → düzeltildi. Görünen ilk çizgi beyazın kenarından ölçülür (+R).
-- Testler: `test_nisan_boy` 5; eski boy testleri (`test_nisan8bp`) yeni formüle; fizik/bant karşılaştırma testleri Güç 10 (×1,00) ile. Toplam 108.
+- Testler: `test_nisan_boy` 5; eski boy testleri (`test_nisan_referans`) yeni formüle; fizik/bant karşılaştırma testleri Güç 10 (×1,00) ile. Toplam 108.
 ---
 ### 5 Aralık sabah — surum-102 (ilk çizgi sınırsız + Not 5/6 ekranlar sabit)
 - Furkan: "beyazın ilk çizgisi topa/banda varmadan kesiliyor; CUE_LINE sınırını tamamen kaldır; halka çizginin ucunda; Nişan'a göre kısalan sadece hedef ve sapma çizgisi" + "not 5, 6 da yap". Ayrıntı Bölüm 2.
@@ -619,8 +625,11 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Gelen: 2. formun büyük görseli + 3 sn'lik 640×360 video (1. form sadece videoda).
 - Denetçi: Başlangıç favorideyken sıralama, geri dönüşte parıltı sıçraması, Efsanevi ipucu metni → düzeltildi. `test_v6` Istaka listesi beklentisi güncellendi.
 ---
+### 5 Aralık gece — surum-109 (referans video ve Blackball videoları kıyaslandı)
+- Furkan iki video gönderdi (referans video açılış + atışlar, Blackball açılış + atışlar), "8 ball'a hangisi uygunsa öyle yap". Kıyas (kare kare + ölçüm): **açılış** referans videoda üçgen tamamen dağılıyor, bizde ortadaki 8–9 top üçgen hâlinde kalıyordu (motor: 12 açılışta 4,9 top yerinde, 0 top giriyor). Sebep: sıralı çift çözüm üçgende Newton beşiği gibi davranıyor. Furkan "küçük boşluk (ortak seed ya da sabit)" önerdi; denendi: sabit boşluk 0,3–2 birim → 5,8–8,5 top yerinde, seed'li kaydırma → 6,3–7,8 (daha kötü). Çözüm `clusterSolve` (eşzamanlı, CL_MIX 0,6) **sadece açılış atışında** → 0,2 top yerinde, ~1 top giriyor, beyaz geri sekiyor; rastgelelik yok, çevrimiçinde iki tarafta aynı. Furkan'ın kararı: delik rengi lacivert kalır. **Cebe giriş** referans videoda top kararmadan içeride seker, kenarın altına kayıp kaybolur (yavaş ~0,5 sn, hızlı ~0,05 sn); bizde yerinde küçülüp kararıyordu → değişti. **Çizgili top** numara dairesi %61 → %45. **Istaka** vuruştan sonra ~0,43 sn → ~0,07 sn. **Hayalet halka** kalın. Delik rengi temada kaldı (laciverde dönük iç gradyan zaten var; referans videoda kırmızı ray rengi). Top dönüşü, yavaşlama, top/masa oranı, güç çubuğu zaten aynıydı.
+---
 ### 5 Aralık akşam — surum-108 (referans video: sapma çizgisi)
-- Furkan 71 sn'lik 8BP oyun videosu gönderdi ("top dönüşü, yavaşlama, falso, nişan çizgisi buna göre"). Beyaz top kare kare izlendi (`ffmpeg` + piksel takibi, değişken kare hızı zaman damgalarıyla). **Ölçüm = bizim fizik:** yuvarlanma 1,3–1,45 çap/sn² (bizde 1,43), sonda doğrusal duruş; durdurma vuruşu (ortadan ~28 çap/sn, 7 çap) 0,6 sn'de 0,52 çap süzülme (bizde 0,68); bant 16 çap/sn 29°: dik 0,55 / paralel 0,82 / çıkış 39,5° (bizde 0,57 / 0,84 / 39,0°). Kayma sürtünmesi (MU_S) iki atışta çelişkili → değişmedi. Videoda falsolu atış yok.
+- Furkan 71 sn'lik referans video oyun videosu gönderdi ("top dönüşü, yavaşlama, falso, nişan çizgisi buna göre"). Beyaz top kare kare izlendi (`ffmpeg` + piksel takibi, değişken kare hızı zaman damgalarıyla). **Ölçüm = bizim fizik:** yuvarlanma 1,3–1,45 çap/sn² (bizde 1,43), sonda doğrusal duruş; durdurma vuruşu (ortadan ~28 çap/sn, 7 çap) 0,6 sn'de 0,52 çap süzülme (bizde 0,68); bant 16 çap/sn 29°: dik 0,55 / paralel 0,82 / çıkış 39,5° (bizde 0,57 / 0,84 / 39,0°). Kayma sürtünmesi (MU_S) iki atışta çelişkili → değişmedi. Videoda falsolu atış yok.
 - Fark sadece sapma çizgisindeydi. Furkan'ın kararı: **videodaki gibi** — düz, 90° teğet, ~1,5 çap, falso ve güçle değişmez, kalın kalır, **fiziğe dokunma**. `aimTangentLine` + `DEFLECT_LEN_D`; surum-105'in motor yolu (`postTrace`) çizilmiyor (`AIM_POST=false`), `aimPost()` ile test/debug için duruyor.
 ---
 ### 5 Aralık akşam — surum-106 → 107 (vuruş hissi görevi)
@@ -639,16 +648,16 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Furkan "şimdiye kadar yaptıklarımızı ve bundan sonrakileri detaylı yaz" dedi → **Bölüm 0** (tek bakışta) eklendi, Bölüm 4/6 güncellendi, **Bölüm 7 tek sıra** olarak baştan yazıldı; ıstaka hizalama betiği `docs/araclar/`'a kondu.
 ---
 
-## BÖLÜM 4 — Oyunun içeriği (surum-108 itibarıyla)
+## BÖLÜM 4 — Oyunun içeriği (surum-109 itibarıyla)
 - **Açılış:** her açılışta yükleme ekranı → giriş ekranı (giriş yoksa) ya da ana menü. Giriş ekranında salon arka planı hiç oynamaz; düğmeler/paneller kodla çizilir (surum-94). Kayıttan/misafirden sonra bir kez **ülke seçimi** (telefonun bölgesinden tahmin; `save.country`).
 - **Giriş:** Giriş Yap, Üye Ol (+ Kullanım Koşulları), Misafir, Diğer Seçenekler (Facebook/X/Discord), Google, Apple; dil ve ses düğmeleri. Sunucu gerektirenler (sosyal giriş, e-posta doğrulama, şifre sıfırlama) yayında "sunucu kurulunca açılacak" der; test APK'sında e-posta akışı "TEST:" kodla gösterilir.
 - **Ana ekran modları:** 8 Top, 9 Top (giriş 1.000 / ödül 2.000), **10 Top** (giriş 2.500 / ödül 5.000, WPA kuralları), Turnuva, **Antrenman** ("Egzersiz" kartı → pencere: Serbest Egzersiz + **Oluşturucu Modu**) çalışıyor; Snooker, 3 Bant "yakında".
 - **Oluşturucu Modu (surum-96):** çevrim dışı masa düzenleyici — 8'li top paleti (1-8 / 8-15), Üçgen diz (15), Elmas diz (9), Masayı Temizle, Dizilimi geri yükle (atıştan önceki dizilim + nişan + falso), ✕ (iki dokunuşla çıkar). Her top sürüklenir (büyüteçli), geçersiz yere bırakılamaz; giren top palete döner, beyaz girerse son yerine.
-- **Nişan (surum-91 → 102):** 8 Ball Pool tarzı. Beyazın ilk çizgisi **ilk topa ya da banda kadar tam** (uzunluk sınırı yok, sekme çizgisi yok); halka çizginin ucunda (topta hayalet top, bantta bant halkası; cebe gidiyorsa halka yok). **Hedef top çizgisi** = L·cos(kesme açısı), **beyaz sapma/falso çizgisi** = 0,65·L·sin(kesme açısı); L = 1,2 çap (Nişan 0) … 2,4 çap (Nişan 10). Çizgiler güç çubuğundan etkilenmez (sabit %50 referansla hesaplanır). HASSAS düğmesi sadece açıyı inceltir.
+- **Nişan (surum-91 → 102):** referans video tarzı. Beyazın ilk çizgisi **ilk topa ya da banda kadar tam** (uzunluk sınırı yok, sekme çizgisi yok); halka çizginin ucunda (topta hayalet top, bantta bant halkası; cebe gidiyorsa halka yok). **Hedef top çizgisi** = L·cos(kesme açısı), **beyaz sapma/falso çizgisi** = 0,65·L·sin(kesme açısı); L = 1,2 çap (Nişan 0) … 2,4 çap (Nişan 10). Çizgiler güç çubuğundan etkilenmez (sabit %50 referansla hesaplanır). HASSAS düğmesi sadece açıyı inceltir.
 - **Cep seçimi (surum-99/100):** 8 Top "Tüm Toplar Cep Seç" kuralı olan odalarda oyuncu cebe dokunarak seçer, bir kez değiştirebilir (değiştirme için cebin tam üstüne dokunulur); seçmeden vuramaz. Yapay zekâ kendi seçtiği cebe vurur. 10 Top'ta cep nişan yönüne göre otomatik.
 - **8 Top kuralları:** surum-97'deki hâli (bant faulü yok, masadan çıkan top cebe sayılır). Testleri: `test_kurallar8.py`.
 - **Bayrak (surum-98/99):** ana ekranda isim yanında, profilde, maçta (rakibin de) ve sıralamada. Profilden ülke 30 günde bir değişir (kalan gün yazar). Ülkesi kayıtlı olmayan eski hesapta telefondan tahmin edilen ülke gösterilir.
-- **Top fiziği (surum-92):** 8 Ball Pool videosundan ölçülmüş: yuvarlanma 1,43 çap/sn², tam güç ~80 çap/sn (Güç 10 ıstakada; surum-101'den beri ×0,85…1,00 ıstakanın Güç değerine göre), güç eğrisi 2,2, bant hıza bağlı (yavaş ölü, sert canlı).
+- **Top fiziği (surum-92):** referans video videosundan ölçülmüş: yuvarlanma 1,43 çap/sn², tam güç ~80 çap/sn (Güç 10 ıstakada; surum-101'den beri ×0,85…1,00 ıstakanın Güç değerine göre), güç eğrisi 2,2, bant hıza bağlı (yavaş ölü, sert canlı).
 - **Vuruş türleri:** normal, takip, geri çekme (güçlü geri), yan falso, kavis (ıstaka ~25°), massé (ıstaka ~75°). Yapay zekâ falsosuz/düz vurur.
 - **Ülke masaları (1'e 1):** 17 oda. Ödül = 2 × giriş, net kazanç = giriş. 1'e 1'de ülkenin kendi masası kullanılır.
   - Portekiz 250 · İtalya 1K · Fransa 4K · Hollanda 5K · Brezilya 10K · Japonya 50K · Mısır 100K
@@ -706,7 +715,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 | 10 Top'ta topa dokunmak nişanı bozuyordu (denetçi buldu) | Eski dokunma kodu topa dokununca nişanı oraya çeviriyor | Seçme dokunuşunda nişan geri yüklenir; test eklendi |
 | Bant katsayısı "dik 0.78, paralel 0.95" ayrı uygulanınca açışta top girmesi %57→%9 düştü (surum-90 denemesi) | İki bileşen farklı küçülünce top banttan yatık çıkıyor, açı bozuluyor | Ders: fizik ayarı **ölçerek** yapılır (120 açış, tek top cep testleri); ayna + açıya bağlı katsayı seçildi (%43) |
 | Nişan çizgisi cep ağzında yanlış yöne sekiyordu (surum-89) | Nişan masayı dikdörtgen sayıyordu, motor çeneli bant parçaları kullanıyordu; yansıma formülleri de farklıydı | Ders: tahmin ayrı geometriyle değil, **motorun aynı fonksiyonlarıyla** benzetilir (`simTrace`) |
-| Açışta top girmesi %80–90'dan ~%15'e düştü (surum-92) | 8BP'nin hıza bağlı bandı eski ayna bandından daha "ölü"; eski oran 2–3 bant zikzakla geliyordu | Gerçekçi olan bu (8BP'de de benzer); Furkan'a söylendi. Ders: fizik değişince açış istatistiği ayrıca ölçülür |
+| Açışta top girmesi %80–90'dan ~%15'e düştü (surum-92) | referans videonun hıza bağlı bandı eski ayna bandından daha "ölü"; eski oran 2–3 bant zikzakla geliyordu | Gerçekçi olan bu (referans videoda de benzer); Furkan'a söylendi. Ders: fizik değişince açış istatistiği ayrıca ölçülür |
 | Yapay zekâ bant vuruşunda %1 başarı (surum-92, denetçi buldu) | `bankShots` hâlâ ayna geometrisiyle hesap yapıyordu | Yeni bant modeliyle yinelemeli (kr/keep) hesap → %21. Ders: fizik değişince bot hesapları da aynı modele geçer |
 | Giriş pencerelerinde 1–2 kare görselsiz düğme (surum-93) | Görsel açılış anında yükleniyordu | Ön yükleme + görseller hazır olana kadar pencere gizli |
 | Giriş ✕ düğmesi dev çıktı (surum-94) | Yüzdeli `padding` 2400 px genişliğe göre hesaplandı | Sabit px padding |
@@ -745,8 +754,8 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Nişan = gerçek hareket (surum-89):** tahmin çizgisi ayrı geometriyle değil, oyunun aynı fizik fonksiyonlarıyla benzetilir (`simTrace`). Top gerçekte duracaksa çizgi nişan yardımı olarak aynı yönde sürer. Başlangıç ıstakasında da 1 yansıma görünür (onay bekleniyor).
 - **Top-top / stop atış (surum-90):** sekme 0.95, kütleler eşit. Kayan beyaz tam vuruşta durur; yavaş vuruşta beyaz yuvarlanmaya geçtiği için hedef topun arkasından biraz ilerler (gerçekçi, bilinçli). Kalkık ıstakayla massé ayrı özellik olarak kaldı (yan falso + ıstaka açısı), dokunulmadı.
 - **Sabit adım (surum-90):** kare başına 20 alt adım (1/1200 sn); Furkan'ın önerdiği 1/240 sn'den ince, tunneling yok.
-- **Nişan (surum-91):** 8 Ball Pool tarzı (hayalet top, hedef çizgisi her temasta, beyaz sekme ≤ 3 çap, falso paneli küçük). Fizik o sürümde değişmedi.
-- **Top fiziği (surum-92, Furkan: "8 pool gibi yap"):** 8BP videosundan ölçülen değerler alındı; bant artık hıza bağlı (ayna değil). Sonuç: açışta top girmesi azaldı (gerçekçi). Ayar yerleri: `ROLL_RES`, `MAXV`, `GEXP`, `CB8`.
+- **Nişan (surum-91):** referans video tarzı (hayalet top, hedef çizgisi her temasta, beyaz sekme ≤ 3 çap, falso paneli küçük). Fizik o sürümde değişmedi.
+- **Top fiziği (surum-92, Furkan: "8 pool gibi yap"):** referans videodan ölçülen değerler alındı; bant artık hıza bağlı (ayna değil). Sonuç: açışta top girmesi azaldı (gerçekçi). Ayar yerleri: `ROLL_RES`, `MAXV`, `GEXP`, `CB8`.
 - **Giriş ekranı (surum-94):** Furkan: "arka plan her zaman sabit kalsın; sadece arka plan veririm, yazıları ve düğmeleri sen yap". Salon görseli sabit, her şey kodla çizilir. **Ülke seçimi** kayıttan/misafirden hemen sonra bir kez (profilde göstermek bekleyen işte).
 - **Öncelik (04.12, AŞAMA 8T — başka sohbette):** "Öncelik fizik ve gerçek bilardo hissi; 8 Top bitene kadar yeni masa/ıstaka/görsel eklenmez." İlk sürüm hedefi **8 Top + 3 Bant, online**; sonra 9/10 Top, en son Snooker. Kural/his kararlarını Furkan'ın bilardocu arkadaşı verir. (Oluşturucu Modu ve Sakura Katana bundan sonra Furkan'ın açık isteğiyle yapıldı.)
 - **Antrenman / Oluşturucu Modu (surum-96):** ayrı kart görseli olmadığı için "Egzersiz" kartı ANTRENMAN penceresini açar. Referans videodan yalnız akış/yerleşim alındı; logo/yazı/grafik kopyalanmadı, siyah-altın tema. Furkan kart görseli gönderirse takılır.
@@ -762,11 +771,12 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
-**Durum (5 Aralık 2026, 18:30):** son sürüm **surum-108**. Testler 131/131. Bekleyen not yok (Not 1–6 hepsi yapıldı: 1–2 surum-99, 3–4 surum-100, 5–6 surum-102).
+**Durum (5 Aralık 2026, 23:00):** son sürüm **surum-109**. Testler 136/136. Bekleyen not yok (Not 1–6 hepsi yapıldı: 1–2 surum-99, 3–4 surum-100, 5–6 surum-102).
 
 > Kural: bu liste **tek sıradır**. Furkan başka bir şey isterse o iş öne alınır; "bekle/not al" derse buraya not olarak eklenir, "başla" denmeden yapılmaz.
 
-**0. Furkan surum-108'i telefonda dener** — kontrol listesi:
+**0. Furkan surum-109'u telefonda dener** — kontrol listesi:
+- **surum-109:** Açılışta üçgen tamamen dağılıyor mu, beyaz geri sekiyor mu? Top cebe girerken içeride sekip kenarın altına kayıyor mu (kararma yok)? Çizgili toplar uzaktan renkli görünüyor mu? Istaka vurunca hemen kayboluyor mu? Yapışık iki topa vurunca davranış doğal mı?
 - **surum-108:** Sapma çizgisi her atışta düz, 90°, kısa (1,5 çap) mı; falso ya da güç değişince sabit kalıyor mu; videodakine benziyor mu?
 - **surum-106:** Tekerlek artık 0,02°/px (önce 0,043) — çok mu yavaş? Güç çubuğu sarı→kırmızı doluyor mu; çekip başa getirince "Vuruş iptal edildi" çıkıyor mu? Test APK'da Ayarlar → Hakkında → Debug (maçta göster): %25/%50/%100 ve son vuruş mesafesi.
 - **surum-105:** Falso panelinde Normal → Takip → Güçlü geri: beyazın sapma çizgisi değişiyor mu (takip ileri, geri çekme geri, tam vuruşta durdurma ~0)? %50 güçle vurunca top çizgiden gidiyor mu? Çizgi 2–4 çap uygun mu? Ayarlar → Hesap → Çıkış Yap → giriş ekranı, tekrar girince ilerleme duruyor mu?
@@ -808,7 +818,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Kalanlar: 8T-04 açılış kuralları (arkadaş) · 8T-05 gerçek masada 10 referans vuruş → test · 8T-06 yan falsonun hedef topu itmesi (throw) · 8T-07 squirt (gerçekçilik mi kolaylık mı) · 8T-08 bant teması (3 Bant öncesi şart) · 8T-09 gerçek kayıt sesleri · 8T-10 botların falso kullanması.
 
 **10. Fizik ve kod artıkları**
-- Ayar sayıları: `MU_S`, `SPIN_K`, `GEXP`/`P0`/`MAXV`, `CB8` (bant), `JAW_E`/`JAW_T`, `BALL_E`, `ROLL_RES`/`STOP_V`, kavis (`strikeState`), nişan sabitleri (`AIM_*`, `AIM_REF_PW`, `AIM_FULL`). Değişince `test_fizik`, `test_fizik2`, `test_bant`, `test_8bp_fizik`, `test_nisan_*` gözden geçirilir. Kontrol aracı: `BANT_DEBUG=true`.
+- Ayar sayıları: `MU_S`, `SPIN_K`, `GEXP`/`P0`/`MAXV`, `CB8` (bant), `JAW_E`/`JAW_T`, `BALL_E`, `ROLL_RES`/`STOP_V`, kavis (`strikeState`), nişan sabitleri (`AIM_*`, `AIM_REF_PW`, `AIM_FULL`). Değişince `test_fizik`, `test_fizik2`, `test_bant`, `test_referans_fizik`, `test_nisan_*` gözden geçirilir. Kontrol aracı: `BANT_DEBUG=true`.
 - Kullanılmayan eski sabitler: `AIM_TGT_MAX/MIN`, `AIM_CUE_LEN`, `DEFLECT_SCALE`/`deflectL` ve `predictCue` (surum-105'ten beri çizilmiyor; testlerde duruyor), `aimMax` (sadece 10 Top otomatik cep izinde) — temizlenebilir.
 - `tests/conftest.py` RUN_SHOT hâlâ `physStep(.1)×10` → `stepFrame()`'e geçirilmeli. Testlerde numpy kullanılmaz (CI'da yok).
 
@@ -818,11 +828,11 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 **13. Giriş tarafında kalanlar** — yükleme yazısı "BLACKBALL ARENA yükleniyor" ("şimdi değil"); gerçek Kullanım Koşulları/Gizlilik metni (Play Store öncesi); sunucu (Hetzner) gelince e-posta doğrulama, şifre sıfırlama, sosyal girişler.
 
-**14. K-00 · Profesyonellik denetimi ve K görevleri** — 8 Ball Pool ile ekran ekran karşılaştırma; eski mor ekranlar (ödül penceresi, Günlük Hazine, Çark, Gizemli Kartlar, Görevler, Başarımlar, Gelen Kutusu, Altın Atış, Hediyeler, Profil) yeni tasarıma; VIP ve tebeşir gerçek etki; 780×360'ta Gizemli Kartlar düğmeleri.
+**14. K-00 · Profesyonellik denetimi ve K görevleri** — referans video ile ekran ekran karşılaştırma; eski mor ekranlar (ödül penceresi, Günlük Hazine, Çark, Gizemli Kartlar, Görevler, Başarımlar, Gelen Kutusu, Altın Atış, Hediyeler, Profil) yeni tasarıma; VIP ve tebeşir gerçek etki; 780×360'ta Gizemli Kartlar düğmeleri.
 
 **15. Teknik sıra (Aşama 1)** — 1-10 bütçe kontrolleri (bellek, APK boyutu, açılış süresi) · 1-04 bütün metinler 14 dile · 1-05 CSS ayrı dosya · eski ekranlarda `inset` temizliği (WebView < 87).
 
-**16. Büyük aşamalar** (ayrıntı `YOL_HARITASI.md`) — 2. Giriş ve bulut kayıt (Hetzner) · 3. Ekonomi sunucuda · 4. Online 1'e 1 (fizik sonucu tek kaynaktan) · 5. Gelir (AdMob + Google Play ödeme) · 6. Play Store hazırlığı · 7. Kapalı test (12 kişi, 14 gün) · 8. Türkiye'de yumuşak çıkış · 9. Global (8/9/10 Top, Snooker, 3 Bant online — 8 Ball Pool'dan farkımız).
+**16. Büyük aşamalar** (ayrıntı `YOL_HARITASI.md`) — 2. Giriş ve bulut kayıt (Hetzner) · 3. Ekonomi sunucuda · 4. Online 1'e 1 (fizik sonucu tek kaynaktan) · 5. Gelir (AdMob + Google Play ödeme) · 6. Play Store hazırlığı · 7. Kapalı test (12 kişi, 14 gün) · 8. Türkiye'de yumuşak çıkış · 9. Global (8/9/10 Top, Snooker, 3 Bant online — referans videodan farkımız).
 
 ### Tamamlanan görsel/video işleri (kayıt)
 - **G-05** yeni ana ekran ✅ surum-79/80 · **G-06** kart kenarları ✅ surum-81 · **G-07** kayarken tam renk ✅ surum-82.
@@ -830,7 +840,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Giriş paketi** (giriş + 12 pencere + yükleme ekranı, 14 görsel) ✅ surum-85 · **G-04** uygulama simgesi ✅ surum-85 · **Açılış yükleme ekranı** ✅ surum-87.
 
 ### Furkan'dan beklenen cevaplar
-- **surum-108 telefon denemesi** (Bölüm 7 → 0 kontrol listesi) · eski: Oluşturucu paleti (96), Sakura akıcılığı (97).
+- **surum-109 telefon denemesi** (Bölüm 7 → 0 kontrol listesi) · eski: Oluşturucu paleti (96), Sakura akıcılığı (97).
 - **Kızıl Taç 1. formun büyük görseli.**
 - **Efsanevi ıstakalar (Kızıl Taç, Sakura) yayında nasıl kazanılacak?** · Başka animasyonlu/dönüşen ıstaka var mı?
 - **Başlangıç ıstakasının en yüksek hızı %85** uygun mu? · **10 Top'ta cep elle seçilsin mi?**
@@ -867,7 +877,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ### Her sürümde izlenen yol
 1. `git pull`; istenen iş yapılır (başka ayar bozulmaz).
-2. Testler: değişen kısmın testleri ve tam takım (131 test, ~10 dk) yerelde, sonra CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
+2. Testler: değişen kısmın testleri ve tam takım (136 test, ~10 dk) yerelde, sonra CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
 3. Commit → push → CI → `surum-N` (N = CI çalıştırma sayısı; belge commit'lerinde `[skip ci]`, görünüş değiştiyse `[görünüş]`).
 4. Furkan'a: indirme bağlantısı (test + yayın APK), kısa değişiklik listesi.
 5. `PROJE_NOTLARI.md`, `YOL_HARITASI.md` ve `GOREV_HARITASI.md` güncellenir.

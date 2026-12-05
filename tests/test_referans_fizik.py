@@ -1,4 +1,4 @@
-"""surum-92: top davranışı 8 Ball Pool ölçümüne göre (Furkan'ın 101 sn maç videosu, 2400×1080, kare kare izleme).
+"""surum-92: top davranışı referans video ölçümüne göre (Furkan'ın 101 sn maç videosu, 2400×1080, kare kare izleme).
 Ölçülenler: yuvarlanma yavaşlaması sabit 1.43 çap/sn² (5 atış), tam güç ≈ 80 çap/sn, %67.5 güç → en yüksek hızın %41'i,
 bant dik geri dönüşü hıza bağlı (yavaş ~0.43, sert ~0.9; 7 çarpma), top/masa/cep oranları zaten aynı (top %3.02 · bizde %3.09)."""
 from conftest import no_errors
@@ -21,12 +21,12 @@ def test_yuvarlanma_sabit_yavaslama_ve_guc(game):
     for d in r['dec']:
         assert abs(d - 1.43) < 0.03, r            # hıza bağlı değil: 30, 12 ve 4 çap/sn'de aynı yavaşlama
     assert abs(r['vmax'] - 80) < 0.5, r            # tam güç ≈ 80 çap/sn (temel ıstaka)
-    assert abs(r['p675'] - 0.41) < 0.03, r         # 8BP güç çubuğu: %67.5 → %41 (tam güç ölçümü ±5 çap/sn → oran .39–.44)
+    assert abs(r['p675'] - 0.41) < 0.03, r         # referans video güç çubuğu: %67.5 → %41 (tam güç ölçümü ±5 çap/sn → oran .39–.44)
     assert 2.6 < r['stop'] < 3.0, r                # 4/1.43 = 2.8 sn
     no_errors(g)
 
 
-def test_bant_8bp_olcumuyle_uyumlu(game):
+def test_bant_referans_olcumuyle_uyumlu(game):
     """Videodaki 7 bant çarpmasının aynısı: geliş hızları aynı, ölçüm penceresi aynı (çarpmadan önce/sonra 0.03–0.22 sn)."""
     g = game(); g.login(); g.js(H)
     EV = [(3.9, 22.7, .64), (2.3, 5.5, .44), (2.0, 1.7, .42), (45.8, 65.5, .78), (35.8, 50.4, .72), (34.9, 26.2, .70), (0.6, 7.4, .45)]
