@@ -1435,7 +1435,10 @@ const AIM_LEN_MAX = 4;        // L (top çapı, Nişan 10; bundan uzun OLAMAZ) �
 const DEFLECT_SCALE = 0.65;   // kullanılmıyor (surum-101'in sinθ kuralı)
 const DEFLECT_LEN_D = 1.5;    // surum-108: beyazın sapma çizgisi — her zaman düz, 90° teğet, bu kadar top çapı (falso/güç/Nişan değiştirmez)
 const AIM_POST = false;       // surum-108: çarpma sonrası motor yolu (postTrace) artık çizilmiyor; aimPost() ile hesaplanabilir (test/debug)
-const POWER_BONUS_MAX = 0.15; // Güç 10 hız aralığı (0.85 -> 1.00)
+const BRK_MIN_F = 0.85; /* surum-110: açılış vuruşunun en düşük hız çarpanı. Önce 0,92'ydi (eski MAXV'de %85 açılış üçgeni tam dağıtmıyordu). MAXV 3,0 masa boyu/sn olunca %85 ile 24/24 açılışta bütün toplar en az 1 çap gidiyor → artırmaya gerek kalmadı, 0,85 = etkisiz (Furkan: "dağılmıyorsa artır"). */
+const EFS_PRICE=5e9,EFS_SEASON_LG='Astra',EFS_TOUR_N=10,EFS_WINS_N=500; /* surum-110: efsanevi ıstaka kazanma yolları (Furkan: şansla değil) */
+const POWER_BONUS_MAX = 0.15;
+const shotPowF=()=>shots===0&&G()!=='lucky'?Math.max(BRK_MIN_F,cuePowF(cueRaw(turn))):cuePowF(cueRaw(turn)); /* surum-110: vuruşun hız çarpanı — atış ve nişan çizgisi aynı değeri kullanır (açılışta en az BRK_MIN_F) */ // Güç 10 hız aralığı (0.85 -> 1.00)
 const SENSITIVITY=0.28, FAST_GAIN=1.0, SPEED_SLOW=0.12, SPEED_FAST=1.1, SMOOTHING=0, MIN_AIM_RADIUS=60, PREC_GAIN=0.3; // PREC_GAIN: hassas modda masa sürüklemesinin kazancı
 /* ================= VERİLER ================= */
 const CUES=[ // Standart istekalar (altınla alınır). st = [Güç, Hedef Alma, Falso, Süre] (0-10)
@@ -2377,11 +2380,11 @@ $('mMini').onclick=()=>{
 $('sback').onclick=()=>show('menu');
 
 /* ================= OYUN SABİTLERİ ================= */
-const TW=760,TH=380,RAIL=42,CW=15.6,R=11.75,W=TW+2*RAIL,H=TH+2*RAIL,MAXV=80*23.5/60; /* surum-92: referans video ölçümü — temel ıstakayla tam güç ≈ 80 top çapı/sn (açış 81-85, iki tam güç atış 68-77; eskisi 27 ≈ 69) */
+const TW=760,TH=380,RAIL=42,CW=15.6,R=11.75,W=TW+2*RAIL,H=TH+2*RAIL,MAXV=3.0*760/60; /* surum-110 (Furkan): %100 güçte ilk hız 3,0 masa boyu/sn (önce 80 çap/sn ≈ 2,47 masa boyu/sn); güç eğrisi aynı. Eski not: */ /* surum-92: referans video ölçümü — temel ıstakayla tam güç ≈ 80 top çapı/sn (açış 81-85, iki tam güç atış 68-77; eskisi 27 ≈ 69) */
 const cv=$('c');let ctx=cv.getContext('2d');
 let scale=1,dprK=1;
 /* ---- cep geometrisi: köşe ağzı ≈2,3 top, orta ağzı ≈1,7 top; ağızdan içeri daralan çene, arkasında yuvarlak çukur ---- */
-const CJ=26,SJ=23.4; // referans: köşe çene ucu köşeden 50px, orta ağız 90px // köşe çene ucunun köşeye uzaklığı, orta ağzın yarı genişliği
+const CJ=1.75*2*R/Math.SQRT2,SJ=23.4; /* surum-110 (Furkan): köşe çene uçları arası 1,75 top çapı (önce CJ=26 → 1,56 çap); çene arkası (12,4) cep çemberinde kalır. Orta ağız aynı. */ // referans: köşe çene ucu köşeden 50px, orta ağız 90px // köşe çene ucunun köşeye uzaklığı, orta ağzın yarı genişliği
 // referans (2. fotoğraf) ölçüsü: oyun alanı 2:1, köşe çukuru ≈2,1 top, orta ≈1,65 top, çukurlar banda gömülü — sabit
 const POCKETS=[{x:-12,y:-12,r:24.7},{x:TW+12,y:-12,r:24.7},{x:-12,y:TH+12,r:24.7},{x:TW+12,y:TH+12,r:24.7},{x:TW/2,y:-21,r:19.5},{x:TW/2,y:TH+21,r:19.5}];
 const CUSH=(()=>{const S=[];
@@ -2426,7 +2429,7 @@ const CUSH_T=.95,JAW_E=.6,JAW_T=.85;
 /* surum-92: referans video ölçümü (Furkan'ın maç videosu, 7 bant çarpması): dik bileşenin geri dönüşü hıza bağlı — yavaş topta ölü (~0.45),
    sert topta canlı (~0.8); bant boyunca (paralel) bileşen en az t oranında korunur (sert çarpmada dik ile eşit → ayna gibi). Ayna kalktı: yavaş top banttan daha yatık çıkar.
    CB8: dik e(v) = hi − (hi−lo)·exp(−v/v0), v = dik hız (top çapı/sn); paralel katsayı = max(e, t). Çene/burun aynı (JAW_E/JAW_T). */
-const CB8={hi:.92,lo:.40,v0:30,t:.86}; /* paralel = max(dik e, t): sert çarpmada ikisi eşit (ayna gibi), hafif çarpmada paralel korunur, dik söner */
+const CB8={hi:.92,lo:.40,v0:30,t:.90}; /* surum-110 (Furkan): banda paralel hız en az %90 korunur (önce .86); dik katsayı (hi/lo/v0) aynı */ /* paralel = max(dik e, t): sert çarpmada ikisi eşit (ayna gibi), hafif çarpmada paralel korunur, dik söner */
 const cushEn=vn=>{const v=Math.abs(vn)*60/(2*R);return CB8.hi-(CB8.hi-CB8.lo)*Math.exp(-v/CB8.v0);};
 function cushBounce(b,nx,ny,vn,jaw){if(!jaw)return cushBounce8(b,nx,ny,vn); /* ayna: dik ve paralel aynı katsayı → geliş açısı = yansıma açısı. Katsayı dik gelişte 0.78 (çene 0.60), açı yatıklaştıkça artar, en çok 0.95 (çene 0.85) */
   const sp=Math.hypot(b.vx,b.vy)||1,c=Math.min(1,-vn/sp),k=jaw?Math.min(JAW_T,1-(1-JAW_E)*c):Math.min(CUSH_T,1-(1-cushE(vn))*c),en=k,et=k,tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;
@@ -2733,12 +2736,13 @@ function postTrace(b,ob,i0,ns,P,others,gx,gy){
    birebir kalır); sadece bir top aynı anda iki+ topa değiyorsa (açılış, yapışık toplar) devreye girer. */
 const CL_EPS=0.05,CL_IT=12,CL_MIX=0.6; /* CL_MIX: eşzamanlı çözümün payı (0 = eski sıralı). referans videoyla karşılaştırma (12 açılış, %80/%100):
    0 → 4,9 top yerinde kalıyor, 0 top giriyor; 0,6 → 0,2 top yerinde, ~1 top giriyor, beyaz geri sekiyor (referans videodaki gibi); 1 → ~3 top giriyor (fazla). */
+let _clCnt=new Int16Array(32); /* surum-110 denetçi: her alt adımda yeni dizi kurulmaz (ucuz telefonda çöp toplayıcı yükü); sonuç aynı */
 function clusterSolve(){
-  const n=balls.length,cnt=new Array(n).fill(0),C=[],lim=(2*R+CL_EPS)**2;
+  const n=balls.length;if(_clCnt.length<n)_clCnt=new Int16Array(n*2);const cnt=_clCnt;cnt.fill(0,0,n);let C=null;const lim=(2*R+CL_EPS)**2;
   for(let i=0;i<n;i++){const a=balls[i];if(a.pot)continue;
     for(let j=i+1;j<n;j++){const b=balls[j];if(b.pot)continue;const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
-      if(d2<lim&&d2>1e-6){const d=Math.sqrt(d2),nx=dx/d,ny=dy/d;C.push({i,j,a,b,nx,ny,v0:(a.vx-b.vx)*nx+(a.vy-b.vy)*ny,P:0});cnt[i]++;cnt[j]++;}}}
-  const K=C.filter(c=>(cnt[c.i]>1||cnt[c.j]>1));if(!K.length||!K.some(c=>c.v0>0))return null;
+      if(d2<lim&&d2>1e-6){const d=Math.sqrt(d2),nx=dx/d,ny=dy/d;(C||(C=[])).push({i,j,a,b,nx,ny,v0:(a.vx-b.vx)*nx+(a.vy-b.vy)*ny,P:0});cnt[i]++;cnt[j]++;}}}
+  if(!C)return null;const K=C.filter(c=>(cnt[c.i]>1||cnt[c.j]>1));if(!K.length||!K.some(c=>c.v0>0))return null;
   const S=new Set();for(const c of K){S.add(c.a);S.add(c.b);}const pre=[...S].map(b=>[b,b.vx,b.vy]);
   for(let it=0;it<CL_IT;it++)for(const c of K){const {a,b,nx,ny}=c,vn=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny,tg=c.v0>0?-BALL_E*c.v0:0;
     const np=Math.max(0,c.P+(vn-tg)/2),j=np-c.P;if(!j)continue;c.P=np;a.vx-=j*nx;a.vy-=j*ny;b.vx+=j*nx;b.vy+=j*ny;}
@@ -2756,7 +2760,7 @@ function physStep(f){
     b.x+=b.vx*f;b.y+=b.vy*f;rollBall(b,b.wx*f,b.wy*f);if(b.wz)rotBall(b,0,0,1,b.wz*f/R*.6);}
   for(const b of balls){
     if(b.pot)continue;
-    const pk=railStep(b,f);if(pk>=0){b.pk=pk;pot(b);}else if(pk===-2)pot(b);
+    const pk=railStep(b,f);if(pk>=0){b.pk=pk;pot(b);}else if(pk===-2){b.off=shots;pot(b);} /* surum-110: b.off = masadan çıktığı atış (10 Top faulü için) */
   }
   const CS=brkOn?clusterSolve():null; /* surum-109: SADECE açılış atışında, yapışık kümelerde eşzamanlı çözüm (CL_MIX harman); sonraki atışların fiziği eskisi gibi */
   // top-top çarpışması: kümelerde (açış, yapışık toplar) iç içe geçme kalmasın diye 3 geçişe kadar çözülür
@@ -2798,7 +2802,7 @@ function shoot(){
   if(callRule()&&shots>0&&callPk==null){if(!isAI(turn)){setMsg('Önce topun gireceği cebi seç: cebe dokun.');return;}callPk=G()==='8'?aiPk(aim):0;}
   const TS=Math.round(115-60*Math.min(1,power/100)); // istaka ileri hızlanır; sert vuruşta daha kısa sürede topa ulaşır
   cueAnim={t0:performance.now(),x:cue.x+RAIL,y:cue.y+RAIL,a:aim,back:R+6+power*.45,C:cueOf(turn),ts:TS,pw:power,off:isAI(turn)?0:spinX*R*.55};strikeAt=performance.now()+TS;
-  const sp=pw2v(power)*cuePowF(cueRaw(turn)); /* surum-101: V_BASE × (0.85 + 0.15 × Güç/10) */
+  const sp=pw2v(power)*shotPowF(); /* surum-101: V_BASE × (0.85 + 0.15 × Güç/10); surum-110: açılış vuruşu en az BRK_MIN_F (Altın Atış hariç) */
   cue.vx=Math.cos(aim)*sp;cue.vy=Math.sin(aim)*sp;
   power=0;pDrag=false;drawPbar();syncPbar(true); // atış anında güç çubuğu sıfırlanır ve kaybolur
   const sk=cueOf(turn).spinK;shotSpin=isAI(turn)?null:{x:spinX*sk,y:spinY*sk,dx:Math.cos(aim),dy:Math.sin(aim),used:0};if(!isAI(turn)&&Math.hypot(spinX,spinY)>.25&&mode==='ai')track('spin',1);
@@ -3669,15 +3673,24 @@ function lightLUT(S){
   return _LT[S]={mul,ad,al};
 }
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+/* surum-110 (Furkan): YENİ BEYAZ TOP — fildişi/krem, gövdeye sabit 6 siyah nokta (±x ±y ±z, eşit aralık), nokta çapı = top çapının %12'si.
+   Noktalar topun 3B yön matrisiyle (b.M, rotBall) döner: yuvarlanma ve falso okunur; kenarda perspektifle basık elips, arka yüzde çizilmez.
+   Sadece beyaz topa: üst-ortada ek parlama + kenarda hafif ek gölgelenme. Bütün odalar/masalar aynı drawBall → ballTex yolunu kullanır. */
+const CB_IVORY=[244,237,219],CB_INK=[14,14,18],CB_DOT_R=.12,CB_H=(()=>{const L=[0,-.5,.85],l=Math.hypot(...L),h=[L[0]/l,L[1]/l,L[2]/l+1],hl=Math.hypot(...h);return [h[0]/hl,h[1]/hl,h[2]/hl];})();
 function ballTex(b,S){ // topun yön matrisine göre kürenin yüzeyini piksel piksel boya
   const cnv=b._cv||(b._cv=document.createElement('canvas'));if(cnv.width!==S){cnv.width=cnv.height=S;}
   const q=cnv.getContext('2d'),img=q.createImageData(S,S),d=img.data,M=b.M||[1,0,0,0,1,0,0,0,1],LT=lightLUT(S);
-  const id=b.id,base=id===0?[246,244,236]:hexRgb(col(id)),W8=[248,246,238],stripe=id>8,gl=id>0?glyph(id):null,rr=S/2,DR=.893; /* surum-109 (referans video): numara dairesi çapın ~%45'i (önce .79 → ~%61); çizgili topun rengi belirgin */
+  const id=b.id,base=id===0?CB_IVORY:hexRgb(col(id)),W8=[248,246,238],stripe=id>8,gl=id>0?glyph(id):null,rr=S/2,DR=.893; /* surum-109 (referans video): numara dairesi çapın ~%45'i (önce .79 → ~%61); çizgili topun rengi belirgin */
   for(let py=0;py<S;py++){const v=(py+.5-rr)/rr;
     for(let px=0;px<S;px++){const u=(px+.5-rr)/rr,s2=u*u+v*v;if(s2>=1)continue;
       const z=Math.sqrt(1-s2),qx=M[0]*u+M[3]*v+M[6]*z,qy=M[1]*u+M[4]*v+M[7]*z,qz=M[2]*u+M[5]*v+M[8]*z,aw=1.4/(rr*Math.max(z,.22));
       let r=base[0],g=base[1],bl=base[2];
-      if(id===0){const t=sstep(.955-aw*.3,.955+aw*.3,Math.abs(qz));r+=(212-r)*t;g+=(46-g)*t;bl+=(50-bl)*t;} // beyaz topta dönüşü gösteren nokta
+      let mk=1,ex=0;
+      if(id===0){ /* surum-110: 6 nokta — en yakın eksene yüzey uzaklığı (yay ≈ sin), kenar yumuşatma ekranda ~1 piksel (z ile basıklık) */
+        const mx=Math.max(Math.abs(qx),Math.abs(qy),Math.abs(qz)),dist=Math.sqrt(Math.max(0,1-mx*mx)),ew=.75/(rr*Math.max(z,.18)),t=1-sstep(CB_DOT_R-ew,CB_DOT_R+ew,dist);
+        r+=(CB_INK[0]-r)*t;g+=(CB_INK[1]-g)*t;bl+=(CB_INK[2]-bl)*t;
+        const hc=Math.max(0,u*CB_H[0]+v*CB_H[1]+z*CB_H[2]);ex=Math.pow(hc,70)*170+Math.pow(hc,9)*16; // üst-orta parlama
+        mk=1-.12*Math.pow(Math.max(0,(Math.sqrt(s2)-.6)/.4),2);} // kenarda hafif ek gölgelenme
       else{
         if(stripe){const t=sstep(.5-aw*.5,.5+aw*.5,Math.abs(qy));r+=(W8[0]-r)*t;g+=(W8[1]-g)*t;bl+=(W8[2]-bl)*t;}
         const td=sstep(DR-aw*.35,DR+aw*.35,Math.abs(qz));
@@ -3688,7 +3701,7 @@ function ballTex(b,S){ // topun yön matrisine göre kürenin yüzeyini piksel p
           r+=(R2-r)*td;g+=(G2-g)*td;bl+=(B2-bl)*td;}
       }
       const i=py*S+px,o=i*4,m=LT.mul[i];
-      d[o]=Math.min(255,r*m+LT.ad[i*3]);d[o+1]=Math.min(255,g*m+LT.ad[i*3+1]);d[o+2]=Math.min(255,bl*m+LT.ad[i*3+2]);d[o+3]=255*LT.al[i];
+      d[o]=Math.min(255,r*m*mk+LT.ad[i*3]+ex);d[o+1]=Math.min(255,g*m*mk+LT.ad[i*3+1]+ex);d[o+2]=Math.min(255,bl*m*mk+LT.ad[i*3+2]+ex);d[o+3]=255*LT.al[i];
     }}
   q.putImageData(img,0,0);b._S=S;b._ver=b.rv||0;b._lv=LIGHT_VER;return cnv;
 }
@@ -3704,8 +3717,10 @@ function drawBall(b){
   const t=c.getTransform(),S=Math.max(8,Math.min(160,Math.round(2*R*Math.hypot(t.a,t.b))));
   const tex=(b._cv&&b._S===S&&b._ver===(b.rv||0)&&b._lv===LIGHT_VER)?b._cv:ballTex(b,S);
   if(b._own){b._own._cv=b._cv;b._own._S=b._S;b._own._ver=b._ver;b._own._lv=b._lv;}
+  if(b.alpha!=null){c.save();c.globalAlpha*=b.alpha;} /* surum-110: hayalet top yarı saydam */
   c.drawImage(tex,x-R,y-R,2*R,2*R);
   c.strokeStyle='rgba(0,0,0,.22)';c.lineWidth=.6;c.beginPath();c.arc(x,y,R-.15,0,7);c.stroke();
+  if(b.alpha!=null)c.restore();
 }
 function predict(a){
   const dx=Math.cos(a),dy=Math.sin(a);let best=Infinity,tb=null;
@@ -3796,16 +3811,16 @@ function aimSim(st,o){const r=simTrace(cue.x,cue.y,st,o);
   if(o.post&&r.b&&!r.post){const k=pw2v(100)/pw2v(AIM_REF_PW),s2={vx:st.vx*k,vy:st.vy*k,wx:st.wx*k,wy:st.wy*k,wz:(st.wz||0)*k};
     const r2=simTrace(cue.x,cue.y,s2,Object.assign({},o,{keep:false}));if(r2.b===r.b&&r2.post)r.post=r2.post;}
   return r;}
-function calcAimGuide(angle,spin){const C=cueOf(turn),sp=spin||{};return strikeState(pw2v(AIM_REF_PW)*cuePowF(cueRaw(turn)),angle,sp.x||0,sp.y||0,sp.el||0,C.spinK||1);}
+function calcAimGuide(angle,spin){const C=cueOf(turn),sp=spin||{};return strikeState(pw2v(AIM_REF_PW)*shotPowF(),angle,sp.x||0,sp.y||0,sp.el||0,C.spinK||1);}
 const cueBack=()=>R+6+power*.45; /* ıstakanın geri çekilme görüntüsü (rehber çizgi değil) */
 function curveGuide(line,L){
   const st=calcAimGuide(aimDraw,{x:spinX,y:spinY,el:cueElev});
-  let ck=[aimDraw,spinX,spinY,cueElev,cue.x,cue.y,cuePowF(cueRaw(turn)),aimL(cueById(save.cue)),cueOf(turn).spinK||1].join(','); /* denetçi: ıstakanın falso katsayısı da */for(const b of balls)if(!b.pot&&b!==cue)ck+='|'+b.id+':'+b.x.toFixed(2)+','+b.y.toFixed(2);
+  let ck=[aimDraw,spinX,spinY,cueElev,cue.x,cue.y,shotPowF(),aimL(cueById(save.cue)),cueOf(turn).spinK||1].join(','); /* denetçi: ıstakanın falso katsayısı da */for(const b of balls)if(!b.pot&&b!==cue)ck+='|'+b.id+':'+b.x.toFixed(2)+','+b.y.toFixed(2);
   if(!(_cgC&&_cgC.k===ck&&(!_cgC.r.b||balls.includes(_cgC.r.b))))_cgC={k:ck,r:aimSim(st,{bounces:AIM_FULL.bounce,extra:AIM_FULL.extra,maxLen:AIM_FULL.maxLen,keep:true})}; /* surum-102: ilk temasa kadar, sekme yok; önbellekli */
   const r0=_cgC.r,r={...r0,hit:r0.b||null},pts=r.pts.filter(p=>Math.hypot(p[0]-cue.x,p[1]-cue.y)>R);
   if(pts.length){const dd=Math.hypot(pts[0][0]-cue.x,pts[0][1]-cue.y)||1,lp=[[cue.x+(pts[0][0]-cue.x)/dd*R,cue.y+(pts[0][1]-cue.y)/dd*R],...pts];const toPk=!r.hit&&!!r.pk;line(toPk?lp:aimTrimEnd(lp));if(!r.hit&&!toPk){const e=pts[pts.length-1];aimGhost(e[0],e[1]);}} /* surum-102: halka çizginin ucunda (bantta da) */
   if(!r.hit)return;const ob=r.hit,d=Math.hypot(ob.x-r.gx,ob.y-r.gy)||1,nx=(ob.x-r.gx)/d,ny=(ob.y-r.gy)/d;
-  if(callRule()&&shots>0&&!callManual&&G()!=='8'){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
+  if(callRule()&&shots>0&&!callManual&&G()!=='8'&&G()!=='10'){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
   const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='10'||G()==='practice'||G()==='lucky'?(!(G()==='9'||G()==='10')||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
   const vl=Math.hypot(r.vx,r.vy)||1,cth=Math.max(0,Math.min(1,(r.vx*nx+r.vy*ny)/vl));aimGhost(r.gx,r.gy);line(aimTargetLine(ob,nx,ny,r.vx/vl,r.vy/vl));
   line(aimTangentLine(r.gx,r.gy,nx,ny,r.vx/vl,r.vy/vl)); /* surum-108: kalkık ıstakada da düz 90° kısa sapma çizgisi */
@@ -3819,7 +3834,8 @@ function curveGuide(line,L){
    AIM_CUE_LEN: beyazın sekme çizgisi en çok 3 çap. */
 const AIM_TGT_MAX=8*R,AIM_TGT_MIN=1.6*R,AIM_CUE_LEN=6*R;
 function aimPx(){try{const k=ctx.canvas.getBoundingClientRect().width/W;if(k>0)return 1/k;}catch(_){}return 1;}
-function aimGhost(x,y){ctx.save();ctx.setLineDash([]);const w=aimPx();ctx.beginPath();ctx.arc(x+RAIL,y+RAIL,R,0,7);ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=4.6*w;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2.8*w;ctx.stroke();ctx.restore();} /* surum-109 (referans video): kalın beyaz halka, ince koyu kenar */
+function aimGhost(x,y){if(cue)try{drawBall({id:0,x,y,M:cue.M,rv:cue.rv,noShadow:1,alpha:.45,_cv:cue._cv,_S:cue._S,_ver:cue._ver,_lv:cue._lv,_own:cue});}catch(_){} /* surum-110: hayalet top = yeni beyaz top, yarı saydam; halka aynen üstte */
+  ctx.save();ctx.setLineDash([]);const w=aimPx();ctx.beginPath();ctx.arc(x+RAIL,y+RAIL,R,0,7);ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=4.6*w;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2.8*w;ctx.stroke();ctx.restore();} /* surum-109 (referans video): kalın beyaz halka, ince koyu kenar */
 function aimTrimEnd(pts){if(pts.length<2)return pts;const g=pts[pts.length-1];let i=pts.length-2; /* hayalet topun çemberinin dışındaki son noktayı bul, çember kesişiminde bitir */
   while(i>0&&Math.hypot(pts[i][0]-g[0],pts[i][1]-g[1])<R)i--;const a=pts[i],b=pts[i+1],ax=a[0]-g[0],ay=a[1]-g[1],dx=b[0]-a[0],dy=b[1]-a[1],A=dx*dx+dy*dy;
   if(Math.hypot(ax,ay)<R||A<1e-12)return pts.slice(0,i+1).length>1?pts.slice(0,i+1):[]; /* surum-102 denetçi: beyaz banda yapışıkken geri çizgi olmasın */
@@ -3855,7 +3871,7 @@ let _aimC=null,_aimC2=null,_cgC=null;
 function aimTrace(dx,dy,AM){
   const C=cueOf(turn),ai=isAI(turn);
   const PL=AIM_POST&&AM===AIM_FULL?aimL(cueById(save.cue)):0; /* surum-105: çarpma sonrası yol; surum-108'den beri çizilmediği için kapalı (AIM_POST) */
-  let key=[aimDraw,ai?0:spinX,ai?0:spinY,ai?0:cueElev,cue.x,cue.y,AM.bounce,AM.extra,AM.maxLen||4000,C.spinK||1,cuePowF(cueRaw(turn)),PL].join(','); /* surum-100: güç anahtarda yok */
+  let key=[aimDraw,ai?0:spinX,ai?0:spinY,ai?0:cueElev,cue.x,cue.y,AM.bounce,AM.extra,AM.maxLen||4000,C.spinK||1,shotPowF(),PL].join(','); /* surum-100: güç anahtarda yok */
   for(const b of balls)if(!b.pot&&b!==cue)key+='|'+b.id+':'+b.x.toFixed(2)+','+b.y.toFixed(2);
   if(_aimC&&_aimC.key===key&&(!_aimC.r.b||balls.includes(_aimC.r.b)))return _aimC.r; /* yeni oyunda eski top nesnesi dönmesin */
   const st=calcAimGuide(aimDraw,{x:ai?0:spinX,y:ai?0:spinY,el:ai?0:cueElev});
@@ -3898,12 +3914,12 @@ function drawAim(){
     {const mp=[[cue.x+dx*R,cue.y+dy*R],...tp.pts.slice(1)],toPk=!pr.b&&!!tp.pk; /* simTrace pk = cep nesnesi */
      lineIf(toPk?mp:aimTrimEnd(mp)); // beyaz topun kenarından halkanın kenarına (surum-102); cebe giden çizgi cebe kadar, halkasız
      if(!pr.b&&!toPk&&tp.pts.length>1){const e=tp.pts[tp.pts.length-1];aimGhost(e[0],e[1]);}} /* surum-102: yolda top yoksa halka bantta */
-    if(!pr.b&&callRule()&&shots>0&&!callManual&&G()!=='8'){ /* 10 Top: ilk temas bant/cep ise otomatik cep bant dönüşlü uzun izden (ayrı önbellek) */
+    if(!pr.b&&callRule()&&shots>0&&!callManual&&G()!=='8'&&G()!=='10'){ /* 10 Top: ilk temas bant/cep ise otomatik cep bant dönüşlü uzun izden (ayrı önbellek) */
       const k0=_aimC;_aimC=_aimC2;const AL=aimMax(cueById(save.cue)),tl=aimTrace(dx,dy,{bounce:AL.bounce,extra:AL.extra,maxLen:4000});_aimC2=_aimC;_aimC=k0;
       if(tl.b){const ob=tl.b,nd=Math.hypot(ob.x-tl.gx,ob.y-tl.gy)||2*R,nx=(ob.x-tl.gx)/nd,ny=(ob.y-tl.gy)/nd;let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}}
     if(pr.b){
       const ob=pr.b,nd=Math.hypot(ob.x-tp.gx,ob.y-tp.gy)||2*R,nx=(ob.x-tp.gx)/nd,ny=(ob.y-tp.gy)/nd;
-      if(callRule()&&shots>0&&!callManual&&G()!=='8'){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
+      if(callRule()&&shots>0&&!callManual&&G()!=='8'&&G()!=='10'){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
       const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='10'||G()==='practice'||G()==='lucky'?(!(G()==='9'||G()==='10')||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
       aimGhost(tp.gx,tp.gy); // surum-91: hayalet top (temas anındaki beyaz top)
       lineIf(aimTargetLine(ob,nx,ny,ldx,ldy)); // surum-91: hedef topun yönü — merkezden, boy = 4 çap × cos(kesme açısı), her temasta çizilir
@@ -4032,6 +4048,7 @@ cv.addEventListener('pointerdown',e=>{
   const p=pt(e);
   if(ballInHand&&Math.hypot(p.x-cue.x,p.y-cue.y)<R*4){dragCue=true;return;}
   if(callRule()&&shots>0){const k=POCKETS.findIndex(q=>Math.hypot(q.x-p.x,q.y-p.y)<q.r+16);if(k>=0){if(G()==='8'&&!isAI(turn)){if(callPk===k)return;if(callPk!=null&&callManual){if(Math.hypot(POCKETS[k].x-p.x,POCKETS[k].y-p.y)>POCKETS[k].r+6)return; /* denetçi: cep yanına kazara dokunuş değiştirme hakkını harcamasın */if(callChg>=1){setMsg('Cebi sadece bir kez değiştirebilirsin.');return;}callChg++;setMsg('Cep değiştirildi. Değiştirme hakkın bitti.');}else setMsg('Cep seçildi. İstersen bir kez değiştirebilirsin.');}
+    if(G()==='10'&&!isAI(turn))setMsg('Cep seçildi. Değiştirmek için başka cebe dokun.'); /* surum-110: 10 Top'ta cep elle, serbestçe değişir */
     callPk=k;callManual=true;try{play('click',.4,1.5);}catch(_){}return;}}
   if(aiming)return; // ikinci parmak nişanı bozmaz
   aiming=true;aimPid=e.pointerId;aimStart={x:p.x,y:p.y,px:p.x,py:p.y,t:e.timeStamp||performance.now(),sx:e.clientX,sy:e.clientY,moved:false,h:[]};
@@ -4544,7 +4561,7 @@ function openAch(){
   for(const a of ACH){const k=save.ach[a.id]||0,fin=k>=a.tiers.length,tg=fin?a.tiers[a.tiers.length-1]:a.tiers[k],v=a.v(),ok=!fin&&v>=tg[0];
     h+=`<div class="mis"><div style="font-size:24px">${a.ic}</div><div class="t">${a.t} ${'★'.repeat(k)}<span style="opacity:.35">${'★'.repeat(a.tiers.length-k)}</span>
       <div class="bar"><i style="width:${Math.min(100,v/tg[0]*100)}%"></i></div><div class="stats" style="text-align:left">${fmt(Math.min(v,tg[0]))}/${fmt(tg[0])}</div></div>
-      <div class="rw">${fin?'Tamamlandı':rwTxt(tg[1])}</div><button ${ok?'class="gold"':'disabled'} data-a="${a.id}">${fin?'✓':ok?'Al':'—'}</button></div>`;}
+      <div class="rw">${fin?'Tamamlandı':rwTxt(tg[1])+(tg[1].efs?' + 🌸 Efsanevi ıstaka':'')}</div><button ${ok?'class="gold"':'disabled'} data-a="${a.id}">${fin?'✓':ok?'Al':'—'}</button></div>`;}
   h+='</div><div id="acM" class="stats" style="min-height:16px"></div><button id="acX" style="min-width:140px;margin-top:6px">Kapat</button>';
   dlg(h);$('acX').onclick=()=>{closeDlg();refreshCoins();};
   document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=ACH.find(x=>x.id===b.dataset.a);if(!achClaimable(a))return;const k=save.ach[a.id]||0;save.ach[a.id]=k+1;const t=give(a.tiers[k][1]);openAch();$('acM').textContent=t;});
@@ -6431,13 +6448,16 @@ window.TEN10_ROOM=ROOM;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const is10=()=>{try{return G()==='10';}catch(_){return false;}};
 let callBall=null,callBallManual=false,railAfter=false,ctx10=null,optPending=false;
-window.TEN10={state:()=>({callBall,callBallManual,callPk,railAfter,ctx:ctx10,optPending})};
+/* surum-110 (Furkan): tam WPA — açılışta 1 top girmeli ya da 4 top banda değmeli; itme atışı (push-out) açılıştan hemen sonraki atışta; üst üste 3 faul = kayıp;
+   masadan çıkan top faul (10 geri konur, diğerleri konmaz). fouls: oyuncu başına üst üste faul, kurala uygun atışta sıfırlanır. */
+let fouls=[0,0],pushDecl=false,brkRail=null,pushHelp=false;
+window.TEN10={state:()=>({callBall,callBallManual,callPk,railAfter,ctx:ctx10,optPending,fouls:fouls.slice(),pushDecl,brkRail:brkRail?brkRail.size:0}),setPush:v=>{pushDecl=!!v;}};
 const lowest=()=>balls.filter(b=>!b.pot&&b.id).sort((a,b)=>a.id-b.id)[0];
 const FOOT=()=>[TW*0.72,TH/2];
 
 /* dizilim */
 {const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);
-  callBall=null;callBallManual=false;railAfter=false;ctx10=null;optPending=false;
+  callBall=null;callBallManual=false;railAfter=false;ctx10=null;optPending=false;fouls=[0,0];pushDecl=false;brkRail=null;pushHelp=false;
   if(is10()){balls.length=0;balls.push(cue);
     const gap=2*R+.001,rowH=Math.sqrt(3)*(R+.0005),[fx,fy]=FOOT();
     const rest=shuffle([2,3,4,5,6,7,8,9]);
@@ -6452,7 +6472,7 @@ const FOOT=()=>[TW*0.72,TH/2];
 {const _lt=legalTargets;legalTargets=function(p){if(is10()){const lo=lowest();return lo?[lo]:[];}return _lt.apply(this,arguments);};}
 
 /* temastan sonra bant */
-{const _c=cush;cush=function(b){_c.apply(this,arguments);if(firstHit!==null)railAfter=true;};}
+{const _c=cush;cush=function(b){_c.apply(this,arguments);if(firstHit!==null)railAfter=true;if(brkRail&&b&&b.id)brkRail.add(b.id);};} /* surum-110: açılışta banda değen farklı toplar */
 
 /* nişan hattındaki ilk top (seçilmediyse çağrılan top budur) */
 function rayBall(){let best=null,bt=1e9;const dx=Math.cos(aim),dy=Math.sin(aim);
@@ -6465,16 +6485,17 @@ const curCall=()=>{if(callBallManual&&callBall&&!callBall.pot)return callBall;re
 {const _sh=shoot;shoot=function(){
   if(!is10())return _sh.apply(this,arguments);
   if(moving||over||optPending)return;
-  const brk=shots===0,ai=isAI(turn);
+  const brk=shots===0,ai=isAI(turn),push=!brk&&!ai&&shots===1&&pushDecl; /* surum-110: itme atışında top/cep seçilmez */
   let cb=null;
-  if(!brk){cb=ai?(callBall||lowest()):curCall();
+  if(!brk&&!push){cb=ai?(callBall||lowest()):curCall();
     if(!cb)cb=lowest(); /* nişan hiçbir topa gitmiyorsa (savunma/bant): en küçük numara çağrılmış sayılır */}
-  const pk=callPk,lo=lowest();
-  railAfter=false;
+  const pk=callPk,lo=lowest();let fake=false;
+  if(push&&callPk==null){callPk=0;fake=true;} /* temel shoot cep ister; itmede cep yok */
+  railAfter=false;brkRail=brk?new Set():null;
   _sh.apply(this,arguments);
-  if(!moving)return; /* atış olmadı (ör. cep seçilmedi) */
-  ctx10={isBreak:brk,low:lo?lo.id:0,ball:cb?cb.id:null,pk:brk?null:pk};
-  callBall=null;callBallManual=false;
+  if(!moving){if(fake)callPk=null;brkRail=null;return;} /* atış olmadı (ör. cep seçilmedi) */
+  ctx10={isBreak:brk,push,n:shots,low:lo?lo.id:0,ball:cb?cb.id:null,pk:brk||push?null:pk};
+  callBall=null;callBallManual=false;pushDecl=false;
 };}
 
 /* dokunarak top seçme (dokunma = nişan + seçim) */
@@ -6489,7 +6510,7 @@ const curCall=()=>{if(callBallManual&&callBall&&!callBall.pot)return callBall;re
  });}
 
 /* çizim: seçilen top halkası */
-{const _dc=drawCall;drawCall=function(){_dc.apply(this,arguments);if(!is10()||shots===0||moving||over)return;
+{const _dc=drawCall;drawCall=function(){_dc.apply(this,arguments);if(!is10()||shots===0||moving||over||pushDecl)return;
   const b=isAI(turn)?callBall:curCall();if(!b)return;const t=performance.now()/260;
   ctx.save();ctx.strokeStyle='#ffd21a';ctx.shadowColor='#ffd21a';ctx.shadowBlur=12;ctx.lineWidth=2.5;ctx.setLineDash(callBallManual?[]:[5,4]);
   ctx.beginPath();ctx.arc(b.x+RAIL,b.y+RAIL,R+4+Math.sin(t)*1.5,0,7);ctx.stroke();ctx.restore();};}
@@ -6499,7 +6520,9 @@ const curCall=()=>{if(callBallManual&&callBall&&!callBall.pot)return callBall;re
 
 function respot10(){const n=balls.find(b=>b.id===10);if(n&&n.pot){n.pot=false;n.vx=n.vy=0;n.pk=null;[n.x,n.y]=freeSpot(...FOOT());
   try{const i=potOrder.indexOf(10);if(i>=0)potOrder.splice(i,1);}catch(_){}drawTray();return true;}return false;}
-function nextTurn(msg){updateHud();if(isAI(turn))scheduleAI();else{power=0;drawPbar();startTimer();}if(msg)setMsg(msg);}
+function nextTurn(msg){updateHud();if(isAI(turn))scheduleAI();else{power=0;drawPbar();startTimer();}
+  if(!isAI(turn)&&fouls[turn]===2&&!/Dikkat!/.test(msg||'')){msg=(msg?msg+' ':'')+'Dikkat! 1 faul daha yaparsan eli kaybedersin.';} /* surum-110 */
+  if(msg)setMsg(msg);}
 
 /* şans eseri top girdi: sırası gelen oyuncu "devam et" ya da "pas geç" seçer */
 function offerOption(p,why){/* p: seçim yapacak oyuncu */
@@ -6511,7 +6534,7 @@ function offerOption(p,why){/* p: seçim yapacak oyuncu */
     return;}
   optPending=true;turn=p;updateHud();
   dlg(`<h3 style="margin:0 0 8px">Sıra sende</h3><div class="stats">${esc(why)}Bu pozisyondan devam edebilir ya da pas geçip sırayı ${esc(NAMES[shooter])} oyuncusuna bırakabilirsin.</div>
-    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px"><button class="gold" id="t10Go">Devam et</button><button id="t10Pass">Pas geç</button></div>`);
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px"><button class="gold" id="t10Go">Oyna</button><button id="t10Pass">Pas geç (geri ver)</button></div>`);
   $('t10Go').onclick=()=>{closeDlg();optPending=false;turn=p;nextTurn('Devam ediyorsun.');};
   $('t10Pass').onclick=()=>{closeDlg();optPending=false;turn=shooter;nextTurn('Pas geçtin. Sıra '+NAMES[shooter]+'.');};
 }
@@ -6521,25 +6544,37 @@ window.TEN10.offerOption=offerOption;
 {const _es=endShot;endShot=function(){
   if(!is10())return _es.apply(this,arguments);
   drawTray();if(over)return;
-  const p=turn,c=ctx10||{isBreak:false,low:0,ball:null,pk:null},potted=shotPotted.filter(i=>i!==0),scratch=shotPotted.includes(0);
-  try{shotHook(p,potted,scratch);}catch(_){}
+  const p=turn,c=ctx10||{isBreak:false,low:0,ball:null,pk:null},all=shotPotted.filter(i=>i!==0),scratch=shotPotted.includes(0);
+  const byId=id=>balls.find(b=>b.id===id),off=all.filter(id=>{const b=byId(id);return b&&c.n!=null&&b.off===c.n;}),potted=all.filter(id=>!off.includes(id)); /* surum-110: masadan çıkan top girmiş sayılmaz */
+  const rails=brkRail?brkRail.size:0;brkRail=null;
+  try{shotHook(p,potted,scratch);}catch(_){} /* surum-110 denetçi: masadan çıkan top sokulmuş sayılmaz */
   let foul=false,why='';
-  if(scratch){foul=true;why='beyaz top deliğe girdi';}
+  if(scratch){foul=true;why=c.n!=null&&cue.off===c.n?'beyaz top masadan çıktı':'beyaz top deliğe girdi';}
+  else if(off.length){foul=true;why=off.join(', ')+' numara masadan çıktı';}
+  else if(c.push){} /* itme atışı: en küçük topa vurma ve bant zorunlu değil */
   else if(firstHit===null){foul=true;why='hiçbir topa değmedi';}
   else if(firstHit!==c.low){foul=true;why='önce '+c.low+' numaraya vurulmalıydı';}
+  else if(c.isBreak){if(!potted.length&&rails<4){foul=true;why='kural dışı açılış (top girmedi, '+rails+' top banda değdi; en az 4 gerekli)';}}
   else if(!railAfter&&!potted.length){foul=true;why='temastan sonra hiçbir top banda değmedi';}
-  const ten=potted.includes(10),called=c.ball!=null?balls.find(b=>b.id===c.ball):null;
+  const ten=all.includes(10),called=c.ball!=null?byId(c.ball):null;
   const calledIn=called&&called.pot&&potted.includes(called.id);
-  const callOk=!c.isBreak&&!foul&&called&&called.pot&&potted.includes(called.id)&&called.pk===c.pk;
-  /* kazanma: 10 kurallara uygun, seçilen cebe */
+  const callOk=!c.isBreak&&!c.push&&!foul&&called&&called.pot&&potted.includes(called.id)&&called.pk===c.pk;
+  /* kazanma: 10 kurallara uygun, seçilen cebe (kombinasyon dahil) */
   if(ten&&callOk&&c.ball===10)return gameOver(p,you(p)?'10 numarayı seçtiğin cebe soktun!':NAMES[p]+' 10 numarayı seçtiği cebe soktu!');
   let note='';
   if(ten&&respot10())note='10 numara ayak noktasına geri kondu. ';
   if(scratch)respawnCue();
-  if(foul){turn=1-p;ballInHand=true;nextTurn(note+'Faul: '+why+'. '+(isAI(turn)?'Beyaz top '+NAMES[turn]+' oyuncusunda.':NAMES[turn]+' — beyaz top elinde (sürükle).'));return;}
+  if(foul){fouls[p]++;
+    if(fouls[p]>=3)return gameOver(1-p,you(p)?'Üst üste 3 faul yaptın, eli kaybettin.':NAMES[p]+' üst üste 3 faul yaptı, eli kaybetti.');
+    const w2=fouls[p]===2?(you(p)?' Dikkat! 1 faul daha yaparsan eli kaybedersin.':' '+NAMES[p]+' 2 faulde.'):'';
+    turn=1-p;ballInHand=true;nextTurn(note+'Faul: '+why+'.'+w2+' '+(isAI(turn)?'Beyaz top '+NAMES[turn]+' oyuncusunda.':NAMES[turn]+' — beyaz top elinde (sürükle).'));
+    if(fouls[p]===2&&!isAI(p))try{toastLg('Dikkat! 1 faul daha yaparsan eli kaybedersin.');}catch(_){}
+    return;}
+  fouls[p]=0; /* kurala uygun atış: faul sayacı sıfırlanır */
+  if(c.push){offerOption(1-p,note+(you(p)?'İtme atışı yaptın. ':NAMES[p]+' itme atışı yaptı. '));return;} /* itmede giren top sayılmaz (10 geri kondu) */
   if(c.isBreak){/* açılış: top girdiyse devam */
     const real=potted.filter(i=>i!==10);
-    if(real.length||ten){nextTurn(note+(you(p)?'Açılışta top soktun, devam ediyorsun. Şimdi topu ve cebi seç.':NAMES[p]+' açılışta top soktu, devam ediyor.'));}
+    if(real.length||ten){nextTurn(note+(you(p)?'Açılışta top soktun, devam ediyorsun. İstersen bir kez itme atışı yapabilirsin; değilse topu ve cebi seç.':NAMES[p]+' açılışta top soktu, devam ediyor.'));}
     else{turn=1-p;nextTurn(note+'Sıra '+NAMES[turn]+'.');}
     return;}
   if(callOk){nextTurn(note+(you(p)?'Doğru cep! Devam ediyorsun.':NAMES[p]+' seçtiği topu soktu, devam ediyor.'));return;}
@@ -6550,7 +6585,25 @@ window.TEN10.offerOption=offerOption;
 };}
 
 /* faul/seçim penceresi açıkken süre dolmaz */
-{const _tu=timeUp;timeUp=function(){if(is10()&&optPending)return;return _tu.apply(this,arguments);};}
+{const _tu=timeUp;timeUp=function(){if(is10()&&optPending)return;
+  if(is10()&&!over&&timerOn()){const p=turn;fouls[p]++; /* surum-110 denetçi (WPA): süre dolması faul sayılır */
+    if(fouls[p]>=3)return gameOver(1-p,you(p)?'Üst üste 3 faul yaptın, eli kaybettin.':NAMES[p]+' üst üste 3 faul yaptı, eli kaybetti.');
+    const r=_tu.apply(this,arguments);if(fouls[p]===2&&!isAI(p))try{toastLg('Dikkat! 1 faul daha yaparsan eli kaybedersin.');}catch(_){}return r;}
+  return _tu.apply(this,arguments);};}
+
+/* surum-110: İTME ATIŞI düğmesi — sadece açılıştan hemen sonraki atışta (kim atıyorsa), insan oyuncuya; yeni oyuncuya kısa açıklama */
+{const host=document.querySelector('#game .tblwrap')||$('game'),bx=document.createElement('div');bx.id='t10PushBox';
+ bx.style.cssText='position:absolute;left:7%;bottom:9%;z-index:30;display:none;text-align:left;pointer-events:none;max-width:34%';
+ bx.innerHTML='<button id="t10Push" class="gold" style="pointer-events:auto;padding:6px 18px;font-weight:900;font-size:14px;border-radius:12px">İtme atışı</button>'+
+   '<div id="t10PushTip" style="font:700 11px Roboto,Arial,sans-serif;color:#ffe9a8;margin-top:4px;text-shadow:0 1px 3px #000;line-height:1.3">Açılıştan sonra bir kez topu kural dışı konuma itebilirsin, rakip oynamayı veya sana geri vermeyi seçer.</div>';
+ host.appendChild(bx);const btn=bx.querySelector('#t10Push');
+ const upd=()=>{let ok=false;try{ok=is10()&&!over&&!moving&&!optPending&&shots===1&&!isAI(turn)&&$('game').style.display!=='none';}catch(_){}
+   if(!ok&&pushDecl&&(!is10()||shots!==1||over))pushDecl=false;
+   bx.style.display=ok?'block':'none';const t=pushDecl?'✓ İtme atışı (iptal)':'İtme atışı';if(btn.textContent!==t)btn.textContent=t;};
+ btn.addEventListener('pointerdown',e=>e.stopPropagation());
+ btn.onclick=e=>{e.stopPropagation();pushDecl=!pushDecl;upd();try{play('click',.4,1.4);}catch(_){}
+   setMsg(pushDecl?'İtme atışı: en küçük topa vurma ve bant zorunlu değil, beyaz girerse faul. Giren top sayılmaz, sonra rakip seçer.':'İtme atışı iptal: topu ve cebi seç.');};
+ window.TEN10.pushUi=upd;setInterval(upd,250);}
 })();
 </script>
 <script>
@@ -7309,12 +7362,14 @@ function cueSafe(){if(!okAt(cue.x,cue.y,cue,0)){const[x,y]=near(TW*.25,TH/2,cue)
 function rack(ids,pos){if(moving||!on())return;endDrag(true);
   for(const b of balls)if(b.id)off(b);
   ids.forEach((id,i)=>{const b=byId(id);if(b)place(b,FX+pos[i][0]*ROWH,FY+pos[i][1]*GAP);});
+  shots=0; /* surum-110 denetçi: yeni dizilim açılış atışı sayılır (küme çözücü + açılış gücü) */
   cueSafe();snd();setMsg(ids.length===15?'Üçgen dizilim hazır.':'Elmas dizilim hazır (9 top).');}
 function clearT(){if(moving||!on())return;endDrag(true);for(const b of balls)if(b.id)off(b);snd();setMsg('Masa temizlendi. Paletten top ekleyebilirsin.');}
 function restore(){if(!snap||moving||!on())return;endDrag(true);
   for(const s of snap){const b=byId(s.id);if(!b)continue;if(s.pot)off(b);else place(b,s.x,s.y);}
   sinks=[];tube=[];shotPotted=[];ballInHand=false;
-  const st=snap.st;if(st){aim=aimDraw=st.aim;spinX=st.spinX;spinY=st.spinY;try{cueElev=st.el;syncElev();}catch(_){}try{drawSpin();}catch(_){}} /* nişan + falso + ıstaka açısı da geri gelir */
+  const st=snap.st;if(st&&st.sh!=null)shots=st.sh; /* surum-110 denetçi: aynı atış aynı fizikle (açılış mı değil mi) */
+  if(st){aim=aimDraw=st.aim;spinX=st.spinX;spinY=st.spinY;try{cueElev=st.el;syncElev();}catch(_){}try{drawSpin();}catch(_){}} /* nişan + falso + ıstaka açısı da geri gelir */
   snd();setMsg('Dizilim geri yüklendi. Aynı atışı tekrar dene!');}
 let xArm=0;function exitB(){if(Date.now()-xArm>2200){xArm=Date.now();setMsg('Çıkmak için ✕ düğmesine tekrar dokun.');if(P){P.el.querySelector('.bx').classList.add('arm');setTimeout(()=>P&&P.el.querySelector('.bx').classList.remove('arm'),2200);}return;}
   xArm=0;endDrag(true);try{ghost(null);}catch(_){}if(P)P.el.querySelector('.bx').classList.remove('arm');leaveGame();}
@@ -7419,7 +7474,7 @@ function loupe(b){
   return r;};}
 {const _rz=resize;resize=function(){const r=_rz.apply(this,arguments);try{fit();}catch(_){}return r;};}
 {const _sh=shoot;shoot=function(){
-  if(on()&&!moving&&!over){endDrag(true);snap=balls.map(b=>({id:b.id,x:b.x,y:b.y,pot:!!b.pot}));snap.st={aim,spinX,spinY,el:typeof cueElev==='number'?cueElev:0};}
+  if(on()&&!moving&&!over){endDrag(true);snap=balls.map(b=>({id:b.id,x:b.x,y:b.y,pot:!!b.pot}));snap.st={aim,spinX,spinY,el:typeof cueElev==='number'?cueElev:0,sh:shots};}
   return _sh.apply(this,arguments);};}
 {const _es=endShot;endShot=function(){
   if(!on())return _es.apply(this,arguments);
@@ -7502,18 +7557,46 @@ window.sakuraFx=sakuraFx;
 try{CQ_GROUPS.push(['efs','Efsanevi','🌸']);}catch(_){}
 {const tb=$('cueTabs'),own=tb&&tb.querySelector('[data-c="own"]');if(tb&&own&&!tb.querySelector('[data-c="efs"]')){const b=document.createElement('button');b.dataset.c='efs';b.innerHTML='Efsanevi<em></em>';tb.insertBefore(b,own);b.onclick=()=>{cueTab='efs';renderCues();};}}
 {const _rc=renderCues;renderCues=function(){own();const r=_rc.apply(this,arguments);
-  try{for(const cv of document.querySelectorAll('#cueList canvas.cqStd')){if(cv._cue&&cv._cue.sfx){cv.classList.add('fxCv');const row=cv.closest('.cr');if(row){row.classList.add('sak');const lv=row.querySelector('.cqLv');if(lv)lv.innerHTML='<b>Efsanevi Koleksiyon</b>';if(!save.cues.includes(cv._cue.id)){const b=row.querySelector('.ca button');if(b){b.textContent='🔒 Yakında';b.disabled=true;}}}}}
-    if(cueTab==='efs'){const box=$('cueList');if(box&&!box.querySelector('.cqTip'))box.insertAdjacentHTML('afterbegin','<div class="stats cqTip">Efsanevi ıstakalar: canlı ışık, kıvılcım, yaprak ve dönüşüm efektli özel koleksiyon.</div>');}
+  try{for(const cv of document.querySelectorAll('#cueList canvas.cqStd')){if(cv._cue&&cv._cue.sfx){cv.classList.add('fxCv');const row=cv.closest('.cr');if(row){row.classList.add('sak');const lv=row.querySelector('.cqLv');if(lv)lv.innerHTML='<b>Efsanevi Koleksiyon</b>';if(!save.cues.includes(cv._cue.id)){const b=row.querySelector('.ca button');if(b)efsBtn(b,cv._cue);}}}}
+    if(cueTab==='efs'){const box=$('cueList');if(box&&!box.querySelector('.cqTip'))box.insertAdjacentHTML('afterbegin','<div class="stats cqTip">Efsanevi ıstakalar: canlı ışık, kıvılcım, yaprak ve dönüşüm efektli özel koleksiyon. Kutu ve sandıktan çıkmaz. Kazanma yolları: dönemi '+EFS_SEASON_LG+' ya da üstü ligde bitir · '+EFS_TOUR_N+' turnuva şampiyonluğu · '+EFS_WINS_N+' galibiyet başarımı · ya da '+fmt(EFS_PRICE)+' 🪙 ile satın al.</div>');}
     if(!cqFxRaf)cqFxRaf=requestAnimationFrame(cqFxLoop);}catch(_){}
   return r;};}
 /* önizleme penceresinde de canlı */
 {let pr=0;const _op=openPreview;openPreview=function(it,k){const r=_op.apply(this,arguments);cancelAnimationFrame(pr);
-  try{if(k==='cues'&&it&&it.cat==='efs'){const e=$('pvst');e.textContent=e.textContent.replace(/^Standart/,'Efsanevi');if(!save.cues.includes(it.id)){const b=$('pvbtn');b.textContent='🔒 Yakında';b.disabled=true;}}}catch(_){}
+  try{if(k==='cues'&&it&&it.cat==='efs'){const e=$('pvst');e.textContent=e.textContent.replace(/^Standart/,'Efsanevi');if(!save.cues.includes(it.id)){const b=$('pvbtn');efsBtn(b,it,1);}}}catch(_){}
   if(k==='cues'&&it&&it.sfx){const qc=$('pvcue');const f=()=>{if($('pvm').style.display!=='flex'||!qc._cue||!qc._cue.sfx)return;try{cueStdPaint(qc);}catch(_){}pr=requestAnimationFrame(f);};pr=requestAnimationFrame(f);}
   return r;};}
 /* test sürümünde ücretsiz, İstakalarım'da hazır (eski test kayıtlarına da eklenir). Yayın sürümünde kilitli: nasıl kazanılacağına Furkan karar verecek. */
 function own(){try{if(TEST_UNLOCK&&Array.isArray(save.cues)){let ch=0;save.cl=save.cl||{};for(const c of EFS_CUES){if(!save.cues.includes(c.id)){save.cues.push(c.id);ch=1;}if(!save.cl[c.id]){save.cl[c.id]={lv:1,pc:0};ch=1;}}if(ch)persist();}}catch(_){}}
 own();
+/* surum-110 (Furkan): efsanevi ıstakalar ŞANSLA (kutu/sandık) ÇIKMAZ — BOX_CUES/chestLoot listelerinde yoklar. Kazanma yolları (her biri sıradaki
+   alınmamış efsaneviyi verir: Kızıl Taç → Sakura Katana): sezon ödülü (dönemi EFS_SEASON_LG ya da üstü ligde bitir), turnuva şampiyonluğu
+   (her EFS_TOUR_N şampiyonlukta), uzun başarım (EFS_WINS_N galibiyet). Ayrıca mağazadan sabit çip fiyatı EFS_PRICE. */
+function efsGrant(src){const c=EFS_CUES.find(c=>!save.cues.includes(c.id));if(!c)return null;
+  save.cues.push(c.id);save.cl=save.cl||{};if(!save.cl[c.id])save.cl[c.id]={lv:1,pc:0};save.efsSrc=save.efsSrc||{};save.efsSrc[c.id]=src;
+  const why={season:'Lig dönemi ödülü',tour:'Turnuva şampiyonluğu ödülü',ach:'Başarım ödülü',shop:'Mağaza'}[src]||'';
+  try{if(src!=='shop')save.inbox.unshift({id:Date.now(),ic:'🌸',t:'Efsanevi ıstaka kazandın!',txt:why+': '+c.name+' artık senin (İstakalar → Efsanevi).'});}catch(_){}
+  persist();return c;}
+window.efsGrant=efsGrant;
+function efsBuy(it){const m=t=>{try{$('cmsg').textContent=t;}catch(_){}try{$('pvmsg').textContent=t;}catch(_){}};
+  if(save.cues.includes(it.id))return;
+  if(save.coins<EFS_PRICE){m(`Yetersiz para: ${fmt(EFS_PRICE-save.coins)} 🪙 daha lazım.`);return;}
+  save.coins-=EFS_PRICE;save.cues.push(it.id);save.cl=save.cl||{};save.cl[it.id]={lv:1,pc:0};save.efsSrc=save.efsSrc||{};save.efsSrc[it.id]='shop';save.cue=it.id;
+  persist();try{refreshCoins();}catch(_){}try{renderCues();}catch(_){}try{if(pvOpen)openPreview(it,'cues');}catch(_){}m(`${it.name} satın alındı ve takıldı! 🎉`);}
+function efsBtn(b,it,pv){b.disabled=false;b.className='gold';b.textContent='🪙 '+fmt(EFS_PRICE)+(pv?' · Satın al':'');b.onclick=e=>{e.stopPropagation();efsBuy(it);};}
+window.efsBuy=efsBuy;
+/* sezon ödülü */
+{const _t=lgTick;lgTick=function(){const m=_t.apply(this,arguments);
+  try{if(m){const h=lgState().hist[0],need=LEAGUES.findIndex(L=>L.n===EFS_SEASON_LG);
+    if(h&&!h.efs&&LEAGUES.findIndex(L=>L.n===h.lg)>=need){const c=efsGrant('season');if(c){h.efs=c.id;persist();return m+' · 🌸 Efsanevi: '+c.name;}}}}catch(e){try{bbaLog(e,'efs');}catch(_){}}
+  return m;};}
+/* turnuva şampiyonluğu */
+{const _tr=track;track=function(ev,n){const r=_tr.apply(this,arguments);
+  try{if(ev==='tour'&&save.st&&save.st.tours>0&&save.st.tours%EFS_TOUR_N===0){const c=efsGrant('tour');if(c)toastLg('🌸 '+EFS_TOUR_N+' turnuva şampiyonluğu: '+c.name+' senin!');}}catch(e){try{bbaLog(e,'efs');}catch(_){}}
+  return r;};}
+/* uzun başarım: EFS_WINS_N galibiyet → efsanevi (+50 💎) */
+try{ACH.push({id:'efsw',ic:'🌸',t:'Efsanevi yol: '+EFS_WINS_N+' galibiyet (efsanevi ıstaka)',v:()=>save.wins,tiers:[[EFS_WINS_N,{gems:50,efs:1}]]});}catch(_){}
+{const _g=give;give=function(rw){let x='';if(rw&&rw.efs){const c=efsGrant('ach');x=c?'🌸 '+c.name:'';}const t=_g.apply(this,arguments);return [t,x].filter(Boolean).join(' ');};}
 })();
 
 /* ===== BAYRAK7 (7 madde, surum-98): bayrak profilde / maçta / sıralamada, profilden ülke değiştirme (30 günde bir), giriş pencerelerinde satır büyütme ve doğrula kutusu ışığı ===== */

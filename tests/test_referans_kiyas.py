@@ -23,13 +23,16 @@ def test_acilis_ucgen_dagilir(game):
 
 
 def test_tekli_carpisma_degismedi(game):
-    """İki topun tek başına çarpışması küme çözücüye girmez: bbImpulse ile birebir aynı."""
+    """İki topun tek başına çarpışması küme çözücüye girmez: temas hâlinde bir alt adım, çözücü açıkken ve kapalıyken birebir aynı hızlar
+    (surum-110 denetçi: eski test topları temas mesafesinin dışında kuruyordu)."""
     g = game(); g.login()
-    r = g.js(r"""()=>{startGame('2p',null,{kind:'2p',game:'8'});const t=balls.find(b=>b.id===5);for(const b of balls)if(b!==cue&&b!==t){b.pot=true;b.x=b.y=-999;}
-      t.x=400;t.y=190;t.vx=t.vy=t.wx=t.wy=0;cue.x=400-2*R-0.4;cue.y=190+6;cue.vx=3;cue.vy=0;cue.wx=cue.wy=0;cue.wz=0;
-      const a={x:cue.x+3/20,y:cue.y,vx:3,vy:0},b={x:400,y:190,vx:0,vy:0};const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),nx=dx/d,ny=dy/d;
-      const exp=clusterSolve();return {cs:exp===null||exp===undefined};}""")
-    assert r['cs']                                  # iki top: küme yok
+    r = g.js(r"""()=>{const run=(on)=>{startGame('2p',null,{kind:'2p',game:'8'});const t=balls.find(b=>b.id===5);for(const b of balls)if(b!==cue&&b!==t){b.pot=true;b.x=b.y=-999;}
+        t.x=400;t.y=190;t.vx=t.vy=t.wx=t.wy=t.wz=0;const ang=.25,d=2*R+0.01;cue.x=400-d*Math.cos(ang);cue.y=190-d*Math.sin(ang);cue.vx=3;cue.vy=0;cue.wx=3;cue.wy=0;cue.wz=0;
+        const inCl=Math.hypot(t.x-cue.x,t.y-cue.y)<2*R+CL_EPS;brkOn=on;firstHit=null;const cs=on?clusterSolve():null;physStep(1/NSUB);brkOn=false;
+        return {inCl,cs,v:[cue.vx,cue.vy,t.vx,t.vy].map(x=>Math.round(x*1e9))};};
+      const a=run(true),b=run(false);return {inCl:a.inCl,cs:a.cs,same:JSON.stringify(a.v)===JSON.stringify(b.v),moved:b.v[2]!==0||b.v[3]!==0};}""")
+    assert r['inCl'] and r['cs'] is None, r         # temas var ama iki top: küme yok
+    assert r['same'], r                             # çözücü açık/kapalı birebir aynı
     no_errors(g)
 
 
@@ -50,13 +53,16 @@ def test_kume_cozucu_sadece_acilista(game):
 
 
 def _sink_log(g, pk, tx, ty, pw):
-    g.js(r"""(o)=>{startGame('2p',null,{kind:'2p',game:'8'});turn=0;ballInHand=false;over=false;show('game');resize();groups=[null,null];
+    """surum-110 denetçi: gerçek saat/rAF yerine sahte saat — fizik stepFrame ile, cep animasyonu ve ıstaka 16 ms'lik sabit adımlarla sürülür."""
+    return g.js(r"""(o)=>{startGame('2p',null,{kind:'2p',game:'8'});turn=0;ballInHand=false;over=false;show('game');resize();groups=[null,null];
       const t=balls.find(b=>b.id===3);for(const b of balls)if(b!==cue&&b!==t){b.pot=true;b.x=b.y=-999;}
       const p=POCKETS[o.pk];t.x=o.tx;t.y=o.ty;const a=Math.atan2(p.y-t.y,p.x-t.x);cue.x=t.x-Math.cos(a)*90;cue.y=t.y-Math.sin(a)*90;aim=aimDraw=a;spinX=spinY=0;cueElev=0;
-      window._sl=[];const lg=()=>{const s=sinks.find(q=>q.b.id===3);_sl.push([performance.now(),s?1:0,s?s.x:0,s?s.y:0,s?s.rv:0,tube.some(q=>q.id===3)?1:0,cueAnim?1:0]);if(_sl.length<200)requestAnimationFrame(lg);};requestAnimationFrame(lg);}""",
-         {'pk': pk, 'tx': tx, 'ty': ty})
-    g.wait(150); g.js(f"()=>{{power={pw};shoot();window._ts=performance.now();}}"); g.wait(3000)
-    return g.js("()=>({log:_sl,ts:_ts,p:POCKETS[%d],R})" % pk)
+      const pn=performance.now;let T=pn.call(performance);performance.now=()=>T;const L=[];let cueGone=null;
+      try{power=o.pw;shoot();const ts=T;
+        for(let f=0;f<600;f++){T+=16;if(moving&&!stepFrame())moving=false;drawCueLayer();if(cueGone===null&&!cueAnim)cueGone=T-ts;
+          const s=sinks.find(q=>q.b.id===3);if(s||L.length){drawSinks();const s2=sinks.find(q=>q.b.id===3);L.push([T,s2?1:0,s2?s2.x:0,s2?s2.y:0,s2?s2.rv:0,tube.some(q=>q.id===3)?1:0]);if(!s2&&L.length>2)break;}}
+      }finally{performance.now=pn;}
+      return {log:L,cueGone,p:POCKETS[o.pk],R};}""", {'pk': pk, 'tx': tx, 'ty': ty, 'pw': pw})
 
 
 def test_cebe_giris_referans_gibi(game):
@@ -75,8 +81,7 @@ def test_cebe_giris_referans_gibi(game):
         for x in on:
             assert ((x[2] - p['x']) ** 2 + (x[3] - p['y']) ** 2) ** .5 < p['r'] + 2 * R + 1, x   # delik çevresinde kalır
         assert L[-1][5] == 1                                          # sonunda haznede
-        cue_on = [x for x in L if x[6] and x[0] > r['ts']]
-        assert not cue_on or cue_on[-1][0] - r['ts'] < 260, 'ıstaka vuruştan hemen sonra kaybolmalı'
+        assert r['cueGone'] is not None and r['cueGone'] < 260, r['cueGone']   # ıstaka vuruştan hemen sonra kaybolur
     no_errors(g)
 
 
@@ -87,4 +92,18 @@ def test_cizgili_top_rengi_belirgin(game):
       const d=x.getImageData(0,0,120,120).data;let col=0,tot=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;tot++;const mn=Math.min(d[i],d[i+1],d[i+2]),mx=Math.max(d[i],d[i+1],d[i+2]);if(mx-mn>60)col++;}
       return col/tot;}""")
     assert r > 0.40, r                                                # önce ~%25: numara dairesi bandı kapatıyordu
+    no_errors(g)
+
+
+def test_baslangic_istakasi_acilista_ucgen_dagilir(game):
+    """surum-110 (Furkan): Başlangıç ıstakası %85 hızla tam güç açılışta üçgen tamamen dağılır: her top en az 1 çap yerinden oynar (en büyük yer değiştirme; geri dönen top da sayılır)."""
+    g = game(); g.login()
+    r = g.js(r"""()=>{save.cue=CUES[0].id;let near=0,n=0;
+      for(let k=0;k<12;k++){startGame('2p',null,{kind:'2p',game:'8'});turn=0;over=false;cueElev=0;spinX=spinY=0;
+        const p0=balls.map(b=>[b.x,b.y]);const ap=balls.filter(b=>b!==cue).reduce((m,b)=>b.x<m.x?b:m);cue.y=TH/2+((k%6)-2.5)*25;
+        aim=aimDraw=Math.atan2(ap.y-cue.y+((k/6|0)-.5)*.4,ap.x-cue.x);power=100;shoot();const mx=balls.map(()=>0);for(let f=0;f<6000;f++){const r=stepFrame();balls.forEach((b,i)=>{mx[i]=b.pot?99:Math.max(mx[i],Math.hypot(b.x-p0[i][0],b.y-p0[i][1]));});if(!r)break;}
+        balls.forEach((b,i)=>{if(b===cue)return;if(mx[i]<2*R)near++;});n++;}
+      return {pf:cuePowF(cueRaw(0)),near:near/n};}""")
+    assert abs(r['pf'] - 0.85) < 1e-9, r            # normal atışlarda %85 kalır
+    assert r['near'] == 0, r                         # açılışta hiç kıpırdamayan (1 çaptan az) top kalmaz
     no_errors(g)

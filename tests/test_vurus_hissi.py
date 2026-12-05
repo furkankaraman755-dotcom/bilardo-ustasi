@@ -3,7 +3,7 @@ ince ayar tekerleği 0,02°/px, güç çubuğu (sarı→kırmızı, başa dönü
 import math
 from conftest import no_errors
 
-SETUP = r'''()=>{startGame('2p',null,{kind:'2p',game:'8'});turn=0;ballInHand=false;moving=false;over=false;cueElev=0;return 1;}'''
+SETUP = r'''()=>{startGame('2p',null,{kind:'2p',game:'8'});turn=0;ballInHand=false;moving=false;over=false;cueElev=0;shots=1;return 1;}'''
 
 
 def test_ayni_vurus_birebir_ayni(game):

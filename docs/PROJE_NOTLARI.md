@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-109** · Sıradaki: **Furkan surum-109'u telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
+Son güncelleme: 6 Aralık 2026, 01:40 · Son sürüm: **surum-110** (Furkan "derle" dedi) · Sıradaki: **Furkan surum-110'u telefonda dener** (109 kontrol listesi + 110 yenilikleri) → bkz. **Bölüm 0** ve **Bölüm 7**
 
 **İçindekiler**
 0. **Tek bakışta: neredeyiz** (yeni sohbette önce burası)
@@ -17,7 +17,7 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-109** · Sıradak
 
 ---
 
-## BÖLÜM 0 — Tek bakışta: neredeyiz (6 Aralık 2026, surum-109)
+## BÖLÜM 0 — Tek bakışta: neredeyiz (6 Aralık 2026, surum-110)
 
 **Oyun şu an ne durumda?** Telefonda çalışan, çevrim dışı (sunucusuz) bir bilardo oyunu. 8 Top, 9 Top, 10 Top, Turnuva, Antrenman (Serbest + Oluşturucu Modu) oynanıyor; rakip yapay zekâ. Giriş ekranları (14 dil), ülke seçimi, mağaza, masalar, ıstakalar, lig, günlük ödüller var. Online, hesap sunucusu, gerçek ödeme ve reklam **henüz yok** (Hetzner kurulunca).
 
@@ -35,6 +35,7 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-109** · Sıradak
 | 105 | Beyaz sapma çizgisi falsoya göre (motorla ön-simülasyon) — **108'de Furkan'ın kararıyla kısa düz çizgiye döndü** · L = **2…4 çap** · **Ayarlar → Hesap → Çıkış Yap** |
 | 106→107 | **Vuruş hissi:** ince ayar tekerleği 0,02°/px · güç çubuğu sarı→kırmızı, başa dönünce "Vuruş iptal edildi" · test sürümünde **debug** (Ayarlar → Hakkında): %25/%50/%100 mesafe + son vuruş · 106 APK'sız ([görünüş] unutuldu), 107 aynısı |
 | 108 | Referans video ölçüldü: fizik zaten aynı (yavaşlama, durdurma, bant). **Sapma çizgisi** her zaman düz, 90° teğet, 1,5 çap; falso/güç/Nişan değiştirmez |
+| **110** | **Yeni beyaz top** (fildişi, 6 siyah nokta %12, 3B dönüş, hayalet top yarı saydam) · **açılış vuruşu en az %92** (Başlangıç %85 kalır) · **10 Top tam WPA** (cep elle, açılış kuralı 1 top/4 bant, itme atışı, 3 faul = kayıp, masadan çıkan top faul, süre dolması faul) · **efsanevi ıstaka kazanma yolları** (sezon Astra+, her 10 turnuva şampiyonluğu, 500 galibiyet başarımı, mağazada 5B 🪙) · 109 denetçisinin 4 bulgusu (Oluşturucu geri yükle, test sağlamlığı, clusterSolve tamponu) |
 | 109 | İki video kıyası (referans video ↔ Blackball): **açılışta üçgen tamamen dağılır** (küme çözücü, sadece açılış atışında), **cebe giriş** (içeride 1–2 sekme, kenarın altına kayma, kararma yok), **çizgili topta numara dairesi %45**, **ıstaka vuruştan hemen sonra kaybolur**, **kalın hayalet halka** · başka oyun adları "referans video" oldu |
 
 **Şu an geçerli önemli kurallar (değiştirmeden önce Furkan'a sor):**
@@ -45,8 +46,13 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-109** · Sıradak
 - **Görünüş:** delikler lacivert kalır; hayalet halka kalın beyaz, ince koyu kenar; tasarım siyah-altın tema.
 - **Cep seçimi:** 8 Top "Tüm Toplar Cep Seç" odalarında oyuncu cebe dokunarak seçer, 1 kez değiştirebilir; yapay zekâ kendi seçer; 10 Top'ta otomatik.
 - **İsim kuralı:** kodda, yorumlarda, testlerde, notlarda başka oyunun adı yazılmaz; "referans video" denir.
+- **Beyaz top (110):** tek ortak çizim `drawBall → ballTex` (id 0 dalı, `CB_IVORY`, `CB_INK`, `CB_DOT_R`=0,12, `CB_H` parlama). 6 nokta gövde eksenlerinde, `b.M` ile döner. Hayalet top `aimGhost` aynı doku, `alpha:.45`, kalın halka üstte aynen.
+- **Açılış gücü (110):** `BRK_MIN_F` önce 0,92 idi; MAXV 3,0 olunca %85 açılış zaten tam dağıtıyor → 0,85 (etkisiz, mekanizma duruyor). `shotPowF()` atış ve nişan çizgisi için tek kaynak.
+- **Fizik (110, Furkan 06.12 gece):** tam güç `MAXV` = 3,0 masa boyu/sn (önce 80 çap/sn ≈ 2,47); güç eğrisi aynı · köşe ağzı çene uçları arası 1,75 top çapı (`CJ`=1,75·2R/√2; önce 26 → 1,56), çene arkası cep çemberinde · orta ağız 2,0 çap aynı · bant paralel korunum `CB8.t` 0,90 (önce 0,86; dik `hi/lo/v0` aynı) · çene teması tek kez işleniyor (ölçüldü, test). Masa sürtünmesi, top boyu, orta cep, dik bant aynı.
+- **10 Top (110):** tam WPA (Bölüm 6). Cep her atışta elle; itme atışı düğmesi `#t10Push` sadece açılıştan hemen sonraki atışta.
+- **Efsanevi ıstakalar (110):** şansla (kutu/sandık) çıkmaz. `EFS_SEASON_LG`='Astra', `EFS_TOUR_N`=10, `EFS_WINS_N`=500, `EFS_PRICE`=5B 🪙 (AC = çip). Her yol sıradaki alınmamış efsaneviyi verir (Kızıl Taç → Sakura).
 
-**Sıradaki (tek sıra, ayrıntı Bölüm 7):** 0) Furkan surum-109'u (ve 105–108'i) telefonda dener → 1) surum-109 denetçi incelemesi (yarıda durduruldu) → 2) Furkan'ın kararları (efsanevi ıstakalar nasıl kazanılacak, Başlangıç hızı %85, 10 Top'ta cep elle mi) → 3) Kızıl Taç 1. form görseli → 4) 8 toplu yükleme görseli → 5) eski ödül bağlantıları → 6) 10 Top masa görseli → 7) F-01 falso arayüzü → … → büyük aşamalar (sunucu, online, Play Store).
+**Sıradaki (tek sıra, ayrıntı Bölüm 7):** 0) Furkan surum-109'u (ve 105–108'i) telefonda dener → 0b) ✅ surum-110 derlendi → 1) ✅ 109 denetçisi yapıldı → 2) ✅ kararlar uygulandı (110) → 3) Kızıl Taç 1. form görseli → 4) 8 toplu yükleme görseli → 5) eski ödül bağlantıları → 6) 10 Top masa görseli → 7) F-01 falso arayüzü → … → büyük aşamalar (sunucu, online, Play Store).
 
 ---
 
@@ -209,7 +215,7 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-109** · Sıradak
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **136 test**)
+### Testler (`tests/`, pytest + Playwright, **156 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -628,6 +634,14 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Gelen: 2. formun büyük görseli + 3 sn'lik 640×360 video (1. form sadece videoda).
 - Denetçi: Başlangıç favorideyken sıralama, geri dönüşte parıltı sıçraması, Efsanevi ipucu metni → düzeltildi. `test_v6` Istaka listesi beklentisi güncellendi.
 ---
+### 6 Aralık gece — surum-110 (Furkan 01:40'ta "derle" dedi)
+- **Yeni beyaz top** (Furkan'ın görseli): fildişi/krem, 6 siyah nokta (±x ±y ±z), nokta çapı top çapının %12'si; topun 3B yön matrisiyle döner (yuvarlanma + falso okunur), kenarda elips, arka yüz çizilmez; üst-orta ek parlama, kenarda hafif ek gölge, mevcut yumuşak gölge. Hayalet top aynı doku, yarı saydam (halka aynen). Diğer toplar birebir aynı. Test: `test_beyaz_top.py`.
+- **109 denetçisi** (yeniden): 19/19 test, 4 bulgu → düzeltildi: Oluşturucu'da geri yükle `shots`'ı da geri getirir, "Üçgen diz" açılış sayılır; tekli çarpışma testi gerçekten temasla; cebe giriş testi sahte saatle; `clusterSolve` tamponlu.
+- **Kararlar:** Başlangıç %85 kalır, açılış vuruşu en az %92 (24 açılışta %85: ~yarısında 1 top yerinde; %92: 23/24 tam dağılım). 10 Top tam WPA (Furkan'ın listesi, Bölüm 6). Efsanevi ıstakalar: sezon/turnuva/başarım + 5B 🪙 (AC = çip).
+- **Fizik düzeltmeleri (Furkan, aynı gece):** tam güç 3,0 masa boyu/sn, köşe ağzı 1,75 çap, bant paralel 0,90. Çene: aynı temas iki kez işlenmiyor (836 atışta 0); "titreme" = dar ağızda bir çene burnundan karşı çeneye ikinci gerçek temas — ağız genişleyince köşeye 2+ çene sekmesiyle dönüp çıkan atış %12 → %9. Bant referans testi: eğik çarpmalarda eski video penceresi artık uymaz (paralel değişti), dik katsayı anlık sınanıyor. Kavis/massé/geri testleri referans videonun HIZIYLA (eski MAXV) yapılıyor. Yeni test `test_fizik_110.py`.
+- **110 denetçisi:** ONAY + 4 küçük bulgu düzeltildi (Altın Atış açılış gücü dışında, masadan çıkan top "top sokma" sayılmaz, başarım ekranında "🌸 Efsanevi ıstaka" yazısı, 10 Top'ta süre dolması faul).
+- Testler: yeni `test_beyaz_top.py`, `test_on_top_wpa.py`, `test_efsanevi_kazanma.py`; güncellenen `test_nisan_boy`, `test_referans_kiyas`, `test_olusturucu`, `test_vurus_hissi` (normal atış testleri `shots=1` ile).
+
 ### 5 Aralık gece — surum-109 (referans video ve Blackball videoları kıyaslandı)
 - Furkan iki video gönderdi (referans video açılış + atışlar, Blackball açılış + atışlar), "8 ball'a hangisi uygunsa öyle yap". Kıyas (kare kare + ölçüm): **açılış** referans videoda üçgen tamamen dağılıyor, bizde ortadaki 8–9 top üçgen hâlinde kalıyordu (motor: 12 açılışta 4,9 top yerinde, 0 top giriyor). Sebep: sıralı çift çözüm üçgende Newton beşiği gibi davranıyor. Furkan "küçük boşluk (ortak seed ya da sabit)" önerdi; denendi: sabit boşluk 0,3–2 birim → 5,8–8,5 top yerinde, seed'li kaydırma → 6,3–7,8 (daha kötü). Çözüm `clusterSolve` (eşzamanlı, CL_MIX 0,6) **sadece açılış atışında** → 0,2 top yerinde, ~1 top giriyor, beyaz geri sekiyor; rastgelelik yok, çevrimiçinde iki tarafta aynı. Furkan'ın kararı: delik rengi lacivert kalır. **Cebe giriş** referans videoda top kararmadan içeride seker, kenarın altına kayıp kaybolur (yavaş ~0,5 sn, hızlı ~0,05 sn); bizde yerinde küçülüp kararıyordu → değişti. **Çizgili top** numara dairesi %61 → %45. **Istaka** vuruştan sonra ~0,43 sn → ~0,07 sn. **Hayalet halka** kalın. Delik rengi temada kaldı (laciverde dönük iç gradyan zaten var; referans videoda kırmızı ray rengi). Top dönüşü, yavaşlama, top/masa oranı, güç çubuğu zaten aynıydı.
 ---
@@ -776,9 +790,15 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ---
 
+### 6 Aralık kararları (Furkan, surum-110)
+- **Efsanevi ıstakalar** şansa bağlı sandık/kutudan çıkmaz. Sezon ödülü, turnuva birinciliği, uzun başarım görevleriyle kazanılır; mağazadan **AC (= çip; Furkan: "AC yeni çipimiz, Elmas da var, doları kaldırdık")** ile sabit fiyata alınır. Uygulanan eşikler (Claude'un önerisi, Furkan değiştirebilir): sezonu Astra+ bitir · her 10 turnuva şampiyonluğu · 500 galibiyet · 5B 🪙.
+- **Başlangıç ıstakası** en yüksek hız %85 kalır; açılışta üçgen tamamen dağılmalı → açılış vuruşu en az %92.
+- **10 Top tam WPA:** diziliş (1 önde ayak noktasında, 10 üçüncü sıra ortada, diğerleri rastgele) · açılış geçerli: ≥1 top girer ya da ≥4 top banda; değilse faul → rakip top elde · açılışta 10 girerse geri konur, oyuncu devam · açılışta beyaz girer/masadan çıkarsa faul · **itme atışı** sadece açılıştan hemen sonraki atışta, düğmeyle ilan; en küçük topa/bant zorunluluğu yok, beyaz girerse faul, giren top sayılmaz, 10 geri konur, sonra rakip "Oyna / Pas geç (geri ver)" · normal atış: önce en küçük top, top + cep ilanı (cep elle, dokunarak), temastan sonra top girer ya da banda değer · ilansız/yanlış cep: faul değil, rakip "Oyna / Pas geç" · kural dışı 10 geri konur, diğerleri konmaz · masadan çıkan top faul (10 geri konur) · her faulde rakip top elde · üst üste 3 faul = el kaybı, 2. faulde "Dikkat! 1 faul daha yaparsan eli kaybedersin.", kurala uygun atışta sayaç sıfırlanır · süre dolması faul sayılır (denetçi, WPA) · kazanma: ilan edilen 10 kurala uygun girer (kombinasyon dahil).
+- **Derleme:** Furkan önce "109'u deneyene kadar derleme" dedi, 01:40'ta "derle" dedi → surum-110.
+
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
-**Durum (6 Aralık 2026):** son sürüm **surum-109**. Testler 136/136. Bekleyen "not al" yok.
+**Durum (6 Aralık 2026, 01:40):** son sürüm **surum-110** (yeni beyaz top, 10 Top WPA, efsanevi yolları, fizik: 3,0 masa boyu/sn, köşe 1,75 çap, bant paralel 0,90). Bekleyen "not al" yok.
 
 > Kural: bu liste **tek sıradır**. Furkan başka bir şey isterse o iş öne alınır; "bekle/not al" derse buraya not olarak eklenir, "başla" denmeden yapılmaz.
 
@@ -792,9 +812,9 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Çıkış Yap (105):** Ayarlar → Hesap → Çıkış Yap (iki dokunuş) → giriş ekranı; tekrar girince ilerleme duruyor mu; maç içinde engelli mi?
 - **Eskiden kalanlar:** nişan ilk çizgisi topa/banda kadar mı (102); güç çekince çizgiler kıpırdamıyor mu (100); Başlangıç ıstakasının en sert atışı (%85) zayıf mı (zayıfsa `cuePowF` tabanı 0,85 → ör. 0,92); cep seçimi (Japonya/Almanya odaları, arkadaş da denesin); bayraklar; ekranlar sabit mi; Kızıl Taç dönüşümü ve ucuz telefonda kasma; Oluşturucu paleti (96), Sakura akıcılığı (97).
 
-**1. surum-109 denetçi incelemesi** — denetçi alt ajan surum-109'un ilk hâlini incelerken durduruldu, rapor gelmedi. Furkan isterse yeniden çalıştırılır (küme çözücü, cebe giriş, ıstaka, test sağlamlığı). Bakılacaklar: açılışta beyaz yapışık iki topa değince ilk temas/faul doğru mu, `clusterSolve` performansı (alt adım başına dizi), sink animasyonunun yeni oyunda sıfırlanması.
+**1. ✅ surum-109 denetçi incelemesi (6 Aralık, 4 bulgu 110'da düzeltildi).** Eski not: denetçi alt ajan surum-109'un ilk hâlini incelerken durduruldu, rapor gelmedi. Furkan isterse yeniden çalıştırılır (küme çözücü, cebe giriş, ıstaka, test sağlamlığı). Bakılacaklar: açılışta beyaz yapışık iki topa değince ilk temas/faul doğru mu, `clusterSolve` performansı (alt adım başına dizi), sink animasyonunun yeni oyunda sıfırlanması.
 
-**2. Furkan'ın kararları (cevap gelince uygulanır)**
+**2. Furkan'ın kararları — ✅ ilk üçü surum-110'da uygulandı (efsanevi kazanma yolu, %85 + açılış %92, 10 Top cep elle + tam WPA)**
 - **Efsanevi ıstakalar yayında nasıl kazanılacak?** (Kızıl Taç, Sakura Katana — çiple satış / sandık / turnuva / seviye ödülü). Karar gelince `setBtn`'deki "🔒 Yakında" yerine o yol bağlanır.
 - **Başlangıç ıstakasının hızı %85** uygun mu? (yukarıda 0)
 - **10 Top'ta da cep elle seçilsin mi?** (şimdi otomatik)
@@ -833,7 +853,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 **12. Snooker ve 3 Bant** — ilk sürüm hedefinde **3 Bant** var (8T-08 bant teması önce). Snooker en sona.
 
-**13. 10 Top isteğe bağlı kurallar** — push-out, 3 faul, açılışta 4 top banda (Furkan isterse).
+**13. ✅ 10 Top resmi kurallar** — itme atışı, 3 faul, açılışta 4 top banda: surum-110'da yapıldı.
 
 **14. Giriş tarafında kalanlar** — yükleme yazısı "BLACKBALL ARENA yükleniyor" ("şimdi değil"); gerçek Kullanım Koşulları/Gizlilik metni (Play Store öncesi); sunucu (Hetzner) gelince e-posta doğrulama, şifre sıfırlama, sosyal girişler.
 
@@ -850,10 +870,9 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ### Furkan'dan beklenen cevaplar
 - **surum-105…109 telefon denemesi** (Bölüm 7 → 0 kontrol listesi) · eski: Oluşturucu paleti (96), Sakura akıcılığı (97).
-- surum-109 denetçisi yeniden çalışsın mı? · Falsolu atış videosu (falso ölçümü için, isteğe bağlı).
+- Falsolu atış videosu (falso ölçümü için, isteğe bağlı).
 - **Kızıl Taç 1. formun büyük görseli.**
-- **Efsanevi ıstakalar (Kızıl Taç, Sakura) yayında nasıl kazanılacak?** · Başka animasyonlu/dönüşen ıstaka var mı?
-- **Başlangıç ıstakasının en yüksek hızı %85** uygun mu? · **10 Top'ta cep elle seçilsin mi?**
+- Efsanevi eşikleri uygun mu (Astra, 10 şampiyonluk, 500 galibiyet, 5B 🪙)? · Başka animasyonlu/dönüşen ıstaka var mı?
 - 8 Top için yeni kural isteği (8T-04 vb., arkadaşla) · 8T-05 referans vuruş videoları · 8T-09 gerçek ses kayıtları.
 - Yükleme ekranı için **8 toplu görsel** · Antrenman kart görseli (isteğe bağlı) · pencere animasyonları diğer ekranlara yayılsın mı?
 - **10 Top masa görseli** · F-01 falso arayüzü görseli · Görevler/Başarılar/Günlük Sandık'ın yeri · masalar satılık mı · iki APK yan yana mı · eski mor ekranlar için görsel · Firebase kullanılacak mı · boş ıstaka sekmeleri ne olsun.
@@ -888,7 +907,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ### Her sürümde izlenen yol
 1. `git pull`; istenen iş yapılır (başka ayar bozulmaz).
-2. Testler: değişen kısmın testleri ve tam takım (136 test, ~10 dk) yerelde, sonra CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
+2. Testler: değişen kısmın testleri ve tam takım (156 test, ~13 dk) yerelde, sonra CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
 3. Commit → push → CI → `surum-N` (N = CI çalıştırma sayısı; belge commit'lerinde `[skip ci]`, görünüş değiştiyse `[görünüş]`).
 4. Furkan'a: indirme bağlantısı (test + yayın APK), kısa değişiklik listesi.
 5. `PROJE_NOTLARI.md`, `YOL_HARITASI.md` ve `GOREV_HARITASI.md` güncellenir.

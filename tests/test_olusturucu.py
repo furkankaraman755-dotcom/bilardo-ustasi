@@ -116,3 +116,17 @@ def test_cikis_ve_diger_modlar(game):
     m = g.page.mouse; p = xy(g, 1); m.move(*p); m.down(); m.move(p[0] - 50, p[1] - 30, steps=6); m.up(); g.wait(100)
     assert g.js("balls.find(q=>q.id===1).x") == before
     no_errors(g)
+
+
+def test_geri_yukle_ayni_fizik_ve_diz_acilis(game):
+    """surum-110 denetçi: "Dizilimi geri yükle" atışın açılış olup olmadığını (shots) da geri getirir → aynı atış aynı fizikle;
+    "Üçgen diz" yeni açılış sayılır (küme çözücü + açılış gücü)."""
+    g = game(); gir(g)
+    g.js("BLD.rack(15)")
+    assert g.js("shots") == 0
+    r = g.js("""(()=>{const one=balls.filter(b=>b.id&&!b.pot).reduce((m,b)=>b.x<m.x?b:m);cue.x=TW*0.25;cue.y=TH/2;aim=Math.atan2(one.y-cue.y,one.x-cue.x);power=90;strikeAt=0;
+      shoot();const on=brkOn;for(let f=0;f<6000;f++){if(!stepFrame())break;}moving=false;try{endShot();}catch(_){}
+      const a=balls.map(b=>b.pot?'P':Math.round(b.x*1e3)).join();BLD.restore();const sh=shots;power=90;strikeAt=0;shoot();const on2=brkOn;
+      for(let f=0;f<6000;f++){if(!stepFrame())break;}moving=false;return {on,on2,sh,same:a===balls.map(b=>b.pot?'P':Math.round(b.x*1e3)).join()};})()""")
+    assert r['on'] and r['on2'] and r['sh'] == 0 and r['same'], r
+    no_errors(g)

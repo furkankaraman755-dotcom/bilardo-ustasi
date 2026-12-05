@@ -90,23 +90,30 @@ def test_hassas_mod_boyu_degistirmez_ve_hiz(game):
     sp = {}
     for gg in (0, 5, 10):
         g.js(SET, {'n': 0, 'g': gg, 'dist': 8 * D})
-        sp[gg] = g.js("()=>{aim=0;power=100;shoot();const v=Math.hypot(cue.vx,cue.vy);moving=false;return v/MAXV}")
+        sp[gg] = g.js("()=>{aim=0;power=100;shots=1;shoot();const v=Math.hypot(cue.vx,cue.vy);moving=false;return v/MAXV}")
     assert abs(sp[0] - 0.85) < 1e-9 and abs(sp[5] - 0.925) < 1e-9 and abs(sp[10] - 1.0) < 1e-9, sp
+    # surum-110: AÇILIŞ vuruşu (shots=0) en az BRK_MIN_F (şu an 0,85 = etkisiz); güçlü ıstakalar aynen
+    br = {}
+    BRK = g.js('BRK_MIN_F')
+    for gg in (0, 5, 10):
+        g.js(SET, {'n': 0, 'g': gg, 'dist': 8 * D})
+        br[gg] = g.js("()=>{aim=0;power=100;shots=0;shoot();const v=Math.hypot(cue.vx,cue.vy);moving=false;return v/MAXV}")
+    assert abs(br[0] - max(0.85, BRK)) < 1e-9 and abs(br[5] - max(0.925, BRK)) < 1e-9 and abs(br[10] - 1.0) < 1e-9, br
     no_errors(g)
 
 
 def test_sifir_boy_nokta_yok_ve_10top_cep(game):
-    """denetçi: 90°'ye yakın kesmede hedef çizgisi 0 boy → nokta çizilmez; 10 Top'ta kısa çizgi topa ulaşmasa da otomatik cep seçilir."""
+    """denetçi: 90°'ye yakın kesmede hedef çizgisi 0 boy → tek başına nokta (moveTo+çok kısa lineTo) çizilmez (surum-110: çoklu çizginin içindeki kısa son parça nokta değildir); 10 Top'ta (surum-110) cep artık otomatik seçilmez."""
     g = game(); g.login()
     g.js(SET, {'n': 0, 'g': 0, 'dist': 3 * D})
     r = g.js("""()=>{const t=balls.find(b=>b.id===3),pn=performance.now;performance.now=()=>1000;const a=Math.atan2(t.y+1.999*R-cue.y,t.x-cue.x);aim=aimDraw=a;_aimC=null;
-      const L=[];const o=ctx.moveTo,l=ctx.lineTo;let last=null;ctx.moveTo=function(x,y){last=[x,y];return o.apply(this,arguments)};ctx.lineTo=function(x,y){if(last&&Math.hypot(x-last[0],y-last[1])<.5)L.push('nokta');last=[x,y];return l.apply(this,arguments)};
+      const L=[];const o=ctx.moveTo,l=ctx.lineTo;let last=null;ctx.moveTo=function(x,y){last=[x,y];return o.apply(this,arguments)};ctx.lineTo=function(x,y){if(last&&Math.hypot(x-last[0],y-last[1])<.5)L.push('nokta');last=null;return l.apply(this,arguments)};
       try{drawAim();}finally{ctx.moveTo=o;ctx.lineTo=l;performance.now=pn;}return L.length}""")
     assert r == 0, r
     r = g.js("""()=>{startGame('ai','easy',{kind:'match',room:TEN10_ROOM,game:'10',label:'t'});clearTimeout(aiTimer);turn=0;shots=3;ballInHand=false;moving=false;over=false;
       const t=balls.filter(b=>b.id&&!b.pot).sort((a,b)=>Math.hypot(b.x-cue.x,b.y-cue.y)-Math.hypot(a.x-cue.x,a.y-cue.y))[0];
       callPk=null;callManual=false;aim=aimDraw=Math.atan2(t.y-cue.y,t.x-cue.x);_aimC=null;drawAim();const far=Math.hypot(t.x-cue.x,t.y-cue.y)/(2*R);clearTimeout(aiTimer);return {pk:callPk,far}}""")
-    assert r['far'] > 6 and r['pk'] is not None, r
+    assert r['far'] > 6 and r['pk'] is None, r      # surum-110 (Furkan): 10 Top'ta cep otomatik seçilmez, oyuncu cebe dokunur
     no_errors(g)
 
 

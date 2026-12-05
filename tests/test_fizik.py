@@ -32,7 +32,7 @@ def test_fizik_falso_guc_bant_acilis(game):
     assert r['bank_left'] - r['bank_none'] >= 6 and r['bank_none'] - r['bank_right'] >= 4, r  # yan falso sekme açısını değiştirir
     assert r['low5'][0] - 190 >= 8 and r['low20'][0] > r['low5'][0] + 40, r  # düşük güç: hassas ama hissedilir
     assert r['break']['spread'] >= 10, r['break']      # %100 açılış üçgeni dağıtır
-    assert g.js("[pw2v(50)/pw2v(100)<0.32, Math.abs(v2pw(pw2v(37))-37)<0.01, GEXP, Math.round(MAXV*60/(2*R)), Math.round(ROLL_RES*3600/(2*R)*100)/100, LIN_DAMP]") == [True, True, 2.2, 80, 1.43, 0]  # surum-92: referans video ölçümü
+    assert g.js("[pw2v(50)/pw2v(100)<0.32, Math.abs(v2pw(pw2v(37))-37)<0.01, GEXP, Math.round(MAXV*60/TW*100)/100, Math.round(ROLL_RES*3600/(2*R)*100)/100, LIN_DAMP]") == [True, True, 2.2, 3.0, 1.43, 0]  # surum-110: tam güç 3,0 masa boyu/sn  # surum-92: referans video ölçümü
     no_errors(g)
 
 
@@ -46,7 +46,7 @@ def test_nisan_cizgisi_fizikle_uyumlu(game):
       power=AIM_REF_PW;shoot(); /* surum-100: çizgi sabit %50 güçle */let hit=false,px=0,py=0,s=0,got=null;
       for(let n=0;n<2000&&!got;n++){for(let i=0;i<10;i++){physStep(.1);if(!hit&&firstHit!==null){hit=true;px=cue.x;py=cue.y;}else if(hit){s+=Math.hypot(cue.x-px,cue.y-py);px=cue.x;py=cue.y;if(s>=120){got=[cue.x,cue.y];break;}}}if(!friction())break;}
       got=got||[cue.x,cue.y];res.push(Math.hypot(got[0]-end[0],got[1]-end[1]));}return res;})()""")
-    assert max(r) < 14, r
+    assert max(r) < 15, r   # predictCue surum-105'ten beri çizilmiyor (eski yol); surum-110 hızıyla en çok ~14,3
     no_errors(g)
 
 
@@ -54,7 +54,7 @@ def test_kavis_masse_guclu_geri(game):
     """surum-84: referans videolar — kavis (swerve), massé (U dönüşü), güçlü geri falso; falso+açı+güç birlikte."""
     g = game(); g.login()
     r = g.js(r"""(()=>{const out={};
- const one=(sx,sy,el,pw)=>{startGame('2p');for(const b of balls)if(b.id){b.pot=true;b.x=-999;}cue.x=TW*.2;cue.y=TH*.5;aim=0;spinX=sx;spinY=sy;cueElev=el;power=pw;shoot();
+ const one=(sx,sy,el,pw)=>{startGame('2p');for(const b of balls)if(b.id){b.pot=true;b.x=-999;}cue.x=TW*.2;cue.y=TH*.5;aim=0;spinX=sx;spinY=sy;cueElev=el;power=v2pw(pw2v(pw)*(80*23.5/60)/MAXV);shots=1;shoot(); /* surum-110: referans videoların hızı (eski MAXV) korunur; açılış gücü yok */
    let minx=cue.x,maxx=cue.x,maxy=-1e9,miny=1e9,n=0;for(;n<3000;n++){for(let i=0;i<10;i++)physStep(.1);maxx=Math.max(maxx,cue.x);maxy=Math.max(maxy,cue.y);miny=Math.min(miny,cue.y);if(!friction())break;}
    return {end:[Math.round(cue.x),Math.round(cue.y)],maxx:Math.round(maxx),dy:[Math.round(miny-TH*.5),Math.round(maxy-TH*.5)]};};
  out.normal=one(0,0,0,40);out.swerveR=one(.8,0,25,45);out.swerveL=one(-.8,0,25,45);out.masseR=one(.7,.7,75,45);out.drawStrong=one(0,1,0,60);out.drawElev=one(0,1,30,50);

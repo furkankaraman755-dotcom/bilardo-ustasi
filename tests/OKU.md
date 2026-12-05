@@ -26,5 +26,9 @@
 | `test_vurus_hissi.py` | surum-106: 10 aynı vuruş birebir aynı; kayma→yuvarlanma, sabit yavaşlama, tam durma; doku dönüşü yol/R; tekerlek 0,02°/px; güç çubuğu renk + iptal; debug mesafeleri |
 | `test_referans_kiyas.py` | surum-109: açılış dağılımı (küme çözücü), tekli çarpışma aynı, yapışık toplar, referans videodaki gibi cebe giriş, ıstaka hemen kaybolur, çizgili top rengi |
 | `test_sapma_kisa.py` | surum-108: sapma çizgisi düz, 90° teğet, 1,5 çap; falso/güç/Nişan değiştirmez; tam vuruşta yok; bantta biter; kalkık ıstakada da |
+| `test_beyaz_top.py` | surum-110: yeni beyaz top — fildişi, 6 nokta (%12), 3B dönüşle yuvarlanma/falso, perspektif elips, arka yüz yok, hayalet top yarı saydam |
+| `test_on_top_wpa.py` | surum-110: 10 Top tam WPA — cep elle, açılış kuralı (1 top / 4 bant), itme atışı, 3 faul = kayıp + uyarı, sayaç sıfırlama, masadan çıkan top, süre dolması faul |
+| `test_efsanevi_kazanma.py` | surum-110: efsanevi ıstakalar kutu/sandıktan çıkmaz; sezon, turnuva, başarım, 5B çip ile mağaza (yayın hâli) |
+| `test_fizik_110.py` | surum-110 fizik: köşe ağzı 1,75 çap, orta ağız 2,0, tam güç 3,0 masa boyu/sn, paralel 0,90; çene teması tek kez işlenir |
 
 Yeni bir hata düzeltildiğinde, o hatanın geri gelmesini önleyen bir test buraya eklenir.
