@@ -187,7 +187,8 @@ def test_acilista_yukleme_ekrani_sonra_menu(game):
 
 def test_istakalar_silindi_sadece_baslangic(game):
     """Furkan 3 Aralık: bütün ıstakalar silindi, sadece Başlangıç kaldı (görev/ödül koduna dokunulmadı).
-    surum-97: Efsanevi koleksiyonu eklendi (Sakura Katana; test sürümünde açık)."""
+    surum-97: Efsanevi koleksiyonu eklendi (Sakura Katana; test sürümünde açık). surum-103: Kızıl Taç (Başlangıç'ın hemen altında)."""
     g = game()
-    assert g.js("[ALL_CUES.map(c=>c.id),save.cues,save.cue]") == [['basic', 'lg_sakura'], ['basic', 'lg_sakura'], 'basic']
+    r = g.js("[ALL_CUES.map(c=>c.id),save.cues,save.cue]")
+    assert r[0] == ['basic', 'lg_kizil', 'lg_sakura'] and sorted(r[1]) == ['basic', 'lg_kizil', 'lg_sakura'] and r[2] == 'basic', r
     g.js("show('menu');$('cueBtn')&&0"); no_errors(g)

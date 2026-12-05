@@ -556,13 +556,14 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 - **Not 6 · Ekranlar aşağı-yukarı çekince oynuyor:** ekranlar parmakla aşağı/yukarı çekilince sayfa hareket ediyor (lastik gibi kayma / sayfa kaydırması). İstenen: **bütün ekranlar sabit**; sadece içinde liste olan bölmeler (kart şeritleri, listeler) kendi içinde kaysın. Muhtemel yer: `html/body` ve ekran kapsayıcılarında `overflow:hidden`, `overscroll-behavior:none`, `touch-action`; ekran genişliğini aşan öğe (sağda siyahın sebebi). Test: her ekranda `document.scrollingElement` scrollWidth/Height = pencere, sürükleyince `scrollX/scrollY` 0 kalır.
 
 ## Sıradaki görev — NEREDE KALDIK (04.12.2026, 23:59)
-- **Son sürüm:** surum-102 (beyazın ilk çizgisi sınırsız, halka ucunda; ekranlar sabit). Önceki: surum-101. Testler 111/111.
+- **Son sürüm:** surum-103 (Kızıl Taç — dönüşen efsanevi ıstaka). Önceki: surum-102. Testler 114/114.
 - **Önce:** Furkan surum-96 ve surum-97'yi telefonda dener (Oluşturucu paleti, Sakura animasyonu ve uç hizası).
-- **Sıra (TEK SIRA):** 0) Furkan surum-102'yi telefonda dener (ilk çizgi banda/topa kadar, Masalar ekranı sabit, Başlangıç ıstakasında hız %85) · 1) 7 madde-2: 8 toplu yükleme görseli (Furkan gönderince) · 2) **AŞAMA 8T devamı — sadece arkadaşın/Furkan'ın açık isteğiyle** (8T-01/02 geri alındı; kural değişikliği sormadan yapılmaz) · 3) Sakura'nın yayında kazanılma yolu + yeni Efsanevi ıstakalar (Furkan isterse) · 4) 10 Top masa görseli · 5) F-01 falso arayüzü · 6) ana ekrandan düşenlerin yeri · 7) pencere animasyonları diğer ekranlara · sonra K-00, 1-10/1-04/1-05, büyük aşamalar.
+- **Sıra (TEK SIRA):** 0) Furkan surum-103'ü telefonda dener (Kızıl Taç kart + masa; 1. formun büyük görseli gelirse değiştir) · surum-102 notları: (ilk çizgi banda/topa kadar, Masalar ekranı sabit, Başlangıç ıstakasında hız %85) · 1) 7 madde-2: 8 toplu yükleme görseli (Furkan gönderince) · 2) **AŞAMA 8T devamı — sadece arkadaşın/Furkan'ın açık isteğiyle** (8T-01/02 geri alındı; kural değişikliği sormadan yapılmaz) · 3) Sakura'nın yayında kazanılma yolu + yeni Efsanevi ıstakalar (Furkan isterse) · 4) 10 Top masa görseli · 5) F-01 falso arayüzü · 6) ana ekrandan düşenlerin yeri · 7) pencere animasyonları diğer ekranlara · sonra K-00, 1-10/1-04/1-05, büyük aşamalar.
 - **Furkan'dan beklenen:** telefon denemesi, Sakura'nın kazanılma yolu, 8T kararları (arkadaş), 7 madde için "başla", yükleme ekranı için 8 toplu görsel, 10 Top masa görseli, F-01 görseli. Ayrıntı: PROJE_NOTLARI Bölüm 7.
 - **Sunucu kararı (26.11.2026):** Hetzner. Firebase sonra konuşulacak.
 
 ## Değişiklik günlüğü
+- 05.12.2026 — surum-103: Kızıl Taç (iki form, 60 FPS dönüşüm dalgası, Başlangıç'ın altında).
 - 05.12.2026 — surum-102: beyazın ilk çizgisi sınırsız (ilk topa/banda kadar, halka ucunda, sekme yok); Not 5/6 ekranlar sabit.
 - 05.12.2026 — surum-101: çizgi boyları (L·cosθ, 0,65·L·sinθ, ilk çizgi 3,5–5,5 çap, yansıma yok) ve en yüksek hız (×0,85…1,00) ıstakanın Nişan/Güç değerine bağlı.
 - 05.12.2026 — surum-100: nişan (rehber) çizgileri güçten bağımsız (AIM_REF_PW/calcAimGuide), uzun isimde bayrak taşmaz, yapay zekânın cebi ezilmez / sol üst cebe düşmez.

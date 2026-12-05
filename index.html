@@ -1568,8 +1568,13 @@ ALL_CUES.push(...ULKE_CUES);
 {for(let i=ALL_CUES.length-1;i>=0;i--)if(ALL_CUES[i].id!=='basic')ALL_CUES.splice(i,1);}
 /* surum-97: EFSANEVİ koleksiyonu — Furkan'ın animasyonlu ıstakaları. Görsel: şeffaf WebP (kabza solda, uç tam sağ kenarda, şaft dikey ortada);
    animasyon Canvas ile (sakuraFx, sona eklenen EFS betiği). Kayıt temizliğinden (save.cues süzgeci) önce listeye girmeli → burada. */
-const EFS_CUES=[{id:'lg_sakura',name:'Sakura Katana',cat:'efs',model:'legend',rar:3,st:[10,10,11,10],img:'sakura',sfx:'sakura',tipC:'#ff7ac8',shaft:'#1a0f14',butt:'#120a0e',ring:'#e8b86a',inlay:'#ff9ad0',glow:'#ff6fb5'}];
+/* surum-103: "Kızıl Taç" — şekil ve renk değiştiren efsanevi ıstaka (1. form mor-altın taç → 2. form kara-kızıl taç). İki şeffaf WebP aynı piksel hizasında
+   (2048×256 = 1024×128 oranı, kabza solda, uç tam sağ kenarda, şaft dikey ortada); dönüşüm GIF değil, Canvas maskesiyle (DONUSUM betiği, sonda).
+   Listede Başlangıç'ın hemen altında olsun diye EFS_CUES'in başında. */
+const EFS_CUES=[{id:'lg_kizil',name:'Kızıl Taç',cat:'efs',model:'legend',rar:3,st:[11,10,11,10],img:'kizil1',img2:'kizil2',sfx:'donusum',tipC:'#ff3a2a',shaft:'#141014',butt:'#0b0709',ring:'#d4ad55',inlay:'#ff4a3a',glow:'#ff2a1e'},{id:'lg_sakura',name:'Sakura Katana',cat:'efs',model:'legend',rar:3,st:[10,10,11,10],img:'sakura',sfx:'sakura',tipC:'#ff7ac8',shaft:'#1a0f14',butt:'#120a0e',ring:'#e8b86a',inlay:'#ff9ad0',glow:'#ff6fb5'}];
 CUE_IMG_SRC.sakura='a/f2bf60c62e8a.webp';CUE_IMG_AR.sakura=.125;
+CUE_IMG_SRC.kizil1='a/f465e7439359.webp';CUE_IMG_AR.kizil1=.125;CUE_IMG_SRC.kizil2='a/e9910969384e.webp';CUE_IMG_AR.kizil2=.125;
+for(const k of ['kizil1','kizil2']){const im=new Image();im.src=CUE_IMG_SRC[k];CUE_IMG[k]=im;}
 {const im=new Image();im.src=CUE_IMG_SRC.sakura;CUE_IMG.sakura=im;const g=new Image();g.src='a/54fece512265.webp';CUE_IMG.sakura_glow=g;}
 ALL_CUES.push(...EFS_CUES);
 const LANDM={'Portekiz':'⚽','İtalya':'🏛️','Fransa':'🗼','Hollanda':'🌷','Brezilya':'🌴','Japonya':'🗻','Mısır':'🐫','İspanya':'🏟️','Almanya':'🏰','İngiltere':'💂','Rusya':'⛪','Kore':'🏯','Amerika':'🗽','Dubai':'🏙️','Monako':'🏎️','Las Vegas':'🎰','İstanbul':'🕌'};
@@ -7400,7 +7405,7 @@ try{CQ_GROUPS.push(['efs','Efsanevi','🌸']);}catch(_){}
 {const tb=$('cueTabs'),own=tb&&tb.querySelector('[data-c="own"]');if(tb&&own&&!tb.querySelector('[data-c="efs"]')){const b=document.createElement('button');b.dataset.c='efs';b.innerHTML='Efsanevi<em></em>';tb.insertBefore(b,own);b.onclick=()=>{cueTab='efs';renderCues();};}}
 {const _rc=renderCues;renderCues=function(){own();const r=_rc.apply(this,arguments);
   try{for(const cv of document.querySelectorAll('#cueList canvas.cqStd')){if(cv._cue&&cv._cue.sfx){cv.classList.add('fxCv');const row=cv.closest('.cr');if(row){row.classList.add('sak');const lv=row.querySelector('.cqLv');if(lv)lv.innerHTML='<b>Efsanevi Koleksiyon</b>';if(!save.cues.includes(cv._cue.id)){const b=row.querySelector('.ca button');if(b){b.textContent='🔒 Yakında';b.disabled=true;}}}}}
-    if(cueTab==='efs'){const box=$('cueList');if(box&&!box.querySelector('.cqTip'))box.insertAdjacentHTML('afterbegin','<div class="stats cqTip">Efsanevi ıstakalar: canlı ışık, kıvılcım ve yaprak efektli özel koleksiyon.</div>');}
+    if(cueTab==='efs'){const box=$('cueList');if(box&&!box.querySelector('.cqTip'))box.insertAdjacentHTML('afterbegin','<div class="stats cqTip">Efsanevi ıstakalar: canlı ışık, kıvılcım, yaprak ve dönüşüm efektli özel koleksiyon.</div>');}
     if(!cqFxRaf)cqFxRaf=requestAnimationFrame(cqFxLoop);}catch(_){}
   return r;};}
 /* önizleme penceresinde de canlı */
@@ -7470,6 +7475,76 @@ own();
   window.addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0);},{passive:true});
   {const _s=show;show=function(){const r=_s.apply(this,arguments);try{document.querySelectorAll('.screen').forEach(fix);}catch(_){}return r;};}
   window.EKRAN102={fix};
+})();
+
+/* ===== DONUSUM (surum-103): "Kızıl Taç" dönüşüm efekti — 60 FPS Canvas, GIF yok. Döngü 4,4 sn:
+   0–1,0 sn 1. form net · 1,0–1,5 sn soldan sağa (kabzadan uca) parlak enerji dalgası maskesiyle 2. forma geçiş + uçta kıvılcım patlaması ·
+   1,5–4,0 sn 2. form net (hafif nefes alan kızıl parıltı) · 4,0–4,4 sn yumuşak geçişle 1. forma dönüş. Fizik, nişan, vuruş koduna dokunmaz;
+   sadece drawCue'nun bu ıstaka için çizim dalı. Kart, önizleme ve masa aynı fonksiyonu kullanır (zaman performance.now). ===== */
+(function DONUSUM(){
+  CUE_CY.kizil1=.5;
+  const T_F1=1.0,T_W=.5,T_F2=2.5,T_BK=.4,CYC=T_F1+T_W+T_F2+T_BK;
+  let MK=null,MC=null;
+  const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+  const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+  function phase(t){const p=((t%CYC)+CYC)%CYC;
+    if(p<T_F1)return {k:'f1',p};
+    if(p<T_F1+T_W)return {k:'wipe',p,u:ease((p-T_F1)/T_W)};
+    if(p<T_F1+T_W+T_F2)return {k:'f2',p,q:p-T_F1-T_W};
+    return {k:'back',p,u:(p-T_F1-T_W-T_F2)/T_BK};}
+  /* yerel koordinat: kabza x=-L, uç x=0, şaft y=0 (Sakura ile aynı) */
+  function donusumDraw(c,L,hh,t,i1,i2){
+    const ph=phase(t),A0=c.globalAlpha,img=(im,a)=>{if(a<=0)return;c.globalAlpha=A0*a;c.drawImage(im,-L,-hh/2,L,hh);};
+    const glow2=(K,q)=>{if(K<=0)return;const op=c.globalCompositeOperation; /* 2. form: kızıl parıltı nefesi + uç ışığı */
+      c.globalCompositeOperation='lighter';img(i2,K*(.10+.08*Math.sin(q*3.2)));
+      const r=hh*.3*(.85+.15*Math.sin(t*5.1));c.globalAlpha=A0*.9*K;const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba(255,220,200,.75)');g.addColorStop(.35,'rgba(255,60,40,.4)');g.addColorStop(1,'rgba(255,20,10,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,7);c.fill();
+      c.globalCompositeOperation=op;};
+    c.save();try{
+    if(ph.k==='f1')img(i1,1);
+    else if(ph.k==='f2'){img(i2,1);glow2(1,ph.q);}
+    else if(ph.k==='back'){const k=ph.u*ph.u*(3-2*ph.u);img(i1,Math.min(1,2*k));img(i2,Math.min(1,2*(1-k)));glow2(1-k,T_F2+ph.u*T_BK);} /* gövde hiç saydamlaşmaz: önce 1. form altta belirir, sonra 2. form üstten söner; parıltı da yumuşakça söner */
+    else{ /* enerji dalgası: X'in solu 2. form, sağı 1. form */
+      const X=-L+ph.u*L,bw=Math.max(6,L*.07);
+      c.save();c.beginPath();c.rect(-L-2,-hh,X+L+2,hh*2);c.clip();img(i2,1);c.restore();
+      c.save();c.beginPath();c.rect(X,-hh,-X+2,hh*2);c.clip();img(i1,1);c.restore();
+      c.globalCompositeOperation='lighter';c.globalAlpha=A0;
+      /* dalga ışığı sadece ıstakanın üstünde (iki formun birleşik şekliyle maskelenir, kutu görünmez) */
+      if(!MK){MK=document.createElement('canvas');MK.width=512;MK.height=64;MC=MK.getContext('2d');}
+      const u=ph.u,bx=u*512,bwm=512*.07;MC.globalCompositeOperation='source-over';MC.clearRect(0,0,512,64);MC.drawImage(i1,0,0,512,64);MC.drawImage(i2,0,0,512,64);
+      MC.globalCompositeOperation='source-in';const g=MC.createLinearGradient(bx-bwm,0,bx+bwm*.6,0);
+      g.addColorStop(0,'rgba(255,40,20,0)');g.addColorStop(.55,'rgba(255,90,40,.75)');g.addColorStop(.85,'rgba(255,240,215,1)');g.addColorStop(1,'rgba(255,255,255,0)');
+      MC.fillStyle=g;MC.fillRect(0,0,512,64);c.drawImage(MK,-L,-hh/2,L,hh);
+      const cg=c.createRadialGradient(X,0,0,X,0,hh*.3);cg.addColorStop(0,'rgba(255,245,225,.75)');cg.addColorStop(.45,'rgba(255,110,50,.35)');cg.addColorStop(1,'rgba(255,40,20,0)');c.fillStyle=cg;c.beginPath();c.arc(X,0,hh*.3,0,7);c.fill();
+      for(let i=0;i<14;i++){const sd=i*17+Math.floor(t*30),a=(rnd(sd)-.5)*2.8,d=hh*(.08+.42*rnd(sd+5));c.globalAlpha=A0*(.4+.6*rnd(sd+9));
+        c.fillStyle=i%3?'#ffb070':'#fff2d0';c.beginPath();c.arc(X-Math.abs(Math.cos(a))*d*.6,Math.sin(a)*d,Math.max(.5,hh*.03*rnd(sd+2)+hh*.01),0,7);c.fill();}}
+    /* uç kıvılcım patlaması: dalga uca varınca (1,4–2,0 sn) */
+    {const p=((t%CYC)+CYC)%CYC,s0=T_F1+T_W*.85,e=p-s0;if(e>=0&&e<.6){const k=e/.6;c.globalCompositeOperation='lighter';
+      const r=hh*(.25+.55*k);c.globalAlpha=A0*(1-k);const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba(255,245,230,.95)');g.addColorStop(.3,'rgba(255,80,40,.6)');g.addColorStop(1,'rgba(255,20,10,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,7);c.fill();
+      for(let i=0;i<16;i++){const a=(rnd(i*7+3)-.5)*Math.PI*1.4,d=hh*(.1+1.1*k*(.5+.5*rnd(i*5)));c.globalAlpha=A0*(1-k)*(.5+.5*rnd(i));c.fillStyle=i%2?'#ff6a3a':'#ffe2b0';
+        c.beginPath();c.arc(Math.cos(a)*d,Math.sin(a)*d*.8,Math.max(.5,hh*.035*(1-k)),0,7);c.fill();}}}
+    }finally{c.restore();c.globalAlpha=A0;}}
+  window.DONUSUM={phase,draw:donusumDraw,CYC};
+  {const _dc=drawCue;drawCue=function(c,x1,y1,x2,y2,cueD,w){
+    if(cueD&&cueD.sfx==='donusum'){const i1=CUE_IMG[cueD.img],i2=CUE_IMG[cueD.img2];
+      if(i1&&i1.complete&&i1.naturalWidth&&i2&&i2.complete&&i2.naturalWidth){
+        const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1),hh=L*CUE_IMG_AR[cueD.img];
+        c.save();c.translate(x1,y1);c.rotate(a);c.scale(-1,1);try{donusumDraw(c,L,hh,performance.now()/1000,i1,i2);}catch(_){c.drawImage(i1,-L,-hh/2,L,hh);}c.restore();return;}}
+    return _dc.apply(this,arguments);};}
+  /* İstaka listesi: kızıl-altın kart (Sakura'nın pembesi değil) */
+  const st=document.createElement('style');st.textContent=
+   '#cues .cr.kzl:not(.eq){border-color:#ff4a3a!important;box-shadow:0 0 0 1px rgba(255,74,58,.35),0 0 16px rgba(255,40,20,.35)!important;background:linear-gradient(90deg,rgba(52,10,12,.92),rgba(18,6,10,.92))!important}'+
+   '#cues .cr.kzl .cn{color:#ffd9c2!important;text-shadow:0 0 8px rgba(255,70,40,.6)}'+
+   '#cues .cr.kzl .bars i.on{background:linear-gradient(180deg,#ffc070,#ff3a2a)!important;box-shadow:0 0 4px rgba(255,58,42,.7)!important}';
+  document.head.append(st);
+  {const _rc=renderCues;renderCues=function(){const r=_rc.apply(this,arguments);
+    try{for(const cv of document.querySelectorAll('#cueList canvas.cqStd')){if(cv._cue&&cv._cue.sfx==='donusum'){const row=cv.closest('.cr');if(row){row.classList.remove('sak');row.classList.add('kzl');}}}}catch(_){}
+    /* Alınanlar (İstakalarım): Başlangıç en üstte, Kızıl Taç hemen altında (favoriler yine en üstte) */
+    try{if(cueTab==='own'&&!cueQ){const rowOf=id=>{const cv=[...document.querySelectorAll('#cueList canvas.cqStd')].find(v=>v._cue&&v._cue.id===id);return cv&&cv.closest('.cr');};
+      const rb=rowOf('basic'),rk=rowOf('lg_kizil');if(rb&&rk&&rb.parentNode===rk.parentNode){const par=rb.parentNode,rows=[...par.children].filter(e=>e.classList.contains('cr'));
+        const FAV=save.favCues||[],firstNonFav=rows.find(r=>{const cv=r.querySelector('canvas.cqStd');return !(cv&&cv._cue&&FAV.includes(cv._cue.id));});
+        if(!FAV.includes('basic')&&firstNonFav){par.insertBefore(rb,firstNonFav);}
+        if(!FAV.includes('lg_kizil')){if(FAV.includes('basic')){if(firstNonFav&&firstNonFav!==rk)par.insertBefore(rk,firstNonFav);}else rb.after(rk);}}}}catch(_){} /* denetçi: Başlangıç favorideyse Kızıl Taç favori bloğuna girmesin */
+    return r;};}
 })();
 </script>
 </body>

@@ -304,4 +304,5 @@ Kozmetik dondurma burada kalkar.
 - 5 Aralık 2026 · **surum-100**: nişan çizgileri güçten bağımsız (sadece açı + falso), uzun isimde bayrak taşmaz, rakibin seçtiği cep korunur.
 - 5 Aralık 2026 · **surum-101**: çizgi boyları ve en yüksek atış hızı ıstakanın Nişan/Güç (0–10) değerine bağlı (Furkan'ın sabitleri ve örnek görseli).
 - 5 Aralık 2026 · **surum-102**: beyazın ilk çizgisi sınırsız (ilk temasa kadar, halka ucunda), ekranlar sabit (Masalar sağda siyah alan, lastik kayma).
-- **Sıradaki (5 Aralık):** Furkan surum-102'yi dener → 8 toplu yükleme görseli → 8T devamı yalnız açık istekle → Sakura kazanılma yolu → 10 Top masa görseli → F-01.
+- 5 Aralık 2026 · **surum-103**: Kızıl Taç — şekil ve renk değiştiren efsanevi ıstaka (60 FPS dönüşüm, kart + masa).
+- **Sıradaki (5 Aralık):** Furkan surum-103'ü dener (+ 1. formun büyük görseli) → 8 toplu yükleme görseli → 8T devamı yalnız açık istekle → Sakura/Kızıl Taç kazanılma yolu → 10 Top masa görseli → F-01.
