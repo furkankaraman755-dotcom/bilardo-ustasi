@@ -2,7 +2,7 @@
 (1 sn 1. form → 0,5 sn enerji dalgası → ≥2,5 sn 2. form → yumuşak dönüş), Alınanlar'da Başlangıç'ın altında, masada uç beyaz topa hizalı."""
 from conftest import no_errors
 from PIL import Image
-import numpy as np, pathlib
+import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -13,13 +13,13 @@ def test_gorseller_seffaf_ve_ayni_hizada():
     for k in ('kizil1', 'kizil2'):
         i = src.index(f"CUE_IMG_SRC.{k}='"); f = src[i + len(f"CUE_IMG_SRC.{k}='"):].split("'")[0]
         im = Image.open(ROOT / f); assert im.mode == 'RGBA' and im.size == (2048, 256), (f, im.mode, im.size)
-        a = np.asarray(im)[..., 3]
-        assert a[:20, :20].max() < 40 and a[-20:, :20].max() < 40 and a[:12, 1200:1400].max() < 60, f   # köşeler ve kenarlar şeffaf (siyah zemin yok)
-        assert (a == 0).mean() > 0.35, f                                          # zemin gerçekten saydam
-        mid = a[118:139]
-        xs = np.where(mid.max(axis=0) > 200)[0]
-        al.append((xs.min(), xs.max()))
-        assert a[128, 1000] > 200 and a[128, 2040] > 120, f                       # şaft tam ortada, uç sağ kenara kadar
+        a = im.getchannel('A')                                                    # numpy yok (CI): PIL ile
+        mx = lambda box: a.crop(box).getextrema()[1]
+        assert mx((0, 0, 20, 20)) < 40 and mx((0, 236, 20, 256)) < 40 and mx((1200, 0, 1400, 12)) < 60, f   # köşeler ve kenarlar şeffaf (siyah zemin yok)
+        h = a.histogram(); assert h[0] / (2048 * 256) > 0.35, f                    # zemin gerçekten saydam
+        bb = a.crop((0, 118, 2048, 139)).point(lambda v: 255 if v > 200 else 0).getbbox()
+        al.append((bb[0], bb[2] - 1))
+        assert a.getpixel((1000, 128)) > 200 and a.getpixel((2040, 128)) > 120, f   # şaft tam ortada, uç sağ kenara kadar
     (l1, r1), (l2, r2) = al
     assert abs(l1 - l2) <= 12 and r1 >= 2035 and r2 >= 2035, al                  # kabza ve uç iki formda aynı yerde
 

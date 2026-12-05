@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 5 Aralık 2026 · Son sürüm: **surum-103** (Kızıl Taç — şekil ve renk değiştiren efsanevi ıstaka) · Sıradaki: **Furkan surum-103'ü telefonda dener** + 1. formun büyük görseli (gelirse) → 8 toplu yükleme görseli → bkz. Bölüm 7
+Son güncelleme: 5 Aralık 2026 · Son sürüm: **surum-104** (Kızıl Taç — surum-103 CI'da test hatası nedeniyle APK'sız kaldı) · Sıradaki: **Furkan surum-104'ü telefonda dener** + 1. formun büyük görseli (gelirse) → 8 toplu yükleme görseli → bkz. Bölüm 7
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -652,6 +652,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 | `CUE_CY` tanımlanmadan erişim (TDZ) riski | `const` sonradan tanımlıydı | O satır sona eklenen betiğe taşındı |
 | Istaka adı "Sakura" diye kısaldı (denetçi) | `shortenCues` uzun adları kısaltıyor | Efsanevi ıstakalarda tam ad geri yazılır |
 | Yayın testinde "ıstakalar açık" hatası | Efsanevi ıstaka herkese bedava veriliyordu | Bedava yalnız test sürümünde (`TEST_UNLOCK`) |
+| surum-103 CI'da derlenmedi | Yeni test `numpy` kullandı; CI'da sadece pytest/playwright/pillow kurulu | Testlerde numpy yok, PIL kullan → surum-104 |
 | Yeni sohbette yanlış işe başlandı (surum-98) | Defterde iki ayrı "sıra" vardı (başlıkta 7 madde, Bölüm 7'de 8T) | Tek "Sıradaki" satırı; emin değilsem Furkan'a sorarım |
 | İlk geri falso etkisizdi (surum-81 ayarı) | Kayma sürtünmesi (MU_S) gerçek değerde çok güçlüydü, dönüş temastan önce bitiyordu | MU_S 0.16→0.035, SPIN_K 1.7; ölçüm testleri (`test_fizik`) |
 
