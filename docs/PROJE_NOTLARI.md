@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 5 Aralık 2026 (gece) · Son sürüm: **surum-100** (nişan çizgileri güçten bağımsız + uzun isimde bayrak + rakibin cebi) · Sıradaki: **Furkan surum-100'ü telefonda dener** → 8 toplu yükleme görseli (Furkan) → 8T devamı yalnız açık istekle → bkz. Bölüm 7
+Son güncelleme: 5 Aralık 2026 (gece) · Son sürüm: **surum-101** (çizgi boyları ve en yüksek hız ıstakanın Nişan/Güç değerine bağlı) · Sıradaki: **Furkan surum-101'i telefonda dener** → 8 toplu yükleme görseli (Furkan) → bkz. Bölüm 7
 
 **İçindekiler**
 1. Projenin kimliği ve Furkan'ın kuralları
@@ -155,6 +155,7 @@ Son güncelleme: 5 Aralık 2026 (gece) · Son sürüm: **surum-100** (nişan çi
 - **Top-top (surum-90):** `BALL_E` 0.95, kütleler eşit; kayan beyaz tam vuruşta durur (stop), yuvarlanan beyaz doğal olarak biraz takip eder. **Adım:** `stepFrame()` = kare başına `NSUB`=20 eşit alt adım (1/1200 sn) + `friction()`; oyun döngüsü, `simTrace` ve testler bunu kullanır. En hızlı topta alt adım 1,35 birim (R=11,75) → tunneling yok. **Çuha:** `decel` = ROLL_RES + v·LIN_DAMP (yavaşta azalmaz), `STOP_V` 0.05 → sürünme yok. Kayma `MU_S` 0.035 > yuvarlanma 0.0075.
 - **Nişan = motor (surum-89):** top başına adımlar ortak fonksiyon: `slipStep`, `railStep` (cep → bant/çene → cep çekimi → masa dışı), `fricBall`; `physStep`/`friction` bunları çağırır. `simTrace(x,y,st,o)` beyaz topu aynı alt adım sayısı ve aynı fonksiyonlarla yürütür (`_bbaSim`: ses yok, `cush` sarmalayıcısı çağrılmaz). `aimTrace` ana çizgi: gerçek güç (çekilmediyse %50), falso, ıstaka açısı → `strikeState` → `simTrace`; girdiler değişmezse önbellek (`_aimC`). Top gerçekte durursa çizgi nişan yardımı olarak yuvarlanan top gibi sürer (`aid`). Cebe giren yol cepte biter (cep ağzı bant değil). `rayWall` de gerçek bant parçaları + cep çemberleri. `tracePath`/`simPath` eski imzayla `simTrace`'i çağırır. `predictCue` temas anındaki gerçek hızı (`st0`) kullanır. `aimMax`: her ıstakada en az 1 yansıma.
 - **Yansıma sayısı (`aimMax`, surum-89):** Başlangıç ıstakası dahil her ıstakada en az 1 bant yansıması çizilir; üst seviye (MAX) ıstakalarda 2. Yansımadan sonraki çizgi boyu ıstakanın Hedef özelliğine bağlı (`extra`).
+- **Çizgi boyları ve hız (surum-101, Furkan'ın görseli "NİŞAN 0 / NİŞAN 10"):** dosyanın başında (`SENSITIVITY`'nin üstü) `AIM_LEN_MIN 1.2`, `AIM_LEN_MAX 2.4`, `CUE_LINE_MIN 3.5`, `CUE_LINE_MAX 5.5`, `DEFLECT_SCALE 0.65`, `POWER_BONUS_MAX 0.15` (birim top çapı). Istakanın Nişan/Güç (0–10): `cueNisan(c)`/`cueGuc(c)` — tanımda `nisan`/`guc` varsa o, yoksa statü (Hedef Alma / Güç, seviye yükseltmeleri dahil) ×10/SMAX (13 → 10; Başlangıç 0/0, Sakura ≈7,7/7,7). `aimL` = L, `cueLineL` (beyazın kenarından görünen boy; merkezden +R), `deflectL(cosθ)`, `cuePowF` = 0,85+0,15·Güç/10. Hedef top çizgisi `L·cosθ` (bantta biter, en az boy yok); beyaz sapma `0,65·L·sinθ` (yönü falso fiziğiyle); ilk çizgi topa/banda değince durur, **bant yansıması çizilmez** (`aimMax` artık sadece 10 Top otomatik cebi için uzun izde, `_aimC2`). HASSAS sadece açı hassasiyeti. Atış: `sp = pw2v(power)·cuePowF` (eskiden `cueEff.pow`); yapay zekânın gücü çarpana göre telafi edilir, `findShots` en yüksek hızı `MAXV·cuePowF` alır. Sıfır boylu çizgi çizilmez (`lineIf`). Eski `AIM_TGT_MAX/MIN`, `AIM_CUE_LEN` kullanılmıyor.
 - **Nişan güçten bağımsız (surum-100):** rehber çizgileri sabit referans güçle (`AIM_REF_PW`=50, eskiden güç çekilmeden gösterilen değer) hesaplanır: `calcAimGuide(angle,{x,y,el})` → `strikeState`. `aimTrace`, `curveGuide`, `predictCue` güç kullanmaz; önbellek anahtarında güç yok. Istakanın geri çekilme görüntüsü `cueBack()` (rehber değil). Atış hızı yine güç çubuğundan; fizik değişmedi. Not: çizgi %50 güçteki gerçek yolla birebir; çok düşük/yüksek güçte gerçek yol çizgiden ayrılabilir (bant sonrası, top duracaksa) — bilinçli (Furkan'ın isteği).
 - **Nişan (surum-91, 8BP tarzı):** `aimGhost` hayalet top (R, ~2 px, %70 beyaz, dolgusuz); ana çizgi `aimTrimEnd` ile hayalet topun kenarında biter. `aimTargetLine`: hedef top merkezinden temas normali yönünde, boy `AIM_TGT_MAX`(8R)×cos(kesme), en az `AIM_TGT_MIN`(1.6R); başka toplara bakmaz (eski `rayLine` bitişik topta boy 0 veriyordu → açılışta ince vuruşta çizgi yoktu), sadece bant/cepte biter. Beyaz sekme `AIM_CUE_LEN`=6R. Kavisli yol (`curveGuide`) da aynı. Beyaz top çevresindeki altın halkalar `globalAlpha .22`. Falso paneli küçük (`spinL` min(th·.4,200), başlık 15 px, sol panel 19vw, arka plan .3).
 - **Nişan çizgisi (`drawAim`):** kalın düz beyaz, kesikli çizgi/halka yok. Düz vuruşta `tracePath` + hedef yönü (`rayLine`) + beyazın sonrası (`predictCue`); ıstaka kalkıkken `curveGuide`/`simPath` (kavisli yol). Devam çizgileri ekranda ~3 cm (`guideLen`), banda/topa değince biter. Güç çekilmeden %50 varsayılır.
@@ -164,7 +165,7 @@ Son güncelleme: 5 Aralık 2026 (gece) · Son sürüm: **surum-100** (nişan çi
 - `window.BBA_DEV=true;/*DEV*/` kaynakta açık. Bağlı olanlar: test parası (5B çip + 10B), `TEST_UNLOCK` (masa kilitleri, bütün ıstaka/masa), menü sayacına 5 dokunuş kısayolu. Hakkında'da ve raporda "TEST MODU" yazar.
 - CI yayın APK'sında `sed` ile `false` yazar ve `grep` ile doğrular.
 
-### Testler (`tests/`, pytest + Playwright, **103 test**)
+### Testler (`tests/`, pytest + Playwright, **108 test**)
 | Dosya | Ne sınar |
 |---|---|
 | `conftest.py` | `Game` yardımcısı: sabit tohum (mulberry32), zaman hızlandırma (≥5000 ms süreler hızlandırılmaz), temiz `bba_err`; `no_errors` hata kaydını da kontrol eder |
@@ -182,6 +183,7 @@ Son güncelleme: 5 Aralık 2026 (gece) · Son sürüm: **surum-100** (nişan çi
 | `test_bayrak7` | 7 madde + ana ekranda bayrak (surum-99): ülke ✕/geri tuşu tahminle devam, dil başlığı + 110 px satır, ÜYE OL + doğrula, bayrak profil/maç/sıralama + profilden değiştirme (30 gün, Ses'ten dönüşte mod korunur) |
 | `test_on_top` | 10 Top: dizilim, sıralı vuruş faulü, seçilen cep → devam, şans eseri girme → devam/pas, 10 ile kazanma + ödül, 10'un geri konması, bant faulü, dokunarak seçim nişanı bozmaz, ana menü kartı |
 | `test_fizik2` | surum-90 fizik: bant 0.78/≤0.95 ve temas R, çene 0.60 doğru yöne, yan falso sadece bantta, top-top 0.95 + stop atış, kayma→yuvarlanma→durma, tunneling yok + banttan dışarı itme, debug kapalı |
+| `test_nisan_boy` | surum-101: sabitler, Nişan/Güç 0–10, L·cosθ, 0,65·L·sinθ, ilk çizgi 3,5–5,5 çap (topa/banda değince durur, sekme yok), HASSAS boyu değiştirmez, hız ×0,85…1,00, sıfır boylu çizgi nokta bırakmaz, 10 Top otomatik cep uzak topta da |
 | `test_nisan_guc` | surum-100: güç 0→100→0 çekilirken nişan çizimi (ana çizgi, hayalet top, hedef çizgisi, beyaz sapma, kavisli yol) koordinat koordinat aynı; açı/falso değiştirir; güç atış hızını belirler; rehber fonksiyonlarında `power` yok |
 | `test_bant` | Bant: 4 bantta geliş = yansıma açısı, temas noktası R; nişan noktaları gerçek yolda (<0,001 birim; çoklu bant, falso, cep ağızları); cep açıklığı bant sayılmaz; ekran ölçüsünden bağımsız |
 | `test_fizik` | Geri çekme/takip/yan falso açısı, düşük güç, açılış dağılımı, güç eğrisi; nişan çizgisinin gerçek yolla uyumu; kavis, massé, güçlü geri |
@@ -556,6 +558,12 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Not 4:** 8 Top "Tüm Toplar Cep Seç" odalarında yapay zekânın seçtiği cep nişan çizimiyle artık ezilmiyor (otomatik seçim 8 Top'ta hiç yok); yapay zekâ cep bulamazsa sol üst cebe (0) değil `aiPk(aim)` ile topun gideceği yöne en uygun cebe. 10 Top değişmedi.
 - Denetçi (nişan): ONAY. Test: 103/103.
 ---
+### 5 Aralık gece — surum-101 (çizgi boyları ve en yüksek hız ıstakanın Nişan/Güç değerine bağlı)
+- Furkan "NİŞAN 0 / NİŞAN 10" örnek görseli + sabitlerle tarif verdi (ayrıntı Bölüm 2 "Çizgi boyları ve hız"). Önceki uzunluk kuralları (bant yansımaları, 8 çaplık hedef çizgisi, 3 çaplık sekme) kaldırıldı.
+- Etkisi: Başlangıç ıstakası (Nişan 0, Güç 0) → hedef çizgisi en çok 1,2 çap, ilk çizgi 3,5 çap, **en yüksek hız %85** (eskiden %100). Uzaktaki topa nişanda hayalet top/hedef çizgisi görünmez (ilk çizgi topa ulaşmaz) — Furkan'ın tarifine göre.
+- Denetçi 3 bulgu: 90°'ye yakın kesmede sıfır boylu çizgi nokta bırakıyordu (`lineIf`), 10 Top'ta kısa çizgi uzak topa değmeyince otomatik cep eski kalıyordu (ayrı uzun iz `_aimC2`), yapay zekâ çok uzun atışı aday sayıyordu (`MAXV·cuePowF`) → düzeltildi. Görünen ilk çizgi beyazın kenarından ölçülür (+R).
+- Testler: `test_nisan_boy` 5; eski boy testleri (`test_nisan8bp`) yeni formüle; fizik/bant karşılaştırma testleri Güç 10 (×1,00) ile. Toplam 108.
+---
 
 ## BÖLÜM 4 — Oyunun içeriği (surum-97 itibarıyla)
 - **Açılış:** her açılışta yükleme ekranı → giriş ekranı (giriş yoksa) ya da ana menü. Giriş ekranında salon arka planı hiç oynamaz; düğmeler/paneller kodla çizilir (surum-94). Kayıttan/misafirden sonra bir kez **ülke seçimi** (telefonun bölgesinden tahmin; `save.country`).
@@ -670,7 +678,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 **✅ Not 1 ve Not 2 surum-99'da yapıldı** (8 Top kuralları surum-97'deki gibi + cebi oyuncu seçer, 1 kez değişir; ana ekranda bayrak).
 
-**Durum (5 Aralık 2026):** son sürüm **surum-100** (nişan güçten bağımsız, uzun isimde bayrak, rakibin cebi). 8 Top kuralları surum-97 ile aynı. Testler 103/103.
+**Durum (5 Aralık 2026):** son sürüm **surum-101** (çizgi boyları + en yüksek hız Nişan/Güç'e bağlı). Testler 108/108.
 
 **Sıra (Furkan'ın 04.12 önceliğine göre: önce 8 Top'un fiziği ve kuralları):**
 
@@ -768,7 +776,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ### Her sürümde izlenen yol
 1. `git pull`; istenen iş yapılır (başka ayar bozulmaz).
-2. Testler: değişen kısmın testleri ve tam takım (103 test, ~9 dk) yerelde, sonra CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
+2. Testler: değişen kısmın testleri ve tam takım (108 test, ~9 dk) yerelde, sonra CI'da; düğmeler gerçek dokunuşla; görünüş değiştiyse tek ekran görüntüsüyle kontrol. Denetçi onayı.
 3. Commit → push → CI → `surum-N` (N = CI çalıştırma sayısı; belge commit'lerinde `[skip ci]`, görünüş değiştiyse `[görünüş]`).
 4. Furkan'a: indirme bağlantısı (test + yayın APK), kısa değişiklik listesi.
 5. `PROJE_NOTLARI.md`, `YOL_HARITASI.md` ve `GOREV_HARITASI.md` güncellenir.

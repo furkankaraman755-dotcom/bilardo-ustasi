@@ -1426,6 +1426,14 @@ addEventListener('error',e=>bbaLog(e));addEventListener('unhandledrejection',e=>
    SMOOTHING      : Ekrandaki istakanın hedef açıya yumuşak yaklaşması (0 = anında, 0.9 = çok yumuşak).
    MIN_AIM_RADIUS : Parmak beyaz topa bu mesafeden (masa birimi) yakınsa açı hesabında bu yarıçap kullanılır → merkezde titreme/ters dönme olmaz.
    ================================================================= */
+/* ===== surum-101: nişan çizgisi boyları ve en yüksek atış hızı ıstakanın Nişan/Güç değerine (0–10) bağlı. Birim: top çapı.
+   Önceki uzunluk kuralları (bant yansımaları, Hedef'e göre uzayan çizgi, 8 çaplık hedef çizgisi) geçersiz. */
+const AIM_LEN_MIN = 1.2;      // hedef topu çizgisi tabanı L (top çapı, Nişan 0)
+const AIM_LEN_MAX = 2.4;      // L (top çapı, Nişan 10; bundan uzun OLAMAZ)
+const CUE_LINE_MIN = 3.5;     // beyaz top ilk çizgisi (top çapı, Nişan 0)
+const CUE_LINE_MAX = 5.5;     // beyaz top ilk çizgisi (top çapı, Nişan 10)
+const DEFLECT_SCALE = 0.65;   // beyaz sapma / falso çizgisi çarpanı
+const POWER_BONUS_MAX = 0.15; // Güç 10 hız aralığı (0.85 -> 1.00)
 const SENSITIVITY=0.28, FAST_GAIN=1.0, SPEED_SLOW=0.12, SPEED_FAST=1.1, SMOOTHING=0, MIN_AIM_RADIUS=60, PREC_GAIN=0.3; // PREC_GAIN: hassas modda masa sürüklemesinin kazancı
 /* ================= VERİLER ================= */
 const CUES=[ // Standart istekalar (altınla alınır). st = [Güç, Hedef Alma, Falso, Süre] (0-10)
@@ -1680,6 +1688,12 @@ const cueById=id=>ALL_CUES.find(c=>c.id===id)||CUES[0];
 const MAXLV=5;
 const cueLv=id=>(save.cl[id]&&save.cl[id].lv)||1;
 function cueSt(c){const st=c.st.slice();if(c.cat!=='std'){const L=cueLv(c.id);for(let i=1;i<L;i++){const k=(i-1)%4;st[k]=Math.min(SMAX,st[k]+1);}}return st;}
+/* surum-101: ıstakanın Nişan ve Güç değeri (0–10). Tanımda nisan/guc varsa o; yoksa mevcut statüden (0–SMAX, seviye yükseltmeleri dahil) 0–10'a çevrilir. */
+function cueNisan(c){if(!c)return 0;const v=c.nisan!=null?+c.nisan:cueSt(c)[1]*10/SMAX;return Math.max(0,Math.min(10,v||0));}
+function cueGuc(c){if(!c)return 0;const v=c.guc!=null?+c.guc:cueSt(c)[0]*10/SMAX;return Math.max(0,Math.min(10,v||0));}
+const cuePowF=c=>0.85+POWER_BONUS_MAX*(cueGuc(c)/10); /* en yüksek hız = MAXV (V_BASE) × bu */
+const aimL=c=>(AIM_LEN_MIN+(AIM_LEN_MAX-AIM_LEN_MIN)*(cueNisan(c)/10))*2*R;      /* masa birimi */
+const cueLineL=c=>(CUE_LINE_MIN+(CUE_LINE_MAX-CUE_LINE_MIN)*(cueNisan(c)/10))*2*R+R; /* görünen çizgi beyazın kenarından başlar → merkezden +R */
 function cueEff(c){const s=cueSt(c);return Object.assign({},c,{pow:1+s[0]*.02,aim:1+s[1]*.14,spinK:.5+s[2]*.077,time:20+s[3]*1.6});}
 const pcNeed=c=>cueLv(c.id)*2;
 const upCost=c=>(c.cat==='zafer'?[5e3,50e3,500e3,5e6][c.tier]:c.cat==='ulke'?Math.round(1e5*(1+c.idx)):[100e3,500e3,2e6][c.rar-1])*cueLv(c.id);
@@ -2434,7 +2448,7 @@ const isAI=p=>mode==='ai'&&p===1;
 const G=()=>gopt.game||'8';
 let tLeft=0,tMax=0,luckyPr=[];
 const you=p=>mode==='ai'&&p===0;
-const cueOf=p=>cueEff(isAI(p)?CUES[0]:cueById(save.cue));
+const cueRaw=p=>isAI(p)?CUES[0]:cueById(save.cue),cueOf=p=>cueEff(cueRaw(p));
 
 /* ---- ses ---- */
 let ac=null;
@@ -2716,7 +2730,7 @@ function shoot(){
   if(callRule()&&shots>0&&callPk==null){if(!isAI(turn)){setMsg('Önce topun gireceği cebi seç: cebe dokun.');return;}callPk=G()==='8'?aiPk(aim):0;}
   const TS=Math.round(115-60*Math.min(1,power/100)); // istaka ileri hızlanır; sert vuruşta daha kısa sürede topa ulaşır
   cueAnim={t0:performance.now(),x:cue.x+RAIL,y:cue.y+RAIL,a:aim,back:R+6+power*.45,C:cueOf(turn),ts:TS,pw:power,off:isAI(turn)?0:spinX*R*.55};strikeAt=performance.now()+TS;
-  const sp=pw2v(power)*cueOf(turn).pow;
+  const sp=pw2v(power)*cuePowF(cueRaw(turn)); /* surum-101: V_BASE × (0.85 + 0.15 × Güç/10) */
   cue.vx=Math.cos(aim)*sp;cue.vy=Math.sin(aim)*sp;
   power=0;pDrag=false;drawPbar();syncPbar(true); // atış anında güç çubuğu sıfırlanır ve kaybolur
   const sk=cueOf(turn).spinK;shotSpin=isAI(turn)?null:{x:spinX*sk,y:spinY*sk,dx:Math.cos(aim),dy:Math.sin(aim),used:0};if(!isAI(turn)&&Math.hypot(spinX,spinY)>.25&&mode==='ai')track('spin',1);
@@ -2947,7 +2961,7 @@ function bankShots(cx,cy,t){
       if(!clearPath(cx,cy,gx,gy,[cue,t])||!clearPath(t.x,t.y,bx,by,[t,cue])||!clearPath(bx,by,p.x,p.y,[t,cue]))continue;
       const d2a=Math.hypot(bx-t.x,by-t.y),d2b=Math.hypot(p.x-bx,p.y-by);
       const vT=neededStart(d2a,neededStart(d2b+20,.6)/keep),v0=neededStart(d1,vT/(cos*.975));
-      if(v0>MAXV)continue;
+      if(v0>MAXV*cuePowF(cueRaw(turn)))continue;
       res.push({aim:Math.atan2(ay,ax),power:Math.min(100,Math.max(10,v2pw(v0*1.06))),score:cos*cos*600/(d1+L*1.6+60),pk:AIMPTS.indexOf(p)});
     }}
   return res;
@@ -2965,7 +2979,7 @@ function findShots(cx,cy,targets){
     if(!clearPath(cx,cy,gx,gy,[cue,t]))continue;
     if(!clearPath(t.x,t.y,p.x,p.y,[t,cue]))continue;
     const vT=neededStart(d2+20,.6),v0=neededStart(d1,vT/(cos*.975));
-    if(v0>MAXV)continue;
+    if(v0>MAXV*cuePowF(cueRaw(turn)))continue;
     res.push({aim:Math.atan2(ay,ax),power:Math.min(100,Math.max(6,v2pw(v0*1.08))),score:cos*cos*1000/(d1+d2*1.6+60),pk:AIMPTS.indexOf(p)});
   }
   return res.sort((a,b)=>b.score-a.score);
@@ -2999,7 +3013,7 @@ function aiTurn(){
     nb=nb||targets[0]||balls.find(b=>!b.pot&&b.id);if(!nb)nb={x:cue.x+100,y:cue.y}; // hedef listesi boşsa çökme yok
     a=Math.atan2(nb.y-cue.y,nb.x-cue.x);pw=45;{let bd=1e9;POCKETS.forEach((q,k)=>{const d=Math.hypot(q.x-nb.x,q.y-nb.y);if(d<bd){bd=d;callPk=k;}});}
   }
-  aim=a+gauss()*D.err;power=Math.min(100,Math.max(8,pw*(1+gauss()*D.pErr)));
+  aim=a+gauss()*D.err;power=Math.min(100,Math.max(8,pw*(1+gauss()*D.pErr)));power=Math.min(100,v2pw(pw2v(power)/cuePowF(cueRaw(turn)))); /* surum-101: ıstaka hız çarpanı telafi — yapay zekânın planladığı hız aynı */
   setMsg(NAMES[1]+' nişan alıyor…');aiShowAim=true;
   aiTimer=setTimeout(()=>{aiBusy=false;if(!over&&isAI(turn))shoot();},D.think);
 }
@@ -3705,17 +3719,17 @@ function simPath(x,y,s,maxLen,skip,stopBall){ /* surum-89: gerçek motorla (simT
    (AIM_REF_PW, eskiden güç çekilmeden gösterilen %50) hesaplanır. Sadece nişan açısı ve falso/vuruş noktası/ıstaka açısı değiştirir.
    Gerçek atışın hızı yine güç çubuğundan gelir (fizik motoru değişmedi). */
 const AIM_REF_PW=50;
-function calcAimGuide(angle,spin){const C=cueOf(turn),sp=spin||{};return strikeState(pw2v(AIM_REF_PW)*(C.pow||1),angle,sp.x||0,sp.y||0,sp.el||0,C.spinK||1);}
+function calcAimGuide(angle,spin){const C=cueOf(turn),sp=spin||{};return strikeState(pw2v(AIM_REF_PW)*cuePowF(cueRaw(turn)),angle,sp.x||0,sp.y||0,sp.el||0,C.spinK||1);}
 const cueBack=()=>R+6+power*.45; /* ıstakanın geri çekilme görüntüsü (rehber çizgi değil) */
 function curveGuide(line,L){
   const st=calcAimGuide(aimDraw,{x:spinX,y:spinY,el:cueElev});
-  const AM=aimMax(cueById(save.cue)),r0=simTrace(cue.x,cue.y,st,{bounces:AM.bounce,extra:AM.extra,maxLen:2400,keep:false}),r={...r0,hit:r0.b||null},pts=r.pts.filter(p=>Math.hypot(p[0]-cue.x,p[1]-cue.y)>R);
+  const r0=simTrace(cue.x,cue.y,st,{bounces:0,extra:0,maxLen:cueLineL(cueById(save.cue)),keep:false}) /* surum-101: ilk çizgi Nişan'a göre, sekme yok */,r={...r0,hit:r0.b||null},pts=r.pts.filter(p=>Math.hypot(p[0]-cue.x,p[1]-cue.y)>R);
   if(pts.length){const dd=Math.hypot(pts[0][0]-cue.x,pts[0][1]-cue.y)||1,lp=[[cue.x+(pts[0][0]-cue.x)/dd*R,cue.y+(pts[0][1]-cue.y)/dd*R],...pts];line(r.hit?aimTrimEnd(lp):lp);}
   if(!r.hit)return;const ob=r.hit,d=Math.hypot(ob.x-r.gx,ob.y-r.gy)||1,nx=(ob.x-r.gx)/d,ny=(ob.y-r.gy)/d;
   if(callRule()&&shots>0&&!callManual&&G()!=='8'){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
   const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='10'||G()==='practice'||G()==='lucky'?(!(G()==='9'||G()==='10')||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
-  {const vl=Math.hypot(r.vx,r.vy)||1;aimGhost(r.gx,r.gy);line(aimTargetLine(ob,nx,ny,r.vx/vl,r.vy/vl));} /* surum-91 */
-  const vn=r.vx*nx+r.vy*ny,q=vn>0?vn*(1+BALL_E)/2:0;line(simPath(r.gx,r.gy,{vx:r.vx-q*nx,vy:r.vy-q*ny,wx:r.wx,wy:r.wy},AIM_CUE_LEN,ob,true).pts);
+  const vl=Math.hypot(r.vx,r.vy)||1,cth=Math.max(0,Math.min(1,(r.vx*nx+r.vy*ny)/vl));aimGhost(r.gx,r.gy);line(aimTargetLine(ob,nx,ny,r.vx/vl,r.vy/vl));
+  const vn=r.vx*nx+r.vy*ny,q=vn>0?vn*(1+BALL_E)/2:0,dl=deflectL(cth);if(dl>.5)line(simPath(r.gx,r.gy,{vx:r.vx-q*nx,vy:r.vy-q*ny,wx:r.wx,wy:r.wy},dl,ob,true).pts);
   if(!ok){ctx.strokeStyle='#ff4040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(r.gx+RAIL-6,r.gy+RAIL-6);ctx.lineTo(r.gx+RAIL+6,r.gy+RAIL+6);ctx.moveTo(r.gx+RAIL+6,r.gy+RAIL-6);ctx.lineTo(r.gx+RAIL-6,r.gy+RAIL+6);ctx.stroke();}}
 
 /* surum-91: 8 Ball Pool tarzı nişan parçaları.
@@ -3731,8 +3745,10 @@ function aimTrimEnd(pts){if(pts.length<2)return pts;const g=pts[pts.length-1];le
   while(i>0&&Math.hypot(pts[i][0]-g[0],pts[i][1]-g[1])<R)i--;const a=pts[i],b=pts[i+1],ax=a[0]-g[0],ay=a[1]-g[1],dx=b[0]-a[0],dy=b[1]-a[1],A=dx*dx+dy*dy;
   if(Math.hypot(ax,ay)<R||A<1e-12)return pts.slice(0,i+1).length>1?pts.slice(0,i+1):pts;
   const B=ax*dx+ay*dy,C=ax*ax+ay*ay-R*R,t=Math.max(0,Math.min(1,(-B-Math.sqrt(Math.max(0,B*B-A*C)))/A));return [...pts.slice(0,i+1),[a[0]+dx*t,a[1]+dy*t]];}
-function aimTargetLine(ob,nx,ny,ldx,ldy){const c=Math.max(0,Math.min(1,ldx*nx+ldy*ny));let len=Math.max(AIM_TGT_MIN,AIM_TGT_MAX*c);
-  const w=rayWall(ob.x,ob.y,nx,ny);if(w.t!=null&&isFinite(w.t))len=Math.min(len,Math.max(AIM_TGT_MIN,w.t));
+/* surum-101: hedef top çizgisi = L·cos(θ), beyaz sapma/falso çizgisi = DEFLECT_SCALE·L·sin(θ); L = Nişan'a göre (AIM_LEN_MIN…MAX top çapı) */
+const deflectL=cth=>DEFLECT_SCALE*aimL(cueById(save.cue))*Math.sqrt(Math.max(0,1-cth*cth));
+function aimTargetLine(ob,nx,ny,ldx,ldy){const c=Math.max(0,Math.min(1,ldx*nx+ldy*ny));let len=aimL(cueById(save.cue))*c;
+  const w=rayWall(ob.x,ob.y,nx,ny);if(w.t!=null&&isFinite(w.t))len=Math.min(len,Math.max(0,w.t));
   return [[ob.x,ob.y],[ob.x+nx*len,ob.y+ny*len]];}
 /* surum-83 nişan yardımcıları: çizgi boyu ekranda ~3 cm; düz çizgi banda ya da başka topa değince biter */
 function guideLen(){try{const k=ctx.canvas.getBoundingClientRect().width/W;if(k>0)return Math.max(70,Math.min(260,189/k));}catch(_){}return 150;}
@@ -3756,18 +3772,18 @@ function predictCue(gx,gy,dx,dy,nx,ny,dist,len,ob,st0){
   return pts;}
 /* surum-89: ana nişan çizgisi gerçek atışın aynısı (surum-100'den beri güç sabit %50 = AIM_REF_PW), falso, ıstaka, ıstaka açısı → strikeState → simTrace.
    Toplar dururken girdiler değişmedikçe sonuç önbellekten gelir (her karede yeniden hesap yok). */
-let _aimC=null;
+let _aimC=null,_aimC2=null;
 function aimTrace(dx,dy,AM){
   const C=cueOf(turn),ai=isAI(turn);
-  let key=[aimDraw,ai?0:spinX,ai?0:spinY,ai?0:cueElev,cue.x,cue.y,AM.bounce,AM.extra,C.spinK||1,C.pow||1].join(','); /* surum-100: güç anahtarda yok */
+  let key=[aimDraw,ai?0:spinX,ai?0:spinY,ai?0:cueElev,cue.x,cue.y,AM.bounce,AM.extra,AM.maxLen||4000,C.spinK||1,cuePowF(cueRaw(turn))].join(','); /* surum-100: güç anahtarda yok */
   for(const b of balls)if(!b.pot&&b!==cue)key+='|'+b.id+':'+b.x.toFixed(2)+','+b.y.toFixed(2);
   if(_aimC&&_aimC.key===key&&(!_aimC.r.b||balls.includes(_aimC.r.b)))return _aimC.r; /* yeni oyunda eski top nesnesi dönmesin */
   const st=calcAimGuide(aimDraw,{x:ai?0:spinX,y:ai?0:spinY,el:ai?0:cueElev});
-  const r=simTrace(cue.x,cue.y,st,{bounces:AM.bounce,extra:AM.extra,maxLen:4000,keep:true});
+  const r=simTrace(cue.x,cue.y,st,{bounces:AM.bounce,extra:AM.extra,maxLen:AM.maxLen||4000,keep:true});
   const out={pts:r.pts,b:r.b||null,gx:r.gx,gy:r.gy,pk:r.pk,bn:r.bn,vx:r.vx,vy:r.vy,st0:r.aid?null:{vx:r.vx,vy:r.vy,wx:r.wx,wy:r.wy}};_aimC={key,r:out};return out;
 }
 function drawAim(){
-  const C=cueOf(turn),dx=Math.cos(aimDraw),dy=Math.sin(aimDraw),cx=cue.x+RAIL,cy=cue.y+RAIL,AM=aimMax(cueById(save.cue));
+  const C=cueOf(turn),dx=Math.cos(aimDraw),dy=Math.sin(aimDraw),cx=cue.x+RAIL,cy=cue.y+RAIL,AM={bounce:0,extra:0,maxLen:cueLineL(cueById(save.cue))}; /* surum-101: ilk çizgi Nişan'a göre, topa/banda değince durur, sekme yok */
   const tp=aimTrace(dx,dy,AM),pr={b:tp.b};
   const gx=tp.gx+RAIL,gy=tp.gy+RAIL,adx=tp.vx!=null&&Math.hypot(tp.vx,tp.vy)>1e-6?tp.vx:dx,ady=tp.vx!=null&&Math.hypot(tp.vx,tp.vy)>1e-6?tp.vy:dy, /* surum-89: temas anındaki gerçek hız yönü */al=Math.hypot(adx,ady)||1,ldx=adx/al,ldy=ady/al;
   if(!isAI(turn)){ // beyaz topun çevresinde neon hedef halkaları + hedef belirteci
@@ -3787,15 +3803,19 @@ function drawAim(){
     const LW=3.2,L=guideLen();
     const line=pts=>{if(pts.length<2)return;ctx.beginPath();ctx.moveTo(pts[0][0]+RAIL,pts[0][1]+RAIL);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0]+RAIL,pts[i][1]+RAIL);
       ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=LW+2;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=LW;ctx.stroke();};
-    if(cueElev>.5){curveGuide(line,L);ctx.restore();cueDraw={x:cx,y:cy,a:aimDraw,back:cueBack(),C};return;} /* surum-84: kalkık ıstaka → kavisli yol motorla hesaplanır */
+    const lineIf=pts=>{let l=0;for(let i=1;i<pts.length;i++)l+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(l>=.5)line(pts);}; /* surum-101: sıfır boylu çizgi nokta bırakmasın */
+    if(cueElev>.5){curveGuide(lineIf,L);ctx.restore();cueDraw={x:cx,y:cy,a:aimDraw,back:cueBack(),C};return;} /* surum-84: kalkık ıstaka → kavisli yol motorla hesaplanır */
     line(pr.b?aimTrimEnd([[cue.x+dx*R,cue.y+dy*R],...tp.pts.slice(1)]):[[cue.x+dx*R,cue.y+dy*R],...tp.pts.slice(1)]); // istaka yönü: beyaz topun kenarından hayalet topun kenarına (surum-91)
+    if(!pr.b&&callRule()&&shots>0&&!callManual&&G()!=='8'){ /* surum-101: çizgi kısaldı; otomatik cep (10 Top) için ayrı uzun iz (ayrı önbellek) */
+      const k0=_aimC;_aimC=_aimC2;const AL=aimMax(cueById(save.cue)),tl=aimTrace(dx,dy,{bounce:AL.bounce,extra:AL.extra,maxLen:4000});_aimC2=_aimC;_aimC=k0;
+      if(tl.b){const ob=tl.b,nd=Math.hypot(ob.x-tl.gx,ob.y-tl.gy)||2*R,nx=(ob.x-tl.gx)/nd,ny=(ob.y-tl.gy)/nd;let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}}
     if(pr.b){
       const ob=pr.b,nd=Math.hypot(ob.x-tp.gx,ob.y-tp.gy)||2*R,nx=(ob.x-tp.gx)/nd,ny=(ob.y-tp.gy)/nd;
       if(callRule()&&shots>0&&!callManual&&G()!=='8'){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
       const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='10'||G()==='practice'||G()==='lucky'?(!(G()==='9'||G()==='10')||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
       aimGhost(tp.gx,tp.gy); // surum-91: hayalet top (temas anındaki beyaz top)
-      line(aimTargetLine(ob,nx,ny,ldx,ldy)); // surum-91: hedef topun yönü — merkezden, boy = 4 çap × cos(kesme açısı), her temasta çizilir
-      line(predictCue(tp.gx,tp.gy,ldx,ldy,nx,ny,Math.hypot(tp.gx-cue.x,tp.gy-cue.y),AIM_CUE_LEN,ob,tp.st0)); // beyazın çarpışma sonrası yolu (falsoya göre eğrilir), en çok 3 çap
+      lineIf(aimTargetLine(ob,nx,ny,ldx,ldy)); // surum-91: hedef topun yönü — merkezden, boy = 4 çap × cos(kesme açısı), her temasta çizilir
+      {const dl=deflectL(Math.max(0,Math.min(1,ldx*nx+ldy*ny)));if(dl>.5)line(predictCue(tp.gx,tp.gy,ldx,ldy,nx,ny,Math.hypot(tp.gx-cue.x,tp.gy-cue.y),dl,ob,tp.st0));} /* surum-101: DEFLECT_SCALE·L·sin(θ) */ // beyazın çarpışma sonrası yolu (falsoya göre eğrilir), en çok 3 çap
       if(!ok){ctx.strokeStyle='#ff4040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(tp.gx+RAIL-6,tp.gy+RAIL-6);ctx.lineTo(tp.gx+RAIL+6,tp.gy+RAIL+6);ctx.moveTo(tp.gx+RAIL+6,tp.gy+RAIL-6);ctx.lineTo(tp.gx+RAIL-6,tp.gy+RAIL+6);ctx.stroke();}
     }
     ctx.restore();

@@ -37,7 +37,8 @@ def test_bant_gelis_acisi_yansima_acisina_esit(game):
 
 def test_nisan_cizgisi_gercek_yolla_birebir(game):
     """Çoklu bant, falso, düşük/yüksek güç, cep ağızlarına yakın atışlar: çizginin her noktası beyazın gerçek yolunun üstünde."""
-    g = game(seed=7); g.login(); g.js(PREP)
+    g = game(seed=7); g.login(); g.js(PREP); g.js("cueById(save.cue).guc=10")  # surum-101: karşılaştırma V_BASE hızıyla (Güç 10)
+    #
     r = g.js(r"""(()=>{const out=[];let s=12345;const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};
       const AM={bounce:3,extra:3000};const cases=[];
       for(let i=0;i<40;i++)cases.push({x:60+rnd()*640,y:40+rnd()*300,a:rnd()*6.283,pw:25+rnd()*75,sx:i%3?0:(rnd()*2-1),sy:i%2?0:(rnd()*2-1),keep:i%4===0?[1,5,9]:[]});
@@ -46,7 +47,7 @@ def test_nisan_cizgisi_gercek_yolla_birebir(game):
       for(const c of cases){_tb(c.keep);balls.filter(b=>c.keep.includes(b.id)).forEach((b,k)=>{b.x=120+k*230;b.y=80+k*110;});
         cue.x=c.x;cue.y=c.y;if(balls.some(b=>b!==cue&&!b.pot&&Math.hypot(b.x-cue.x,b.y-cue.y)<3*R))continue;
         aim=aimDraw=c.a;power=c.pw;spinX=c.sx;spinY=c.sy;cueElev=0;_aimC=null;
-        const tp=aimTrace(Math.cos(c.a),Math.sin(c.a),AM),raw=simTrace(cue.x,cue.y,strikeState(pw2v(AIM_REF_PW)*(cueOf(turn).pow||1),c.a,c.sx,c.sy,0,cueOf(turn).spinK||1),{bounces:3,extra:3000,maxLen:4000,keep:true});
+        const tp=aimTrace(Math.cos(c.a),Math.sin(c.a),AM),raw=simTrace(cue.x,cue.y,strikeState(pw2v(AIM_REF_PW)*cuePowF(cueRaw(turn)),c.a,c.sx,c.sy,0,cueOf(turn).spinK||1),{bounces:3,extra:3000,maxLen:4000,keep:true});
         power=AIM_REF_PW;shoot(); /* surum-100: çizgi güçten bağımsız (sabit %50); gerçek yolla %50 atışta birebir */const real=_run(true);
         const lim=raw.aidAt>=0?raw.aidAt:tp.pts.length-(tp.b?1:0);let worst=0;
         for(let i=0;i<lim;i++){let m=1e9;for(const q of real.tr)m=Math.min(m,Math.hypot(q[0]-tp.pts[i][0],q[1]-tp.pts[i][1]));worst=Math.max(worst,m);}

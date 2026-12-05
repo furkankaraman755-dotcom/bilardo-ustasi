@@ -552,13 +552,14 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 - **Not 4 · Rakibin cebi değişiyor:** "Tüm Toplar Cep Seç" odalarında yapay zekâ kendi seçtiği cebi (`aiTurn` → `callPk`, ~2987/2992) seçiyor ama nişan çizimi sırasında otomatik seçim (`callRule()&&shots>0&&!callManual&&(G()!=='8'||isAI(turn))`, iki yer ~3701/~3780) onu nişan yönüne göre eziyor; uygun cep bulunamazsa `shoot` callPk'yı 0'a (sol üst cep) çekiyor. Yapılacak: 8 Top'ta yapay zekânın seçtiği cep korunsun (koşul `G()!=='8'`), yapay zekâ cebini seçemediyse en uygun cep hesaplansın, 0'a düşmesin. 10 Top'a dokunulmaz. Test: yapay zekâ atışında `shotCtx.call` = yapay zekânın seçtiği cep.
 
 ## Sıradaki görev — NEREDE KALDIK (04.12.2026, 23:59)
-- **Son sürüm:** surum-100 (nişan çizgileri güçten bağımsız + Not 3 uzun isimde bayrak + Not 4 rakibin cebi). Önceki: surum-99. Testler 103/103.
+- **Son sürüm:** surum-101 (çizgi boyları ve en yüksek hız ıstakanın Nişan/Güç değerine bağlı; Başlangıç ıstakası en çok %85 hız). Önceki: surum-100. Testler 108/108.
 - **Önce:** Furkan surum-96 ve surum-97'yi telefonda dener (Oluşturucu paleti, Sakura animasyonu ve uç hizası).
-- **Sıra (TEK SIRA):** 0) Furkan surum-100'ü telefonda dener (nişan güç çekerken kıpırdamıyor mu, cep seçimi, bayraklar) · 1) 7 madde-2: 8 toplu yükleme görseli (Furkan gönderince) · 2) **AŞAMA 8T devamı — sadece arkadaşın/Furkan'ın açık isteğiyle** (8T-01/02 geri alındı; kural değişikliği sormadan yapılmaz) · 3) Sakura'nın yayında kazanılma yolu + yeni Efsanevi ıstakalar (Furkan isterse) · 4) 10 Top masa görseli · 5) F-01 falso arayüzü · 6) ana ekrandan düşenlerin yeri · 7) pencere animasyonları diğer ekranlara · sonra K-00, 1-10/1-04/1-05, büyük aşamalar.
+- **Sıra (TEK SIRA):** 0) Furkan surum-101'i telefonda dener (kısa çizgiler, Başlangıç ıstakasında hız %85 — fazla yavaş mı?) · 1) 7 madde-2: 8 toplu yükleme görseli (Furkan gönderince) · 2) **AŞAMA 8T devamı — sadece arkadaşın/Furkan'ın açık isteğiyle** (8T-01/02 geri alındı; kural değişikliği sormadan yapılmaz) · 3) Sakura'nın yayında kazanılma yolu + yeni Efsanevi ıstakalar (Furkan isterse) · 4) 10 Top masa görseli · 5) F-01 falso arayüzü · 6) ana ekrandan düşenlerin yeri · 7) pencere animasyonları diğer ekranlara · sonra K-00, 1-10/1-04/1-05, büyük aşamalar.
 - **Furkan'dan beklenen:** telefon denemesi, Sakura'nın kazanılma yolu, 8T kararları (arkadaş), 7 madde için "başla", yükleme ekranı için 8 toplu görsel, 10 Top masa görseli, F-01 görseli. Ayrıntı: PROJE_NOTLARI Bölüm 7.
 - **Sunucu kararı (26.11.2026):** Hetzner. Firebase sonra konuşulacak.
 
 ## Değişiklik günlüğü
+- 05.12.2026 — surum-101: çizgi boyları (L·cosθ, 0,65·L·sinθ, ilk çizgi 3,5–5,5 çap, yansıma yok) ve en yüksek hız (×0,85…1,00) ıstakanın Nişan/Güç değerine bağlı.
 - 05.12.2026 — surum-100: nişan (rehber) çizgileri güçten bağımsız (AIM_REF_PW/calcAimGuide), uzun isimde bayrak taşmaz, yapay zekânın cebi ezilmez / sol üst cebe düşmez.
 - 05.12.2026 — surum-99: 8 Top kuralları surum-97'ye birebir geri (8T-01/02 iptal), 8 Top'ta cebi oyuncu seçer (1 kez değiştirme), ana ekranda bayrak.
 - 04.12.2026 23:59 — surum-98: bekleyen 7 madde (bayrak profil/maç/sıralama + 30 günde bir değiştirme, 110 px satırlar, DİL SEÇ, ülke ✕, ÜYE OL, doğrula) + 8T-01/02/03. 7 madde-2 görsel bekliyor.

@@ -2,7 +2,7 @@
 from conftest import no_errors
 
 SIM = r"""((cfg)=>{
- startGame('2p');
+ startGame('2p');cueById(save.cue).guc=10; /* surum-101: fizik ölçümü V_BASE ile (Güç 10 → ×1.00) */
  const run=()=>{let n=0;while(n<3000){n++;if(!stepFrame())break;}return n;}; /* surum-90: oyunla aynı sabit adım */
  const out={};
  // 1) açılış %100
