@@ -307,4 +307,4 @@ Kozmetik dondurma burada kalkar.
 - 5 Aralık 2026 · **surum-103**: Kızıl Taç — şekil ve renk değiştiren efsanevi ıstaka (60 FPS dönüşüm, kart + masa).
 - 05.12.2026 — surum-105: beyazın sapma çizgisi falsoya göre (motorla ön-simülasyon), L 2–4 çap; Ayarlar → Hesap → Çıkış Yap.
 - 05.12.2026 — surum-106: vuruş hissi (tekerlek 0,02°/px, güç çubuğu sarı→kırmızı + iptal mesajı, test sürümünde debug mesafeleri); güç eğrisi/ıstaka çarpanı/kalın çizgi Furkan'ın kararıyla aynı kaldı.
-- **Sıradaki (5 Aralık, PROJE_NOTLARI Bölüm 7 tek sıra):** Furkan surum-106'yı dener → Kızıl Taç 1. form büyük görseli → Furkan'ın kararları (efsanevi ıstaka kazanma yolu, Başlangıç hızı, 10 Top cep) → 8 toplu yükleme görseli → ödül bağlantıları → 10 Top masa görseli → F-01 → … → K-00 → Aşama 2 (Hetzner, giriş/bulut kayıt).
+- **Sıradaki (5 Aralık, PROJE_NOTLARI Bölüm 7 tek sıra):** Furkan surum-107'yi dener (106 APK'sız, 107 aynısı) → Kızıl Taç 1. form büyük görseli → Furkan'ın kararları (efsanevi ıstaka kazanma yolu, Başlangıç hızı, 10 Top cep) → 8 toplu yükleme görseli → ödül bağlantıları → 10 Top masa görseli → F-01 → … → K-00 → Aşama 2 (Hetzner, giriş/bulut kayıt).

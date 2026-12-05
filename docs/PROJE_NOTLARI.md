@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-106** · Sıradaki: **Furkan surum-106'yı telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
+Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-107** (= 106, APK'lı) · Sıradaki: **Furkan surum-107'yi telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
 
 **İçindekiler**
 0. **Tek bakışta: neredeyiz** (yeni sohbette önce burası)
@@ -41,7 +41,7 @@ Son güncelleme: 5 Aralık 2026, 17:30 · Son sürüm: **surum-106** · Sıradak
 - Atış hızı: en yüksek hız = MAXV × (0,85 + 0,15 × Güç/10). Istakanın Nişan/Güç değeri = statü × 10/13 (tanımda `nisan`/`guc` varsa o).
 - Cep seçimi: 8 Top "Tüm Toplar Cep Seç" odalarında oyuncu cebe dokunarak seçer, 1 kez değiştirebilir; yapay zekâ kendi seçer; 10 Top'ta otomatik (nişan yönüne göre).
 
-**Sıradaki (tek sıra, ayrıntı Bölüm 7):** 0) Furkan surum-106'yı dener → 1) Kızıl Taç 1. formun büyük görseli → 2) Furkan'ın kararları (efsanevi ıstakalar nasıl kazanılacak, Başlangıç hızı %85 uygun mu, 10 Top'ta cep elle mi) → 3) 8 toplu yükleme görseli → 4) eski ödül bağlantıları → 5) 10 Top masa görseli → 6) F-01 falso arayüzü → … → büyük aşamalar (sunucu, online, gelir, Play Store).
+**Sıradaki (tek sıra, ayrıntı Bölüm 7):** 0) Furkan surum-107'yi dener → 1) Kızıl Taç 1. formun büyük görseli → 2) Furkan'ın kararları (efsanevi ıstakalar nasıl kazanılacak, Başlangıç hızı %85 uygun mu, 10 Top'ta cep elle mi) → 3) 8 toplu yükleme görseli → 4) eski ödül bağlantıları → 5) 10 Top masa görseli → 6) F-01 falso arayüzü → … → büyük aşamalar (sunucu, online, gelir, Play Store).
 
 ---
 
@@ -616,7 +616,8 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Gelen: 2. formun büyük görseli + 3 sn'lik 640×360 video (1. form sadece videoda).
 - Denetçi: Başlangıç favorideyken sıralama, geri dönüşte parıltı sıçraması, Efsanevi ipucu metni → düzeltildi. `test_v6` Istaka listesi beklentisi güncellendi.
 ---
-### 5 Aralık akşam — surum-106 (vuruş hissi görevi)
+### 5 Aralık akşam — surum-106 → 107 (vuruş hissi görevi)
+- surum-106 CI'da APK çıkmadı: Hakkında ekranına debug satırı eklendi, commit mesajında [görünüş] unutuldu → surum-107 (aynı kod).
 - Furkan'ın görevi: top dönüşü/yavaşlama, güç çubuğu, ince ayar tekerleği, falso seçici, nişan çizgisi, ıstaka, test. İnceleme: dönen 3D doku (w/R), kayma→yuvarlanma, sabit yavaşlama, eşikte durma, falso seçici, ıstaka animasyonu, 90° teğetten başlayan sapma çizgisi **zaten vardı**.
 - Furkan'ın kararları (soru kartı): **güç eğrisi 2,2 kalsın** (doğrusal değil), **ıstakanın Güç çarpanı kalsın**, **nişan çizgisi kalın kalsın**.
 - Yapılan: tekerlek 0,02°/px (`FINE_K`), güç dolgusu sarı→kırmızı, çekip başa getirince "Vuruş iptal edildi.", `DBG106` (sadece test sürümü): `shotDist`, Ayarlar → Hakkında tablosu + "Debug (maçta göster)", maçta son vuruş mesafesi. Ölçüm (Başlangıç ıstakası): %25 ≈ 4,1 çap, %50 ≈ 54,8 çap (1,7 masa), %100 ≈ 1036 çap (bantsız).
@@ -710,6 +711,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 | `CUE_CY` tanımlanmadan erişim (TDZ) riski | `const` sonradan tanımlıydı | O satır sona eklenen betiğe taşındı |
 | Istaka adı "Sakura" diye kısaldı (denetçi) | `shortenCues` uzun adları kısaltıyor | Efsanevi ıstakalarda tam ad geri yazılır |
 | Yayın testinde "ıstakalar açık" hatası | Efsanevi ıstaka herkese bedava veriliyordu | Bedava yalnız test sürümünde (`TEST_UNLOCK`) |
+| surum-106 CI'da derlenmedi | Hakkında ekranı değişti (debug satırı), commit'te `[görünüş]` yoktu; yerel görünüş testi geçti (HEAD'e göre karşılaştırma) | Görünen her ekran değişikliğinde `[görünüş]` yaz → surum-107 |
 | surum-103 CI'da derlenmedi | Yeni test `numpy` kullandı; CI'da sadece pytest/playwright/pillow kurulu | Testlerde numpy yok, PIL kullan → surum-104 |
 | Yeni sohbette yanlış işe başlandı (surum-98) | Defterde iki ayrı "sıra" vardı (başlıkta 7 madde, Bölüm 7'de 8T) | Tek "Sıradaki" satırı; emin değilsem Furkan'a sorarım |
 | İlk geri falso etkisizdi (surum-81 ayarı) | Kayma sürtünmesi (MU_S) gerçek değerde çok güçlüydü, dönüş temastan önce bitiyordu | MU_S 0.16→0.035, SPIN_K 1.7; ölçüm testleri (`test_fizik`) |
@@ -753,11 +755,11 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
-**Durum (5 Aralık 2026, 17:30):** son sürüm **surum-106**. Testler 128/128. Bekleyen not yok (Not 1–6 hepsi yapıldı: 1–2 surum-99, 3–4 surum-100, 5–6 surum-102).
+**Durum (5 Aralık 2026, 17:30):** son sürüm **surum-107** (106 CI'da görünüş testinde kaldı, 107 aynısı). Testler 128/128. Bekleyen not yok (Not 1–6 hepsi yapıldı: 1–2 surum-99, 3–4 surum-100, 5–6 surum-102).
 
 > Kural: bu liste **tek sıradır**. Furkan başka bir şey isterse o iş öne alınır; "bekle/not al" derse buraya not olarak eklenir, "başla" denmeden yapılmaz.
 
-**0. Furkan surum-106'yı telefonda dener** — kontrol listesi:
+**0. Furkan surum-107'yi telefonda dener** — kontrol listesi:
 - **surum-106:** Tekerlek artık 0,02°/px (önce 0,043) — çok mu yavaş? Güç çubuğu sarı→kırmızı doluyor mu; çekip başa getirince "Vuruş iptal edildi" çıkıyor mu? Test APK'da Ayarlar → Hakkında → Debug (maçta göster): %25/%50/%100 ve son vuruş mesafesi.
 - **surum-105:** Falso panelinde Normal → Takip → Güçlü geri: beyazın sapma çizgisi değişiyor mu (takip ileri, geri çekme geri, tam vuruşta durdurma ~0)? %50 güçle vurunca top çizgiden gidiyor mu? Çizgi 2–4 çap uygun mu? Ayarlar → Hesap → Çıkış Yap → giriş ekranı, tekrar girince ilerleme duruyor mu?
 - Nişan: ilk çizgi topa/banda kadar gidiyor, halka ucunda oturuyor mu? Güç çekince çizgiler kıpırdamıyor mu? Başlangıç ıstakasında hedef/sapma çizgisi (1,2 çap) fazla kısa mı?
@@ -820,7 +822,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Giriş paketi** (giriş + 12 pencere + yükleme ekranı, 14 görsel) ✅ surum-85 · **G-04** uygulama simgesi ✅ surum-85 · **Açılış yükleme ekranı** ✅ surum-87.
 
 ### Furkan'dan beklenen cevaplar
-- **surum-106 telefon denemesi** (Bölüm 7 → 0 kontrol listesi) · eski: Oluşturucu paleti (96), Sakura akıcılığı (97).
+- **surum-107 telefon denemesi** (Bölüm 7 → 0 kontrol listesi) · eski: Oluşturucu paleti (96), Sakura akıcılığı (97).
 - **Kızıl Taç 1. formun büyük görseli.**
 - **Efsanevi ıstakalar (Kızıl Taç, Sakura) yayında nasıl kazanılacak?** · Başka animasyonlu/dönüşen ıstaka var mı?
 - **Başlangıç ıstakasının en yüksek hızı %85** uygun mu? · **10 Top'ta cep elle seçilsin mi?**
