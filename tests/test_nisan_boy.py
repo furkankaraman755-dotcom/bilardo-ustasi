@@ -37,7 +37,7 @@ def test_hedef_ve_sapma_cizgisi(game):
         for c in r:
             assert abs(c['L'] - (2 + 2 * n / 10) * D) < 1e-9, c
             assert abs(c['len'] - c['L'] * c['c']) < 1e-6, c                 # L·cos(θ)
-            assert c['pl'] <= c['L'] + 0.05, c                              # surum-105: sapma çizgisi motorla, en çok L
+            assert c['pl'] == 0, c                                          # surum-108: motor yolu çizilmez/hesaplanmaz (sapma = düz 1,5 çap, test_sapma_kisa)
     no_errors(g)
 
 

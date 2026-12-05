@@ -1,4 +1,5 @@
-"""surum-105: beyazın çarpma sonrası (sapma) çizgisi falsoya göre — oyunun fizik motoruyla ön-simülasyon (postTrace).
+"""surum-105: beyazın çarpma sonrası yolu falsoya göre — oyunun fizik motoruyla ön-simülasyon (postTrace).
+surum-108'den beri bu yol ÇİZİLMİYOR (sapma çizgisi düz 90° kısa parça, test_sapma_kisa); aimPost() ile motorun doğruluğu burada korunur.
 Takip ileri, geri çekme geri, durdurmada tam vuruşta ~0; bantta kırılır; boy AIM_LEN (2…4 çap); gerçek atış çizgiden gider."""
 from conftest import no_errors
 
@@ -7,7 +8,7 @@ SET = r'''(o)=>{startGame('2p',null,{kind:'2p',game:'8'});const C=cueById(save.c
  for(const b of balls)if(b.id&&b.id!==3){b.pot=true;b.x=-999;b.y=-999;}const t=balls.find(b=>b.id===3);t.x=o.tx;t.y=o.ty;cue.x=o.cx;cue.y=o.cy;
  turn=0;ballInHand=false;moving=false;over=false;spinX=0;spinY=0;cueElev=0;_aimC=null;_cgC=null;
  aim=aimDraw=Math.atan2(t.y+(o.off||0)*R-cue.y,t.x-cue.x);return 1;}'''
-POST = r'''(o)=>{spinX=o.sx||0;spinY=o.sy||0;cueElev=o.el||0;const tp=aimTrace(Math.cos(aimDraw),Math.sin(aimDraw),AIM_FULL);
+POST = r'''(o)=>{spinX=o.sx||0;spinY=o.sy||0;cueElev=o.el||0;const tp=aimPost();
  const p=tp.post||[];let len=0;for(let i=1;i<p.length;i++)len+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
  const t=balls.find(b=>b.id===3),nx=(t.x-tp.gx)/(2*R),ny=(t.y-tp.gy)/(2*R),e=p.length?p[p.length-1]:[tp.gx,tp.gy];
  return {len,n:p.length,e,g:[tp.gx,tp.gy],nx,ny,ax:Math.cos(aimDraw),ay:Math.sin(aimDraw),L:aimL(cueById(save.cue)),cush:tp.post?0:0};}'''
@@ -53,10 +54,10 @@ def test_cizgi_egri_ve_panelde_aninda(game):
     """Takip/geri çekmede çizgi eğri (simülasyon noktaları); falso değişince önbellek anında yenilenir."""
     g = game(); g.login()
     g.js(SET, {'n': 10, 'tx': 420, 'ty': 190, 'cx': 420 - 4 * D, 'cy': 190, 'off': .7})
-    r = g.js(r"""()=>{const out=[];for(const sy of [-1,1]){spinY=sy;const p=aimTrace(Math.cos(aimDraw),Math.sin(aimDraw),AIM_FULL).post;
+    r = g.js(r"""()=>{const out=[];for(const sy of [-1,1]){spinY=sy;const p=aimPost().post;
       const a=p[0],b=p[p.length-1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);let mx=0;
       for(const q of p)mx=Math.max(mx,Math.abs((q[0]-a[0])*dy-(q[1]-a[1])*dx)/l);out.push({n:p.length,mx});}
-      spinY=0;const p0=aimTrace(Math.cos(aimDraw),Math.sin(aimDraw),AIM_FULL).post;spinY=-1;const p1=aimTrace(Math.cos(aimDraw),Math.sin(aimDraw),AIM_FULL).post;
+      spinY=0;const p0=aimPost().post;spinY=-1;const p1=aimPost().post;
       return {out,diff:Math.hypot(p0[p0.length-1][0]-p1[p1.length-1][0],p0[p0.length-1][1]-p1[p1.length-1][1])};}""")
     for c in r['out']:
         assert c['n'] >= 8 and c['mx'] > 1.5, r                       # düz değil, eğri
@@ -69,7 +70,7 @@ def test_gercek_atis_cizgiden_gider(game):
     g = game(); g.login()
     for n, off, sy, sx in ((0, 0, -1, 0), (0, 0, 1, 0), (10, .5, 0, 0), (10, .5, -1, 0), (10, .8, 1, 0), (5, -.4, .6, .5)):
         g.js(SET, {'n': n, 'tx': 420, 'ty': 190, 'cx': 420 - 4 * D, 'cy': 190 + 10, 'off': off})
-        r = g.js(r"""(o)=>{spinX=o.sx;spinY=o.sy;const tp=aimTrace(Math.cos(aimDraw),Math.sin(aimDraw),AIM_FULL),p=tp.post;
+        r = g.js(r"""(o)=>{spinX=o.sx;spinY=o.sy;const tp=aimPost(),p=tp.post;
           aim=aimDraw;power=AIM_REF_PW;shoot();let hit=false,path=[],len=0,px=0,py=0;
           for(let f=0;f<1500;f++){const mv=stepFrame();if(!hit&&firstHit!==null){hit=true;px=cue.x;py=cue.y;}
             else if(hit&&!cue.pot){len+=Math.hypot(cue.x-px,cue.y-py);px=cue.x;py=cue.y;if(len>aimL(cueById(save.cue)))break;path.push([cue.x,cue.y]);}if(!mv)break;}
@@ -84,7 +85,7 @@ def test_bantta_kirilir_ve_kisa_parca(game):
     """Takipli vuruşta beyaz banda giderse çizgi bantta kırılır, kısa bir parça daha çizilir; yan falso o parçanın yönünü değiştirir."""
     g = game(); g.login()
     g.js(SET, {'n': 10, 'tx': 600, 'ty': 40, 'cx': 600 - 3 * D, 'cy': 40 + 2.2 * D, 'off': 0})
-    r = g.js(r"""()=>{const out=[];for(const sx of [-.8,0,.8]){spinX=sx;spinY=-1;const tp=aimTrace(Math.cos(aimDraw),Math.sin(aimDraw),AIM_FULL),p=tp.post;
+    r = g.js(r"""()=>{const out=[];for(const sx of [-.8,0,.8]){spinX=sx;spinY=-1;const tp=aimPost(),p=tp.post;
       let mi=0;for(let i=0;i<p.length;i++)if(p[i][1]<p[mi][1])mi=i;const e=p[p.length-1];
       let after=0;for(let i=mi+1;i<p.length;i++)after+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
       out.push({miny:p[mi][1],after,ex:e[0]-p[mi][0],ey:e[1]-p[mi][1]});}spinX=spinY=0;return out;}""")
@@ -95,9 +96,9 @@ def test_bantta_kirilir_ve_kisa_parca(game):
 
 
 def test_ai_ve_kalkik_istaka(game):
-    """Kalkık ıstakada (kavisli yol) da aynı ön-simülasyon çizilir; hata yok."""
+    """Kalkık ıstakada (kavisli yol) sapma çizgisi de çizilir; hata yok."""
     g = game(); g.login()
     g.js(SET, {'n': 5, 'tx': 420, 'ty': 190, 'cx': 420 - 5 * D, 'cy': 190, 'off': .3})
-    r = g.js(r"""()=>{spinY=-1;spinX=.5;cueElev=30;drawAim();const a=_cgC&&_cgC.r&&_cgC.r.post;cueElev=0;spinX=spinY=0;drawAim();return a?a.length:0;}""")
-    assert r > 2, r
+    r = g.js(r"""()=>{spinY=-1;spinX=.5;cueElev=30;aimStubLast=null;drawAim();const a=aimStubLast;cueElev=0;spinX=spinY=0;drawAim();return a?a.length:-1;}""")
+    assert r == 2, r                                                    # surum-108: kalkık ıstakada da düz kısa sapma çizgisi
     no_errors(g)
