@@ -21,5 +21,7 @@
 | `test_fizik2.py` | surum-90 fizik: bant katsayıları ve temas R, yumuşak çene, yan falso sadece bantta, top-top 0.95 + stop atış, kayma→yuvarlanma→durma, tunneling yok, banttan dışarı itme, debug kapalı |
 | `test_bant.py` | Bant yansıması: 4 bantta geliş açısı = yansıma açısı ve temas noktası; nişan çizgisinin her noktası gerçek motor yolunun üstünde (çoklu bant, falso, cep ağızları); cep açıklığı bant sayılmaz; ekran ölçüsünden bağımsız |
 | `test_on_top.py` | 10 Top: dizilim, sıralı vuruş faulü, seçilen cep, şans eseri girme + devam/pas, 10 ile kazanma ve ödül, 10 geri konma, bant faulü, dokunarak seçim |
+| `test_falso_cizgi.py` | surum-105: beyazın sapma çizgisi falsoya göre motorla (takip/geri çekme/durdurma, eğri, bantta kırılma, sol/sağ falso), gerçek atış çizgiden gider, AIM_LEN 2–4 çap |
+| `test_cikis.py` | surum-105: Ayarlar → Hesap → Çıkış Yap (gerçek dokunuş, iki dokunuşla onay) → giriş; açılışta giriş; tekrar girişte ilerleme korunur |
 
 Yeni bir hata düzeltildiğinde, o hatanın geri gelmesini önleyen bir test buraya eklenir.

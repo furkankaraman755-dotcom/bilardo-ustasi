@@ -1,5 +1,5 @@
 """surum-101: çizgi boyları ve en yüksek atış hızı ıstakanın Nişan/Güç (0–10) değerine bağlı.
-L = AIM_LEN_MIN + (AIM_LEN_MAX-AIM_LEN_MIN)·Nişan/10 (top çapı) · hedef çizgisi = L·cos(θ) · beyaz sapma = DEFLECT_SCALE·L·sin(θ)
+L = AIM_LEN_MIN + (AIM_LEN_MAX-AIM_LEN_MIN)·Nişan/10 (top çapı; surum-105: 2…4) · hedef çizgisi = L·cos(θ) · beyaz sapma = motorun ön-simülasyonu, en çok L (surum-105, test_falso_cizgi)
 · beyaz ilk çizgisi sınırsız (surum-102: ilk topa/banda kadar, halka ucunda, sekme yok) · HASSAS boyu değiştirmez · hız = V_BASE·(0.85+0.15·Güç/10)."""
 from conftest import no_errors
 
@@ -16,10 +16,10 @@ def test_sabitler_ve_formuller(game):
       bas:[cueNisan(cueById('basic')),cueGuc(cueById('basic'))],
       L:[0,5,10].map(n=>{const c={nisan:n,guc:0,st:[0,0,0,0],cat:'std'};return aimL(c)/(2*R);}),
       L13:aimL({st:[13,13,0,0],cat:'std'})/(2*R)})""")
-    assert r['k'] == [1.2, 2.4, 0.65, 0.15, 'undefined', 'undefined'], r   # surum-102: CUE_LINE sınırı kaldırıldı
+    assert r['k'] == [2, 4, 0.65, 0.15, 'undefined', 'undefined'], r   # surum-102: CUE_LINE sınırı kaldırıldı
     assert r['bas'] == [0, 0], r                                           # Başlangıç: Nişan 0, Güç 0
-    assert all(abs(a - b) < 1e-9 for a, b in zip(r['L'], [1.2, 1.8, 2.4])), r
-    assert abs(r['L13'] - 2.4) < 1e-9, r                                   # en yüksek statü = Nişan 10, 2,4 çaptan uzun olmaz
+    assert all(abs(a - b) < 1e-9 for a, b in zip(r['L'], [2, 3, 4])), r
+    assert abs(r['L13'] - 4) < 1e-9, r                                     # en yüksek statü = Nişan 10, 4 çaptan uzun olmaz
     no_errors(g)
 
 
@@ -32,13 +32,12 @@ def test_hedef_ve_sapma_cizgisi(game):
             const tp=aimTrace(Math.cos(a),Math.sin(a),AIM_FULL);if(!tp.b)continue;
             const nd=Math.hypot(t.x-tp.gx,t.y-tp.gy),nx=(t.x-tp.gx)/nd,ny=(t.y-tp.gy)/nd,vl=Math.hypot(tp.vx,tp.vy),c=Math.min(1,(tp.vx*nx+tp.vy*ny)/vl);
             const Lt=aimTargetLine(t,nx,ny,tp.vx/vl,tp.vy/vl),len=Math.hypot(Lt[1][0]-Lt[0][0],Lt[1][1]-Lt[0][1]);
-            out.push({off,len,c,dl:deflectL(c),L:aimL(cueById(save.cue))});}return out;}""")
+            let pl=0;const p=tp.post||[];for(let i=1;i<p.length;i++)pl+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);out.push({off,len,c,pl,L:aimL(cueById(save.cue))});}return out;}""")
         assert len(r) == 4, r
         for c in r:
-            s = (1 - c['c'] ** 2) ** .5
-            assert abs(c['L'] - (1.2 + 1.2 * n / 10) * D) < 1e-9, c
+            assert abs(c['L'] - (2 + 2 * n / 10) * D) < 1e-9, c
             assert abs(c['len'] - c['L'] * c['c']) < 1e-6, c                 # L·cos(θ)
-            assert abs(c['dl'] - 0.65 * c['L'] * s) < 1e-6, c                # 0,65·L·sin(θ)
+            assert c['pl'] <= c['L'] + 0.05, c                              # surum-105: sapma çizgisi motorla, en çok L
     no_errors(g)
 
 

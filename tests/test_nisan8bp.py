@@ -18,7 +18,7 @@ def test_hedef_cizgisi_ince_vurusta_da_cizilir(game):
     for c in r:
         assert c['start'] < 1e-9 and c['dir'] > 0.9999, c        # merkezden, temas normali yönünde
         assert abs(c['len'] - c['want']) < 1e-6, c                # surum-101: L·cos(θ) (L = Nişan'a göre), bantta biter
-        assert c['len'] <= 2.4 * 2 * 11.75 + 1e-6, c               # en çok AIM_LEN_MAX (2,4 çap)
+        assert c['len'] <= 4 * 2 * 11.75 + 1e-6, c                 # en çok AIM_LEN_MAX (surum-105: 4 çap)
     assert any(c['oldLen'] < 1 for c in r)                         # eski hata: bitişik topta boy 0'dı
     no_errors(g)
 
@@ -41,5 +41,5 @@ def test_hedef_boyu_kesme_acisina_bagli_ve_beyaz_sekme_kisa(game):
         assert c['pl'] <= c['dmax'] + 0.5, c                       # beyaz sapma ≤ 0,65·L·sin(θ)
         assert abs(c['endGap'] - 11.75) < 0.05, c                  # ana çizgi hayalet topun kenarında biter
     full = [c for c in r if c['off'] == 0][0]
-    assert full['len'] > 0.99 * 1.2 * 2 * 11.75                     # tam vuruş: L (Başlangıç = Nişan 0 → 1,2 çap)
+    assert full['len'] > 0.99 * 2 * 2 * 11.75                       # tam vuruş: L (Başlangıç = Nişan 0 → 2 çap, surum-105)
     no_errors(g)
