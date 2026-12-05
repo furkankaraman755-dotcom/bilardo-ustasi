@@ -303,4 +303,5 @@ Kozmetik dondurma burada kalkar.
 - 5 Aralık 2026 · **surum-99**: 8 Top kuralları surum-97'ye birebir geri (Furkan), 8 Top'ta cebi oyuncu seçer + 1 kez değiştirme (arkadaşın notu), ana ekranda bayrak.
 - 5 Aralık 2026 · **surum-100**: nişan çizgileri güçten bağımsız (sadece açı + falso), uzun isimde bayrak taşmaz, rakibin seçtiği cep korunur.
 - 5 Aralık 2026 · **surum-101**: çizgi boyları ve en yüksek atış hızı ıstakanın Nişan/Güç (0–10) değerine bağlı (Furkan'ın sabitleri ve örnek görseli).
-- **Sıradaki (5 Aralık):** Furkan surum-101'i dener → 8 toplu yükleme görseli → 8T devamı yalnız açık istekle → Sakura kazanılma yolu → 10 Top masa görseli → F-01.
+- 5 Aralık 2026 · **surum-102**: beyazın ilk çizgisi sınırsız (ilk temasa kadar, halka ucunda), ekranlar sabit (Masalar sağda siyah alan, lastik kayma).
+- **Sıradaki (5 Aralık):** Furkan surum-102'yi dener → 8 toplu yükleme görseli → 8T devamı yalnız açık istekle → Sakura kazanılma yolu → 10 Top masa görseli → F-01.

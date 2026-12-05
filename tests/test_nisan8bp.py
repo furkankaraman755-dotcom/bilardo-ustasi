@@ -26,7 +26,7 @@ def test_hedef_cizgisi_ince_vurusta_da_cizilir(game):
 def test_hedef_boyu_kesme_acisina_bagli_ve_beyaz_sekme_kisa(game):
     g = game(); g.login()
     r = g.js(r"""(()=>{startGame('2p');for(const b of balls)if(b.id&&b.id!==1){b.pot=true;b.x=-999;b.y=-999;}
-      const t=balls.find(b=>b.id===1);t.x=TW*.6;t.y=TH/2;cue.x=TW*.6-3*2*R;cue.y=TH/2; /* surum-101: ilk çizgi kısa, hedef 3 çap */const AM={bounce:0,extra:0,maxLen:cueLineL(cueById(save.cue))},out=[];
+      const t=balls.find(b=>b.id===1);t.x=TW*.6;t.y=TH/2;cue.x=TW*.6-3*2*R;cue.y=TH/2; /* surum-101: ilk çizgi kısa, hedef 3 çap */const AM=AIM_FULL,out=[];
       for(const off of [0,.4,.8,1.2,1.6]){const ty=t.y+off*R,a=Math.atan2(ty-cue.y,t.x-cue.x);aim=aimDraw=a;_aimC=null;
         for(const sy of [0,-1,1]){spinY=sy;spinX=0;_aimC=null;const tp=aimTrace(Math.cos(a),Math.sin(a),AM);if(!tp.b)continue;
           const ob=tp.b,nd=Math.hypot(ob.x-tp.gx,ob.y-tp.gy),nx=(ob.x-tp.gx)/nd,ny=(ob.y-tp.gy)/nd,vl=Math.hypot(tp.vx,tp.vy),ldx=tp.vx/vl,ldy=tp.vy/vl;
