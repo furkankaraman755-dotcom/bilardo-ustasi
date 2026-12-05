@@ -23,5 +23,6 @@
 | `test_on_top.py` | 10 Top: dizilim, sıralı vuruş faulü, seçilen cep, şans eseri girme + devam/pas, 10 ile kazanma ve ödül, 10 geri konma, bant faulü, dokunarak seçim |
 | `test_falso_cizgi.py` | surum-105: beyazın sapma çizgisi falsoya göre motorla (takip/geri çekme/durdurma, eğri, bantta kırılma, sol/sağ falso), gerçek atış çizgiden gider, AIM_LEN 2–4 çap |
 | `test_cikis.py` | surum-105: Ayarlar → Hesap → Çıkış Yap (gerçek dokunuş, iki dokunuşla onay) → giriş; açılışta giriş; tekrar girişte ilerleme korunur |
+| `test_vurus_hissi.py` | surum-106: 10 aynı vuruş birebir aynı; kayma→yuvarlanma, sabit yavaşlama, tam durma; doku dönüşü yol/R; tekerlek 0,02°/px; güç çubuğu renk + iptal; debug mesafeleri |
 
 Yeni bir hata düzeltildiğinde, o hatanın geri gelmesini önleyen bir test buraya eklenir.

@@ -555,14 +555,15 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 - **Not 5 · Masalar ekranı kayınca sağda siyah alan:** Masalar (TURNUVA · Seçili Masa, altta masa kartları "Kara Altın / Gümüş Saray / Lav Alevi · KULLAN") ekranında kartlar sağa kaydırılınca bütün ekran da kayıyor, ekranın sağında siyah boşluk açılıyor (Furkan'ın ekran görüntüsü: görsel ~2/3 genişlikte, sağ 1/3 siyah). İstenen: arka plan, logo, para çubuğu, seçili masa **sabit** kalsın; sadece alttaki kart şeridi kendi içinde kaysın, ekran dışına taşma/siyah alan olmasın.
 - **Not 6 · Ekranlar aşağı-yukarı çekince oynuyor:** ekranlar parmakla aşağı/yukarı çekilince sayfa hareket ediyor (lastik gibi kayma / sayfa kaydırması). İstenen: **bütün ekranlar sabit**; sadece içinde liste olan bölmeler (kart şeritleri, listeler) kendi içinde kaysın. Muhtemel yer: `html/body` ve ekran kapsayıcılarında `overflow:hidden`, `overscroll-behavior:none`, `touch-action`; ekran genişliğini aşan öğe (sağda siyahın sebebi). Test: her ekranda `document.scrollingElement` scrollWidth/Height = pencere, sürükleyince `scrollX/scrollY` 0 kalır.
 
-## Sıradaki görev — NEREDE KALDIK (05.12.2026, 11:30)
-- **Son sürüm:** surum-105 (falsoya göre sapma çizgisi — motorla ön-simülasyon, L 2–4 çap; Ayarlar → Çıkış Yap) ✅. Önceki: surum-104 (Kızıl Taç). Testler 122/122.
+## Sıradaki görev — NEREDE KALDIK (05.12.2026, 17:30)
+- **Son sürüm:** surum-106 (vuruş hissi: tekerlek 0,02°/px, güç çubuğu sarı→kırmızı + iptal, test sürümünde debug mesafeleri) ✅. Önceki: surum-105 (sapma çizgisi + Çıkış Yap). Testler 128/128.
 - **Önce:** Furkan surum-96 ve surum-97'yi telefonda dener (Oluşturucu paleti, Sakura animasyonu ve uç hizası).
-- **Sıra (TEK SIRA, PROJE_NOTLARI Bölüm 7 ile aynı):** 0) Furkan surum-105'i telefonda dener (kontrol listesi Bölüm 7) · 1) Kızıl Taç 1. formun büyük görseli · 2) Furkan'ın kararları (efsanevi ıstakalar nasıl kazanılacak, Başlangıç hızı %85, 10 Top'ta cep elle mi, 8T-04) · 3) 8 toplu yükleme görseli · 4) eski ödül bağlantıları + boş ıstaka sekmeleri · 5) 10 Top masa görseli · 6) F-01 falso arayüzü · 7) ana ekrandan düşenlerin yeri · 8) pencere animasyonları · 9) 8T devamı yalnız açık istekle · 10) fizik/kod artıkları · 11) 3 Bant, Snooker · sonra K-00, Aşama 1 teknik, büyük aşamalar.
+- **Sıra (TEK SIRA, PROJE_NOTLARI Bölüm 7 ile aynı):** 0) Furkan surum-106'yı telefonda dener (kontrol listesi Bölüm 7) · 1) Kızıl Taç 1. formun büyük görseli · 2) Furkan'ın kararları (efsanevi ıstakalar nasıl kazanılacak, Başlangıç hızı %85, 10 Top'ta cep elle mi, 8T-04) · 3) 8 toplu yükleme görseli · 4) eski ödül bağlantıları + boş ıstaka sekmeleri · 5) 10 Top masa görseli · 6) F-01 falso arayüzü · 7) ana ekrandan düşenlerin yeri · 8) pencere animasyonları · 9) 8T devamı yalnız açık istekle · 10) fizik/kod artıkları · 11) 3 Bant, Snooker · sonra K-00, Aşama 1 teknik, büyük aşamalar.
 - **Furkan'dan beklenen:** telefon denemesi, Sakura'nın kazanılma yolu, 8T kararları (arkadaş), 7 madde için "başla", yükleme ekranı için 8 toplu görsel, 10 Top masa görseli, F-01 görseli. Ayrıntı: PROJE_NOTLARI Bölüm 7.
 - **Sunucu kararı (26.11.2026):** Hetzner. Firebase sonra konuşulacak.
 
 ## Değişiklik günlüğü
+- 05.12.2026 17:30 — surum-106: vuruş hissi görevi ✅ (kararlar: güç eğrisi 2,2, ıstaka çarpanı, kalın çizgi kalır).
 - 05.12.2026 11:30 — surum-105: beyazın sapma çizgisi falsoya göre (postTrace, gerçek atışla <1 birim), AIM_LEN 2/4, Çıkış Yap düğmesi.
 - 05.12.2026 10:40 — Defter düzeni: PROJE_NOTLARI'na Bölüm 0 (tek bakışta), Bölüm 7 tek sıra; bu dosyadaki Sıra onunla eşitlendi.
 - 05.12.2026 — surum-103: Kızıl Taç (iki form, 60 FPS dönüşüm dalgası, Başlangıç'ın altında).

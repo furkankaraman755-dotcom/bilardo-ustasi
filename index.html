@@ -4044,10 +4044,10 @@ function drawPbar(){ // RGB güç çubuğu: içinde istaka çekildikçe aşağı
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
   const p=isAI(turn)?0:power/100,rad=w*.32;
   const lg=c.createLinearGradient(0,0,w,0);lg.addColorStop(0,'#1a0f08');lg.addColorStop(.5,'#3a2414');lg.addColorStop(1,'#1a0f08');c.fillStyle=lg;rrp(c,1,1,w-2,h-2,rad);c.fill();c.strokeStyle='#c9a24e';c.lineWidth=1.6;c.stroke();
-  const g=c.createLinearGradient(0,4,0,h-4);[['#f6e3a8',0],['#e2b23a',.45],['#b07a1a',.75],['#8a2a14',1]].forEach(([col,t])=>g.addColorStop(t,col));
+  const g=c.createLinearGradient(0,4,0,h-4);[['#ffe85a',0],['#ffc21a',.3],['#ff7a12',.62],['#e3241a',.88],['#b0100c',1]].forEach(([col,t])=>g.addColorStop(t,col)); /* surum-106: sarıdan kırmızıya dolar */
   c.save();rrp(c,4,4,w-8,h-8,rad-3);c.clip();
   c.globalAlpha=.1;c.fillStyle=g;c.fillRect(0,0,w,h);
-  c.globalAlpha=.75;c.fillRect(0,4,w,(h-8)*p);c.globalAlpha=1;
+  c.globalAlpha=.85;c.fillRect(0,4,w,(h-8)*p);c.globalAlpha=1;
   // istaka: güç arttıkça geri çekilir (aşağı kayar)
   const off=8+p*(h*.55);drawCue(c,w/2,off,w/2,off+h*1.3,cueById(save.cue),Math.max(5,w*.26));
   c.restore();
@@ -4057,13 +4057,14 @@ function drawPbar(){ // RGB güç çubuğu: içinde istaka çekildikçe aşağı
   if(p>0){const y=4+(h-8)*p;c.save();c.shadowBlur=0;c.fillStyle='#f6e3a8';rrp(c,2,y-2,w-4,4,2);c.fill();c.restore();}
   $('pv').textContent=Math.round(p*100)+'%';
 }
-pb.addEventListener('pointerdown',e=>{if(!humanTurn())return;ensureAudio();pb.setPointerCapture(e.pointerId);pDrag=true;pStart=e.clientY;power=0;drawPbar();});
-pb.addEventListener('pointermove',e=>{if(!pDrag)return;const h=pb.getBoundingClientRect().height,old=power;power=Math.max(0,Math.min(100,(e.clientY-pStart)/(h*.8)*100));if(Math.floor(old/25)!==Math.floor(power/25)){try{navigator.vibrate&&navigator.vibrate(power>=99?18:7);}catch(_){}}drawPbar();});
-const pEnd=e=>{if(!pDrag)return;pDrag=false;if(power>=3&&humanTurn())shoot();else{power=0;drawPbar();}};
+let pMax=0; /* surum-106: çekilip başa geri getirilirse vuruş iptal (mesaj) */
+pb.addEventListener('pointerdown',e=>{if(!humanTurn())return;ensureAudio();pb.setPointerCapture(e.pointerId);pDrag=true;pStart=e.clientY;power=0;pMax=0;drawPbar();});
+pb.addEventListener('pointermove',e=>{if(!pDrag)return;const h=pb.getBoundingClientRect().height,old=power;power=Math.max(0,Math.min(100,(e.clientY-pStart)/(h*.8)*100));pMax=Math.max(pMax,power);if(Math.floor(old/25)!==Math.floor(power/25)){try{navigator.vibrate&&navigator.vibrate(power>=99?18:7);}catch(_){}}drawPbar();});
+const pEnd=e=>{if(!pDrag)return;pDrag=false;if(power>=3&&humanTurn())shoot();else{if(pMax>=3&&humanTurn())setMsg('Vuruş iptal edildi.');power=0;drawPbar();}};
 pb.addEventListener('pointerup',pEnd);pb.addEventListener('pointercancel',()=>{pDrag=false;power=0;drawPbar();});
 
 /* ---- ince nişan tekerleği: milimetrik yön ayarı (sağ kenar) ---- */
-const FINE_K=0.00075; // ekran pikseli başına dönüş (radyan) ≈ 0.043°
+const FINE_K=0.02*Math.PI/180; // surum-106: ekran pikseli başına 0,02° (önce 0,043°); hassas modda ×0,35
 let fineOff=0,fDrag=false,fY=0;const fineEl=$('fine');
 function drawFine(){const c=fineEl.getContext('2d'),dpr=window.devicePixelRatio||1,r=fineEl.getBoundingClientRect();if(!r.width)return;
   const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(fineEl.width!==w||fineEl.height!==h){fineEl.width=w;fineEl.height=h;}
@@ -7617,6 +7618,42 @@ if(typeof stRender==='function'){const _r=stRender;stRender=function(){const r=_
 try{if(isOut()){const s=document.querySelector('.screen.show');if(!s||s.id==='menu')show('login');}}catch(e){try{bbaLog(e,'çıkış açılış');}catch(_){}}
 /* tekrar giriş yapıp menüye gelince bayrak silinir */
 {const _s=show;show=function(id){const r=_s.apply(this,arguments);try{if(id==='menu'&&isOut())setOut(false);}catch(_){}return r;};}
+})();
+</script>
+<script>
+/* ===== DBG106 (surum-106, sadece test sürümü BBA_DEV): vuruş mesafesi debug'ı.
+   shotDist(güç%, ıstaka): beyazın ortadan, falsosuz, bantsız düz vuruşta gittiği yol (top çapı) — motorun aynı fonksiyonlarıyla
+   (strikeState, slipStep, fricBall; alt adım NSUB). Ayarlar → Hakkında'da tablo + "Maçta göster" anahtarı; maçta sol üstte
+   %25/%50/%100 ve son vuruşta beyazın gerçekten gittiği yol. Yayın sürümünde hiçbiri görünmez. */
+(function(){
+const $$=id=>document.getElementById(id),DEV=()=>!!window.BBA_DEV,on=()=>DEV()&&!!(save.set&&save.set.dbg);
+function shotDist(pw,C){C=C||cueById(save.cue);const sp=pw2v(pw)*cuePowF(C),st=strikeState(sp,0,0,0,0,cueEff(C).spinK),
+  b={x:-1e4,y:-1e4, /* denetçi: masadan uzakta başlar, hiçbir cebin çekimine girmez */vx:st.vx,vy:st.vy,wx:st.wx,wy:st.wy,wz:st.wz||0},ns=NSUB;let d=0,fr=0;
+  for(;fr<20000;fr++){for(let i=0;i<ns;i++){const f=1/ns;slipStep(b,f);const mx=b.vx*f,my=b.vy*f;b.x+=mx;b.y+=my;d+=Math.hypot(mx,my);}if(!fricBall(b))break;}
+  return {d:d/(2*R),t:fr/60};}
+window.shotDist=shotDist;
+const f1=v=>v.toFixed(1).replace('.',',');
+let last=null; /* {pw,d} son vuruş */
+const TL=()=>TW/(2*R); /* masa boyu (top çapı) */
+function txt(){const C=cueById(save.cue),r=[25,50,100].map(p=>{const d=shotDist(p,C).d;return `%${p}: <b>${f1(d)}</b> çap (${f1(d/TL())} masa)`;}).join(' · ');
+  return `🐞 Beyaz, ortadan, bantsız: ${r}`+(last?`<br>Son vuruş %${Math.round(last.pw)}: beyaz <b>${f1(last.d/(2*R))}</b> çap gitti (bantlar dahil)`:'');}
+function hud(){let el=$$('dbgDist');if(!on()){if(el)el.remove();return;}
+  if(!el){el=document.createElement('div');el.id='dbgDist';el.style.cssText='position:absolute;left:7%;top:9%;z-index:6;pointer-events:none;background:rgba(0,0,0,.62);border:1px solid #c9a24e;border-radius:8px;padding:3px 8px;font:600 10px system-ui,sans-serif;color:#f6e3a8;line-height:1.35;max-width:86%';const g=document.querySelector('#game .tblwrap');if(!g)return;g.appendChild(el);}
+  el.innerHTML=txt();}
+window.dbgHud=hud;
+/* son vuruş: atış anındaki güç, sonra beyazın kat ettiği yol (kare başına) */
+if(typeof shoot==='function'){const _sh=shoot;shoot=function(){const pw=power,r=_sh.apply(this,arguments);if(on()&&moving&&pw>0){last={pw,d:0,x:cue.x,y:cue.y,go:1};hud();}return r;};}
+if(typeof stepFrame==='function'){const _sf=stepFrame;stepFrame=function(){const r=_sf.apply(this,arguments);
+  if(last&&last.go){if(!cue.pot){last.d+=Math.hypot(cue.x-last.x,cue.y-last.y);last.x=cue.x;last.y=cue.y;}if(!r||cue.pot){last.go=0;hud();}}return r;};}
+{const _s=show;show=function(id){const r=_s.apply(this,arguments);try{if(id==='game')setTimeout(hud,0);}catch(_){}return r;};}
+if(typeof stRender==='function'){const _r=stRender;stRender=function(){const r=_r.apply(this,arguments);
+  try{if(stTab==='hak'&&DEV()){const C=$$('stC');if(C&&!$$('stDbg')){C.insertAdjacentHTML('beforeend',stRow('mHak','Debug (maçta göster)',`<div class="stMid"></div>${stTog('stDbg',dOn())}`)+`<div class="stInfo" id="stDbgT" style="color:#f6e3a8"><span>${txt()}</span></div>`);
+    $$('stDbg').onclick=()=>{stD.dbg=!dOn();const b=$$('stDbg');b.classList.toggle('on',stD.dbg);b.setAttribute('aria-checked',stD.dbg);try{play('click',.35,1.2);}catch(_){}};}}}catch(e){try{bbaLog(e,'debug');}catch(_){}}
+  return r;};}
+/* denetçi: anahtar taslağa (stD) yazar; sadece Kaydet kalıcı yapar, İptal geri alır */
+function dOn(){return stD&&stD.dbg!==undefined?!!stD.dbg:!!(save.set&&save.set.dbg);}
+if(typeof stSave==='function'){const _ss=stSave;stSave=function(){const d=stD?stD.dbg:undefined,r=_ss.apply(this,arguments);
+  try{const dl=$$('dlg');if(d!==undefined&&(!dl||dl.style.display!=='flex')){save.set.dbg=!!d;persist();hud();}}catch(_){}return r;};}
 })();
 </script>
 </body>
