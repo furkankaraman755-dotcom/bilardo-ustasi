@@ -558,11 +558,12 @@ Sıra: Kritik → Önemli → Küçük. Her sürümde 2–3 düzeltme, her sür�
 ## Sıradaki görev — NEREDE KALDIK (04.12.2026, 23:59)
 - **Son sürüm:** surum-104 (Kızıl Taç — dönüşen efsanevi ıstaka; surum-103 testte numpy yüzünden APK çıkmadı). Önceki: surum-102. Testler 114/114.
 - **Önce:** Furkan surum-96 ve surum-97'yi telefonda dener (Oluşturucu paleti, Sakura animasyonu ve uç hizası).
-- **Sıra (TEK SIRA):** 0) Furkan surum-104'ü telefonda dener (Kızıl Taç kart + masa; 1. formun büyük görseli gelirse değiştir) · surum-102 notları: (ilk çizgi banda/topa kadar, Masalar ekranı sabit, Başlangıç ıstakasında hız %85) · 1) 7 madde-2: 8 toplu yükleme görseli (Furkan gönderince) · 2) **AŞAMA 8T devamı — sadece arkadaşın/Furkan'ın açık isteğiyle** (8T-01/02 geri alındı; kural değişikliği sormadan yapılmaz) · 3) Sakura'nın yayında kazanılma yolu + yeni Efsanevi ıstakalar (Furkan isterse) · 4) 10 Top masa görseli · 5) F-01 falso arayüzü · 6) ana ekrandan düşenlerin yeri · 7) pencere animasyonları diğer ekranlara · sonra K-00, 1-10/1-04/1-05, büyük aşamalar.
+- **Sıra (TEK SIRA, PROJE_NOTLARI Bölüm 7 ile aynı):** 0) Furkan surum-104'ü telefonda dener (kontrol listesi Bölüm 7) · 1) Kızıl Taç 1. formun büyük görseli · 2) Furkan'ın kararları (efsanevi ıstakalar nasıl kazanılacak, Başlangıç hızı %85, 10 Top'ta cep elle mi, 8T-04) · 3) 8 toplu yükleme görseli · 4) eski ödül bağlantıları + boş ıstaka sekmeleri · 5) 10 Top masa görseli · 6) F-01 falso arayüzü · 7) ana ekrandan düşenlerin yeri · 8) pencere animasyonları · 9) 8T devamı yalnız açık istekle · 10) fizik/kod artıkları · 11) 3 Bant, Snooker · sonra K-00, Aşama 1 teknik, büyük aşamalar.
 - **Furkan'dan beklenen:** telefon denemesi, Sakura'nın kazanılma yolu, 8T kararları (arkadaş), 7 madde için "başla", yükleme ekranı için 8 toplu görsel, 10 Top masa görseli, F-01 görseli. Ayrıntı: PROJE_NOTLARI Bölüm 7.
 - **Sunucu kararı (26.11.2026):** Hetzner. Firebase sonra konuşulacak.
 
 ## Değişiklik günlüğü
+- 05.12.2026 10:40 — Defter düzeni: PROJE_NOTLARI'na Bölüm 0 (tek bakışta), Bölüm 7 tek sıra; bu dosyadaki Sıra onunla eşitlendi.
 - 05.12.2026 — surum-103: Kızıl Taç (iki form, 60 FPS dönüşüm dalgası, Başlangıç'ın altında).
 - 05.12.2026 — surum-102: beyazın ilk çizgisi sınırsız (ilk topa/banda kadar, halka ucunda, sekme yok); Not 5/6 ekranlar sabit.
 - 05.12.2026 — surum-101: çizgi boyları (L·cosθ, 0,65·L·sinθ, ilk çizgi 3,5–5,5 çap, yansıma yok) ve en yüksek hız (×0,85…1,00) ıstakanın Nişan/Güç değerine bağlı.
