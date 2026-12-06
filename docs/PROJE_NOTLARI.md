@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 6 Aralık 2026, 05:05 (Dolar kaldırma notu, Bölüm 7 → 2) · Son sürüm: **surum-111** · Sıradaki: **Furkan surum-111'i telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
+Son güncelleme: 6 Aralık 2026, 05:15 (referans video kıyası 3: MAX ıstaka videoları incelendi) · Son sürüm: **surum-111** · Sıradaki: **Furkan surum-111'i telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
 
 **İçindekiler**
 0. **Tek bakışta: neredeyiz** (yeni sohbette önce burası)
@@ -818,7 +818,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Efsanevi (110):** yayın APK'sında Efsanevi sekmesinde 5B 🪙 fiyat görünüyor mu; Başarımlar'da "Efsanevi yol: 500 galibiyet".
 - **109'dan kalanlar:** açılış dağılması (`CL_MIX` 0,6), cebe giriş (1–2 sekme, kenarın altına kayma), çizgili top numaraları (%45), ıstakanın vuruştan hemen sonra kaybolması, sapma çizgisi (108), vuruş hissi ve tekerlek 0,02°/px (106), Çıkış Yap (105), Kızıl Taç ve Sakura akıcılığı, Oluşturucu paleti.
 
-**1. Referans oyundan iki kısa video (Furkan gönderince) → fiziği birebir ayarla**
+**1. Referans oyundan iki kısa video (Furkan gönderince) → fiziği birebir ayarla** — **6 Aralık 05:15: 2 uzun MAX ıstaka videosu geldi ve incelendi (aşağıda "Referans video kıyası 3"). Asıl fark kayma sürtünmesi (`MU_S` ≈0,15 önerisi). Furkan'ın "başla"sı bekleniyor.**
 - **Boş masada %100 güçle tek atış** (mümkünse ıstakanın Güç değeri görünsün) → en yüksek hız (`MAXV`, şu an 3,0 masa boyu/sn) ve kayma→yuvarlanma geçişi ölçülür.
 - **Bir topa takip, bir topa geri çekme atışı** → kayma sürtünmesi (`MU_S` 0,035) ve falso gücü (`SPIN_K` 1,7) ölçülür.
 - Ölçüm araçları: `/home/claude/vid/tools/track.py` (beyaz top izleme, çuha kutusu içinde), `ana.py`/`det.py` (hız profili). Yeni sohbette yoksa yeniden yazılır: OpenCV ile beyaz top (V>190, S<70, açma 7×7), 0,05 sn adımla hız; ölçek = köşe cep merkezleri arası mesafe (bizde 784 birim) ya da top çapı.
@@ -887,6 +887,15 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Nişan görünüşü:** referansta çizgiler ince beyaz + iki yanında koyu kenar; ana çizgi hayalet topun MERKEZİNE kadar gider; hayalet halka ince, iki yanı koyu kenarlı, içi boş. Bizde çizgiler kenarsız ve kalın, ana çizgi halkanın kenarında biter, 110'da halkanın içinde yarı saydam top var.
 - Görsel tasarım (ıstaka, güç çubuğu, tekerlek) bizim temamızda kalır (kural 13).
 - Kesin ayar için istenen: boş masada %100 tek atış videosu ve falsolu (takip/geri çekme) atış videosu.
+
+### Referans video kıyası 3 (6 Aralık 05:15, Furkan'ın 2 uzun videosu, ikisi de MAX ıstaka: referans oyun 3:21 / bizim surum-111 Oluşturucu 3:24) — SADECE İNCELEME, "başla" bekleniyor
+- Furkan: "referansta toplar sade, net, tahmin edilebilir; dönüşü ve gerektiği yerde durmayı bilir; bizimki öyle değil."
+- Ölçüm: OpenCV ile beyaz top izlendi (referans 22, biz 24 atış). Referans kaydı temiz 60 Hz; bizim kayıtta kareler düzensiz (bkz. son madde), bu yüzden bizim değerler koddan + videodaki temiz atışlardan. Araçlar: `docs/araclar/video/` (track → link → segs → twophase).
+- **Aynı olanlar:** en yüksek hız (referans açılış ≈100 çap/sn, bizde 96) · yuvarlanma yavaşlaması (referans 1,1–1,5, biz 1,43 çap/sn²) → top yuvarlanmaya geçtikten sonra iki oyunda aynı yerde durur.
+- **ASIL FARK — kayma sürtünmesi:** referansta vuruştan, top-top çarpışmasından ve banttan sonra top 0,15–0,4 sn çok sert yavaşlar (≈18–27 çap/sn², 16 parçanın 13'ünde aynı), sonra düz yuvarlanır. Örnek ortadan vuruş: 33 → 22 çap/sn 0,4 sn'de (kayıp ≈1/3 = gerçek fizikteki 2/7'ye yakın), sonra sabit. Bizde `MU_S` 0,035 ≈ 5,4 çap/sn² (videoda da 5,6–6,6 ölçüldü) → kayma 4–5 kat uzun: 33 çap/sn ortadan vuruş ~1,7 sn / ~50 çap (bütün masa) kayar.
+- Sonuçları: (1) bizde ortadan vuruş masanın her yerinde "stop" olur (temasta beyaz ölür; videoda 48,8 sn ve 170,3 sn), referansta birkaç çaptan sonra top yuvarlanır ve doğal takip eder · (2) bizde falso (geri çekme/takip) çok uzun sürer, çarpışma ve banttan sonra beyaz **kavis çizer** (videoda 95, 159, 183 sn; 40–75°'lik kavisler), referansta yollar düz (kavis ≤ ~10°) · (3) bant sonrası `RAIL_SPIN` (111) + düşük `MU_S` bant çıkışında kavis yapıyor.
+- Önerilen (başla denince): `MU_S` 0,035 → ≈0,15 (≈23 çap/sn², referans aralığının ortası); sonra referansla yan yana: stop/takip/geri çekme ve en yüksek falso gücü (`SPIN_K`) ayarı; `RAIL_SPIN` gözden geçirilir; nişan benzetimi aynı motoru kullandığı için çizgiler kendiliğinden uyar. 111'deki 0,14 denemesi "stop/geri çekme tamamen değişti" diye geri alınmıştı — bu videolar referansın tam da öyle davrandığını gösteriyor (ortadan vuruş uzaktan stop olmaz). Etkilenen testler: `test_fizik`, `test_fizik2`, `test_falso_cizgi`, `test_referans_fizik`, `test_referans_kiyas`, `test_vurus_hissi`, `test_nisan_*`.
+- Akıcılık (kesin değil): referans kaydında görüntü 16,7 ms'de bir düzenli (%4 düzensiz), bizimkinde %19'u 8/25 ms düzensiz. Kayıttan da olabilir; oyun döngüsü zamana bağlı (birikimli sabit adım) → telefonda gözle kontrol edilmeli.
 
 ### Tamamlanan görsel/video işleri (kayıt)
 - **G-05** yeni ana ekran ✅ surum-79/80 · **G-06** kart kenarları ✅ surum-81 · **G-07** kayarken tam renk ✅ surum-82.
