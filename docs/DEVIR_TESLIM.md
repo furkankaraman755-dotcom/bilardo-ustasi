@@ -9,12 +9,12 @@
 
 ## 0. Son durum (her işlemde güncellenir)
 
-- **Son güncelleme:** 06.12.2026 20:30
+- **Son güncelleme:** 06.12.2026 20:35
 - **Son sürüm:** surum-114 (= 113 + denetçi düzeltmesi; testler 170) — test APK: `…/releases/download/surum-114/BilardoUstasi.apk`, yayın: `…/surum-114/BlackballArena-yayin.apk`
 - **Az önce yapılan:** **Yeni top görünümü (TOP113)** — Furkan'ın 16 toplu referans görseline göre bütün toplar (masa, palet, skor, simgeler). Ayrıntı PROJE_NOTLARI Bölüm 3 "surum-113". Eski görünüm: `topGorunum('eski')`, yedek `docs/yedek/top_cizim_surum112.js`.
 - **Şu an beklenen:** Furkan surum-114'ü telefonda dener (yeni toplar + 112 maddeleri, §6 → 0).
 - **Sıradaki iş:** masa görseli (Furkan gönderince) → Dolar/Nakit kaldırma ("başla" bekliyor) → §6 sırası.
-- **Bekleyen "not al" / yarım iş:** yok. **Açık soru:** depo public; gizliye alınsın mı? (Claude değiştiremiyor, Furkan tarayıcıdan yapar; gizlenirse derleme kısaltılacak.)
+- **Bekleyen "not al" / yarım iş:** **YENİ MASALAR** — Furkan: "tüm masaları sil, bu masaları ekle; başlama, daha atacağım". 2 masa geldi, `docs/bekleyen_gorseller/masalar_06aralik/` içinde (masa1_bordo_altin, masa2_mavi_gumus; 2400×1319). Furkan diğerlerini gönderip "başla" deyince yapılır (ayrıntı PROJE_NOTLARI Bölüm 7 → 1a). **Açık soru:** depo public; gizliye alınsın mı? (Claude değiştiremiyor, Furkan tarayıcıdan yapar; gizlenirse derleme kısaltılacak.)
 
 ---
 
@@ -85,6 +85,7 @@ Tarih tarih ayrıntı: PROJE_NOTLARI **Bölüm 3**. Özet:
 
 | Dönem | Sürüm | Yapılanlar |
 |---|---|---|
+| 06.12.2026 20:35 | NOT ALINDI (başlanmadı): Furkan 2 masa gönderdi (bordo-altın, mavi-gümüş; 2400×1319), "tüm masaları sil, bunları ekle, başlama, daha atacağım". Görseller `docs/bekleyen_gorseller/masalar_06aralik/` içine kaydedildi. | Furkan diğer masaları gönderir → "başla" → eski masalar silinir, yeniler hizalanıp eklenir |
 | 06.12.2026 20:30 | Furkan masa ekleyecek, ölçü sordu → 2400×1319 px (yatay, rayla birlikte tam masa, PNG/WebP), şablon `docs/bekleyen_gorseller/masa_sablon_2400x1319.png` sohbete gönderildi. | Furkan masa görselini gönderir → Claude hizalar, tema olarak ekler |
 | 06.12.2026 20:25 | CI: surum-113 ✅ ve surum-114 ✅ derlendi (testler yeşil, APK'lar yayında). Furkan'a 114 bağlantısı verildi. | Furkan 114'ü dener; masa görseli; Dolar kaldırma "başla" |
 | 06.12.2026 20:05 | Denetçi alt ajan TOP113'ü inceledi: 1 görsel hata (sağ kenar çizgisi sol altta) + 1 önbellek notu → düzeltildi, yeni test; referansla tekrar karşılaştırıldı. Commit `[görünüş]` → surum-114. | Furkan 114'ü dener; masa görseli; Dolar kaldırma "başla" |
@@ -115,7 +116,7 @@ Tarih tarih ayrıntı: PROJE_NOTLARI **Bölüm 3**. Özet:
 - **Geri çekme yeterli mi?** Başlangıç ıstakasıyla uzaktan/yumuşak geri çekme artık zayıf (falso kaymayla söner). Zayıf gelirse **`SPIN_K`'yı artır, `MU_S`'e dokunma** (MU_S referans ölçümü; surum-81'deki "geri falso etkisiz" dersine bkz. Bölüm 5).
 - Hareket akıcı mı (120 Hz)?
 
-**1. Masa görseli (Furkan gönderecek)** — `masa_sablon_2400x1319.png` şablonuna göre: bant iç kenarı/çeneler kırmızı çizgide, delikler siyah dairelerde ve aynı büyüklükte, delik içi koyu ve derin (masaya bakan tarafta parlak halka yok), çeneler düz 45°. Ölçü tutmasa da Claude hizalar. Masa resmi oyunda 844×464 birime gerilir (`a/` içindeki masa resimleri 1350×742).
+**1. Masa görselleri (2 geldi, Furkan devamını gönderecek, "başla" bekleniyor; mevcut bütün masalar silinecek — PROJE_NOTLARI Bölüm 7 → 1a)** — `masa_sablon_2400x1319.png` şablonuna göre: bant iç kenarı/çeneler kırmızı çizgide, delikler siyah dairelerde ve aynı büyüklükte, delik içi koyu ve derin (masaya bakan tarafta parlak halka yok), çeneler düz 45°. Ölçü tutmasa da Claude hizalar. Masa resmi oyunda 844×464 birime gerilir (`a/` içindeki masa resimleri 1350×742).
 
 **2. Dolar/Nakit'i kaldırma ("başla" bekliyor)** — kararlar: dolarla alınanlar → **Elmas**; dolar veren ödüller → **AC ve Elmas** (oran başlarken sorulacak); mağazadaki Dolar sekmesinin yerine ne geleceğini **Furkan getirecek**; eski `save.cash` bakiyesi ne olacak (sorulacak). Kod yerleri listesi: Bölüm 7 → 2.
 
