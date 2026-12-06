@@ -9,12 +9,12 @@
 
 ## 0. Son durum (her işlemde güncellenir)
 
-- **Son güncelleme:** 06.12.2026 20:55
+- **Son güncelleme:** 06.12.2026 21:30
 - **Son sürüm:** surum-114 (= 113 + denetçi düzeltmesi; testler 170) — test APK: `…/releases/download/surum-114/BilardoUstasi.apk`, yayın: `…/surum-114/BlackballArena-yayin.apk`
 - **Az önce yapılan:** **Yeni top görünümü (TOP113)** — Furkan'ın 16 toplu referans görseline göre bütün toplar (masa, palet, skor, simgeler). Ayrıntı PROJE_NOTLARI Bölüm 3 "surum-113". Eski görünüm: `topGorunum('eski')`, yedek `docs/yedek/top_cizim_surum112.js`.
 - **Şu an beklenen:** Furkan surum-114'ü telefonda dener (yeni toplar + 112 maddeleri, §6 → 0).
 - **Sıradaki iş:** masa görseli (Furkan gönderince) → Dolar/Nakit kaldırma ("başla" bekliyor) → §6 sırası.
-- **Bekleyen "not al" / yarım iş:** **YENİ MASALAR** — Furkan: "tüm masaları sil, bu masaları ekle; başlama, daha atacağım". 2 masa geldi, `docs/bekleyen_gorseller/masalar_06aralik/` içinde (masa1_bordo_altin, masa2_mavi_gumus; 2400×1319). Furkan diğerlerini gönderip "başla" deyince yapılır (ayrıntı PROJE_NOTLARI Bölüm 7 → 1a). **Açık soru:** depo public; gizliye alınsın mı? (Claude değiştiremiyor, Furkan tarayıcıdan yapar; gizlenirse derleme kısaltılacak.)
+- **Bekleyen "not al" / yarım iş:** **YENİ MASALAR** — Furkan: "tüm masaları sil, bu masaları ekle; başlama, daha atacağım". 3 masa geldi, `docs/bekleyen_gorseller/masalar_06aralik/` içinde (masa1_bordo_altin, masa2_mavi_gumus, masa3_yesil_krom; 2400×1319). Furkan diğerlerini gönderip "başla" deyince yapılır (ayrıntı PROJE_NOTLARI Bölüm 7 → 1a). **Açık soru:** depo public; gizliye alınsın mı? (Claude değiştiremiyor, Furkan tarayıcıdan yapar; gizlenirse derleme kısaltılacak.)
 
 ---
 
@@ -85,6 +85,7 @@ Tarih tarih ayrıntı: PROJE_NOTLARI **Bölüm 3**. Özet:
 
 | Dönem | Sürüm | Yapılanlar |
 |---|---|---|
+| 06.12.2026 21:30 | Furkan ChatGPT'den 3. masayı (yeşil çuha, siyah-krom ray) getirdi, "doğru mu" dedi. Ölçüldü: 2400×1319 ✓, oyun alanı ≈%3 küçük (sorun değil), delikler hâlâ ≈%20 büyük (köşe ≈154 px, orta ≈122 px; olması gereken 132/102) ve masaya doğru kaymış (köşe merkez ≈(134,122), olması gereken (85,85); orta ≈(1200,86), olması gereken (1200,60)). Görsel `masalar_06aralik/masa3_yesil_krom.webp` olarak kaydedildi. Başlanmadı. | Furkan: ChatGPT'de düzeltme ya da Claude'un kodla küçültmesi kararı |
 | 06.12.2026 20:55 | Furkan ChatGPT'de masa tasarlayacak → şablondan ölçüldü ve hazır komut verildi: görsel 2400×1319, bant iç kenarı x 118–2282 / y 118–1202 (oyun alanı 2164×1084, 2:1), köşe deliği merkez (85,85) çap 132, orta delik merkez (1200,60)/(1200,1260) çap 102, orta ağız bant hizasında x 1137–1263, köşe çeneleri 45°, top çapı 68 px; oranlar: köşe deliği alan genişliğinin %6,1'i, orta %4,7, top %3,1. | Furkan yeni masaları gönderir → ölçülür → "başla" |
 | 06.12.2026 20:45 | Furkan: "delikler surum-113 gibi olacak, büyük/küçükse söyle, başlama". Ölçüldü: iki masada da delikler büyük (bordo ≈%35–40, mavi ≈%25–30). Doğru ölçü 2400×1319'da köşe çapı 132 px, orta 102 px. Karşılaştırma görseli Furkan'a gönderildi. Başlanmadı. | Furkan görselleri düzeltir / diğer masaları gönderir → "başla" |
 | 06.12.2026 20:35 | NOT ALINDI (başlanmadı): Furkan 2 masa gönderdi (bordo-altın, mavi-gümüş; 2400×1319), "tüm masaları sil, bunları ekle, başlama, daha atacağım". Görseller `docs/bekleyen_gorseller/masalar_06aralik/` içine kaydedildi. | Furkan diğer masaları gönderir → "başla" → eski masalar silinir, yeniler hizalanıp eklenir |
