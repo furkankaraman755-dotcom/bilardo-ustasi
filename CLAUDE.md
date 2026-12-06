@@ -14,3 +14,4 @@ Kısa kurallar:
 - Her işten sonra: test et → commit → push → CI (`surum-N`) → indirme bağlantısını ver.
 - Her sürümden sonra docs/PROJE_NOTLARI.md ve docs/YOL_HARITASI.md güncellenir.
 - Başka bir sohbet de bu depoda çalışıyor olabilir: işe başlamadan önce `git pull` yap.
+- **ZORUNLU (Furkan, 06.12.2026):** Yapılan **her** işlemden sonra (kod, not alma, karar, görsel, sürüm — küçük de olsa) **docs/DEVIR_TESLIM.md** güncellenir: §0 "Son durum" ve §9 "İşlem günlüğü"ne **ne yapıldı** ve **sırada ne var** yazılır, commit + push edilir (`[skip ci]`). Unutulmaz.

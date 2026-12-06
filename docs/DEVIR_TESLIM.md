@@ -3,6 +3,18 @@
 > Bu dosya, projeyi **başka bir Claude hesabına / yeni bir sohbete** devretmek için yazıldı (6 Aralık 2026, surum-112).
 > Yeni Claude: önce bu dosyayı, sonra `docs/PROJE_NOTLARI.md` → Bölüm 0 ve Bölüm 7'yi oku. Ayrıntıların tamamı oradadır.
 > Depo **herkese açık (public)**: buraya şifre, anahtar, kişisel bilgi yazılmaz.
+> **Kural (Furkan, 06.12.2026):** bu dosya **her işlemden sonra** güncellenir — §0 "Son durum" + §9 "İşlem günlüğü" (ne yapıldı, sırada ne var).
+
+---
+
+## 0. Son durum (her işlemde güncellenir)
+
+- **Son güncelleme:** 06.12.2026 18:30
+- **Son sürüm:** surum-112 (testler 162/162) — test APK: `…/releases/download/surum-112/BilardoUstasi.apk`, yayın: `…/surum-112/BlackballArena-yayin.apk`
+- **Az önce yapılan:** Proje yeni Claude hesabına bağlandı (GitHub erişimi + yazma izni çalışıyor). "Her işlemde DEVIR_TESLIM güncellenir" kuralı CLAUDE.md'ye ve buraya eklendi.
+- **Şu an beklenen:** Furkan surum-112'yi telefonda dener (§6 → 0).
+- **Sıradaki iş:** masa görseli (Furkan gönderince) → Dolar/Nakit kaldırma ("başla" bekliyor) → §6 sırası.
+- **Bekleyen "not al" / yarım iş:** yok.
 
 ---
 
@@ -45,6 +57,7 @@
 9. **Başka oyunun adı** kodda, yorumda, testte, notlarda **yazılmaz** → "referans oyun / referans video" denir. Tasarım bizim temamızda kalır.
 10. Gerçek kişi benzerliği, telifli karakter, başka oyunun logosu kullanılmaz.
 11. Fizik değerleri (Bölüm 0'daki liste) **Furkan'a sormadan değiştirilmez.**
+12. **Her işlemden sonra bu dosya (DEVIR_TESLIM.md) güncellenir** — §0 ve §9: ne yapıldı, sırada ne var. Küçük iş, not alma, karar dahil. Commit `[skip ci]` + push.
 
 ---
 
@@ -138,3 +151,12 @@ Tarih tarih ayrıntı: PROJE_NOTLARI **Bölüm 3**. Özet:
 - `const`'a tanımlanmadan erişim (TDZ) açılışı bozar → sona eklenen bloklarda `window.` / try-catch.
 - Görünüş değişen commit'te `[görünüş]` unutulursa CI APK çıkarmaz; belge commit'inde `[skip ci]` unutulursa boş sürüm çıkar.
 - Fizikte tek atıştan sonuç çıkarma; referans videoda birçok atış ölç (araçlar `docs/araclar/video/`).
+
+---
+
+## 9. İşlem günlüğü (en yeni en üstte — her işlemde bir satır)
+
+| Tarih / saat | Yapılan | Sırada |
+|---|---|---|
+| 06.12.2026 18:30 | Yeni hesap GitHub'a bağlandı, depo klonlandı, DEVIR_TESLIM + PROJE_NOTLARI okundu. Furkan'ın kuralı eklendi: her işlemde DEVIR_TESLIM güncellenir (CLAUDE.md + bu dosya §0, §9, kural 12). | Furkan surum-112'yi dener; masa görseli; Dolar kaldırma "başla" |
+| 06.12.2026 18:00 | Devir teslim dosyası yazıldı (eski hesap), defterler surum-112'ye güncellendi. | — |
