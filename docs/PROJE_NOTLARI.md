@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 6 Aralık 2026, 05:00 · Son sürüm: **surum-111** · Sıradaki: **Furkan surum-111'i telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
+Son güncelleme: 6 Aralık 2026, 05:05 (Dolar kaldırma notu, Bölüm 7 → 2) · Son sürüm: **surum-111** · Sıradaki: **Furkan surum-111'i telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
 
 **İçindekiler**
 0. **Tek bakışta: neredeyiz** (yeni sohbette önce burası)
@@ -827,7 +827,11 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 **2. Furkan'ın kararları (cevap gelince uygulanır)**
 - Efsanevi eşikleri uygun mu? (sezon Astra+, 10 turnuva şampiyonluğu, 500 galibiyet, 5B 🪙) · Başka animasyonlu/dönüşen ıstaka var mı?
-- **Dolar kaldırıldı** (Furkan: "doları kaldırdık") — oyunda hâlâ Nakit/💵 (kutular, sandıklar, Özel Teklif) var. Kod tarafında da kaldırılsın mı, yerine çip/elmas mı gelsin? **Sorulacak, başla denmeden yapılmaz.**
+- **NOT (6 Aralık 05:05) — Dolar/Nakit tamamen kaldırılacak; Furkan "not al, başlama" dedi. "Başla" denmeden yapılmaz.** Furkan'ın kararları:
+  - Dolarla alınanlar → **Elmas** (Sürpriz Kutuları `buyBox`/V6 `sandik` sekmesi, Özel Teklif `OFFER_PRICE`/`buyOffer`, Altın Atış `lsGo`, Kazı Kart `scGo`, Hediyeler `GIFTS` `c:{cash}`).
+  - Dolar veren ödüller → **AC ve Elmas** (seviye atlama, unvan `titleReward`, günlük 7. gün, turnuva `TOUR.cash`, görevler `win4`/`pot25`, çark `WHEEL`, Gizemli Kart, başarımlar `tiers`). AC/Elmas oranı başlarken Furkan'a sorulur.
+  - Mağazadaki **Dolar sekmesi** (`TL_DOL`, `sh_dolar` görseli): **Furkan yerine koyacağını kendisi ekleyecek** (görsel/karar o getirecek).
+  - Başlarken bakılacak diğer yerler: üst çubuklarda nakit sayısı ve "Dolar al" düğmeleri (Mağaza `SU.cash`, Masalar `TU.cash`, Efsane Sandıklar `F.cash`, eski menü `#cash`, Istakalar `cash2`, eski mağaza `cash3`) — görsellerde gömülü banknot simgesi var, temizlenmesi gerekir; `save.cash` eski bakiyesi ne olacak (sorulacak); 💵 → resim çeviricisi (`CASH_IMG`); test parası `save.cash+=10e9`; testlerde `cash` geçenler.
 - 8 Top için yeni kural isteği (8T-04 açılış kuralları: 4 top banda, açılışta beyaz/8 girerse — arkadaşın kararı)? Yoksa kurallar aynen kalır.
 - Çene sekmesi: sert çene çarpmasında hız kaybı (`JAW_E` 0,6) azaltılsın mı? (110'da dokunulmadı; iki çeneye vurup çıkan atış %9.)
 - 8 Top'un "Tüm Toplar Cep Seç" dışındaki odalarında da cep elle mi olsun? (şimdi sadece o odalar + 10 Top)
@@ -892,7 +896,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 ### Furkan'dan beklenen cevaplar
 - **surum-111 telefon denemesi** (Bölüm 7 → 0 kontrol listesi; 105–110 dahil).
 - **Referans oyundan 2 video:** boş masada %100 tek atış · takip + geri çekme atışı (Bölüm 7 → 1).
-- **Dolar/Nakit** kod tarafında da kaldırılsın mı? (Bölüm 7 → 2)
+- **Dolar/Nakit kaldırma:** kararlar alındı (Bölüm 7 → 2), Furkan'ın "başla"sı ve Dolar sekmesinin yerine koyacağı şey bekleniyor.
 - **Kızıl Taç 1. formun büyük görseli.**
 - Efsanevi eşikleri uygun mu (Astra, 10 şampiyonluk, 500 galibiyet, 5B 🪙)? · Başka animasyonlu/dönüşen ıstaka var mı?
 - 8 Top için yeni kural isteği (8T-04 vb., arkadaşla) · 8T-05 referans vuruş videoları · 8T-09 gerçek ses kayıtları.
