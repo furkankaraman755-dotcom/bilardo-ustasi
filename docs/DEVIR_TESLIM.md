@@ -9,7 +9,7 @@
 
 ## 0. Son durum (her işlemde güncellenir)
 
-- **Son güncelleme:** 06.12.2026 20:25
+- **Son güncelleme:** 06.12.2026 20:30
 - **Son sürüm:** surum-114 (= 113 + denetçi düzeltmesi; testler 170) — test APK: `…/releases/download/surum-114/BilardoUstasi.apk`, yayın: `…/surum-114/BlackballArena-yayin.apk`
 - **Az önce yapılan:** **Yeni top görünümü (TOP113)** — Furkan'ın 16 toplu referans görseline göre bütün toplar (masa, palet, skor, simgeler). Ayrıntı PROJE_NOTLARI Bölüm 3 "surum-113". Eski görünüm: `topGorunum('eski')`, yedek `docs/yedek/top_cizim_surum112.js`.
 - **Şu an beklenen:** Furkan surum-114'ü telefonda dener (yeni toplar + 112 maddeleri, §6 → 0).
@@ -85,6 +85,7 @@ Tarih tarih ayrıntı: PROJE_NOTLARI **Bölüm 3**. Özet:
 
 | Dönem | Sürüm | Yapılanlar |
 |---|---|---|
+| 06.12.2026 20:30 | Furkan masa ekleyecek, ölçü sordu → 2400×1319 px (yatay, rayla birlikte tam masa, PNG/WebP), şablon `docs/bekleyen_gorseller/masa_sablon_2400x1319.png` sohbete gönderildi. | Furkan masa görselini gönderir → Claude hizalar, tema olarak ekler |
 | 06.12.2026 20:25 | CI: surum-113 ✅ ve surum-114 ✅ derlendi (testler yeşil, APK'lar yayında). Furkan'a 114 bağlantısı verildi. | Furkan 114'ü dener; masa görseli; Dolar kaldırma "başla" |
 | 06.12.2026 20:05 | Denetçi alt ajan TOP113'ü inceledi: 1 görsel hata (sağ kenar çizgisi sol altta) + 1 önbellek notu → düzeltildi, yeni test; referansla tekrar karşılaştırıldı. Commit `[görünüş]` → surum-114. | Furkan 114'ü dener; masa görseli; Dolar kaldırma "başla" |
 | 06.12.2026 19:45 | **surum-113: yeni top görünümü (TOP113)** yapıldı — referansla 6 tur karşılaştırma (renk farkı ort. 7/255), yuvarlanma/ayna testi, hız (eskisinden ~%45 hızlı), fizik dokunulmadı; yeni `tests/test_top113.py` (7 test), `test_beyaz_top` yeni ölçülere. Testler 168/168 + görünüş. Commit `[görünüş]` → CI. | Furkan 113'ü dener; masa görseli; Dolar kaldırma "başla" |
