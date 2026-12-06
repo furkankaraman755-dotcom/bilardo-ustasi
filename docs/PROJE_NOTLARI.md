@@ -863,6 +863,16 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 **17. Büyük aşamalar** (ayrıntı `YOL_HARITASI.md`) — 2. Giriş ve bulut kayıt (Hetzner) · 3. Ekonomi sunucuda · 4. Online 1'e 1 (fizik sonucu tek kaynaktan) · 5. Gelir (AdMob + Google Play ödeme) · 6. Play Store hazırlığı · 7. Kapalı test (12 kişi, 14 gün) · 8. Türkiye'de yumuşak çıkış · 9. Global (8/9/10 Top, Snooker, 3 Bant online — referans videodan farkımız).
 
+### Referans video kıyası 2 (6 Aralık gece, Furkan'ın 2 videosu: referans oyun + bizim surum-109 Oluşturucu) — bulgular, "başla" bekliyor
+- Ölçek: top/masa oranı aynı (top ≈ köşe cepleri arası mesafenin %3'ü). Video zamanı doğru (bildirim 3,3 sn ölçüldü).
+- Yuvarlanma yavaşlaması: referans ≈1,0–1,35 çap/sn², bizim 1,43 → yakın.
+- **Kayma → yuvarlanma:** referansta 0,3–0,5 sn'de bitiyor (kayma yavaşlaması ≈20+ çap/sn²); bizde `MU_S`=0,035 → 5,4 çap/sn², kayma ~1 sn+ sürüyor. En büyük his farkı (falso mesafeleri de buna bağlı).
+- **Bant sonrası:** referansta banttan sonra kısa kayma ile ek ~%15 hız kaybı (dönüş tam ters dönmüyor); bizde `cushBounce8` dönüşü de yansıtıyor → ek kayıp yok. Sert dik çarpmada referans ≈0,62, bizde anlık ≈0,85 (kesin değil, doğrulanmalı).
+- Tam güç: referansta görülen en hızlı ≈105–115 çap/sn; bizde 110'da 97 çap/sn (Başlangıç ×0,85). Istaka bilinmediği için kesin değil.
+- **Nişan görünüşü:** referansta çizgiler ince beyaz + iki yanında koyu kenar; ana çizgi hayalet topun MERKEZİNE kadar gider; hayalet halka ince, iki yanı koyu kenarlı, içi boş. Bizde çizgiler kenarsız ve kalın, ana çizgi halkanın kenarında biter, 110'da halkanın içinde yarı saydam top var.
+- Görsel tasarım (ıstaka, güç çubuğu, tekerlek) bizim temamızda kalır (kural 13).
+- Kesin ayar için istenen: boş masada %100 tek atış videosu ve falsolu (takip/geri çekme) atış videosu.
+
 ### Tamamlanan görsel/video işleri (kayıt)
 - **G-05** yeni ana ekran ✅ surum-79/80 · **G-06** kart kenarları ✅ surum-81 · **G-07** kayarken tam renk ✅ surum-82.
 - **V-1/V-2/V-3** referans videolar (kavis, massé, güçlü geri) ✅ surum-84 — kareler `docs/bekleyen_gorseller/video1-3/`.
