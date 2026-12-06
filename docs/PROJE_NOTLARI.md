@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."** · Başka Claude hesabına devir: önce **`docs/DEVIR_TESLIM.md`**.
 
-Son güncelleme: 6 Aralık 2026, 19:40 (surum-113: yeni top görünümü) · Son sürüm: **surum-113** · Sıradaki: **Furkan surum-113'ü telefonda dener** (toplar + 112 maddeleri) (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
+Son güncelleme: 6 Aralık 2026, 20:05 (surum-113/114: yeni top görünümü) · Son sürüm: **surum-114** · Sıradaki: **Furkan surum-114'ü telefonda dener** (toplar + 112 maddeleri) (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
 
 **İçindekiler**
 0. **Tek bakışta: neredeyiz** (yeni sohbette önce burası)
@@ -19,7 +19,7 @@ Son güncelleme: 6 Aralık 2026, 19:40 (surum-113: yeni top görünümü) · Son
 
 ## BÖLÜM 0 — Tek bakışta: neredeyiz (6 Aralık 2026, surum-113)
 
-**Oyun şu an ne durumda?** Telefonda çalışan, çevrim dışı (sunucusuz) bir bilardo oyunu. 8 Top, 9 Top, 10 Top (tam WPA), Turnuva, Antrenman (Serbest + Oluşturucu Modu) oynanıyor; rakip yapay zekâ. Giriş ekranları (14 dil), ülke seçimi, mağaza, masalar, ıstakalar (efsaneviler dahil), lig, günlük ödüller var. Online, hesap sunucusu, gerçek ödeme ve reklam **henüz yok** (Hetzner kurulunca). Testler **169/169**.
+**Oyun şu an ne durumda?** Telefonda çalışan, çevrim dışı (sunucusuz) bir bilardo oyunu. 8 Top, 9 Top, 10 Top (tam WPA), Turnuva, Antrenman (Serbest + Oluşturucu Modu) oynanıyor; rakip yapay zekâ. Giriş ekranları (14 dil), ülke seçimi, mağaza, masalar, ıstakalar (efsaneviler dahil), lig, günlük ödüller var. Online, hesap sunucusu, gerçek ödeme ve reklam **henüz yok** (Hetzner kurulunca). Testler **170/170**.
 
 **Son günlerde yapılanlar (surum-96 → 112):**
 | Sürüm | Ne yapıldı |
@@ -40,6 +40,7 @@ Son güncelleme: 6 Aralık 2026, 19:40 (surum-113: yeni top görünümü) · Son
 | **111** | Referans video kıyası 2: **nişan** ince beyaz çizgi + koyu kenar, ana çizgi hayalet topun **merkezine** kadar, hayalet **içi boş ince halka** · **bant sonrası kısa kayma** (sert çarpmada ek hız kaybı) |
 | **112** | Referans video kıyası 3: **kayma `MU_S` 0,145** (referans gibi kısa kayma, düz yollar, uzaktan ortadan vuruş takip eder) · **falso `SPIN_K` 1,0** (kalkık ıstaka 1,7) · **120 Hz akıcı çizim** (AKICI112) · masa şablonu |
 | **113** | **Yeni top görünümü (TOP113)** — Furkan'ın 16 toplu referans görseli: çok doygun renkler, numara dairesi %45 + siyah kalın serif rakam (6/9 altı çizgili), şerit %55, beyaz top #F8F8F8 + 6 siyah nokta %10, sol üst pencere yansıması + keskin parlak nokta, kenar çizgileri, altta çuha yansıması, temas gölgesi. Işık sabit ve önbellekli; renk/şerit/numara/noktalar 3B döner. Eski görünüm: `topGorunum('eski')` |
+| **114** | 113 + **denetçi düzeltmesi**: sağ kenardaki parlak çizgi (360°'yi aşan açı aralığı) yanlışlıkla sol alta çiziliyordu → sağda; hazne/cebe düşmede top dokusu önbelleği yeniden kullanılıyor. Yeni test. |
 
 **Şu an geçerli önemli kurallar ve değerler (değiştirmeden önce Furkan'a sor):**
 - **8 Top kuralları** = surum-97 (bant faulü yok, masadan çıkan top cebe sayılır). Kural değişikliği sadece Furkan/arkadaş açıkça isterse.
@@ -53,7 +54,7 @@ Son güncelleme: 6 Aralık 2026, 19:40 (surum-113: yeni top görünümü) · Son
 - **İsim kuralı:** kodda, yorumlarda, testlerde, notlarda başka oyunun adı yazılmaz; "referans video / referans oyun" denir.
 - **Derleme:** Furkan "derle" ya da "başla" demeden APK derlenmez; "bekle / not al" → sadece not.
 
-**Sıradaki (tek sıra, ayrıntı Bölüm 7):** 0) Furkan surum-113'ü telefonda dener (yeni toplar + 112: geri çekme yeterli mi?) → 1) masa görseli (şablona göre) → 2) Dolar/Nakit kaldırma ("başla" bekliyor) ve Furkan'ın diğer kararları (Bölüm 7 → 2) → 3) görseller (Kızıl Taç 1. form, 8 toplu yükleme ekranı, 10 Top masası, F-01 falso arayüzü) → 4) ödül bağlantıları ve boş ıstaka sekmeleri → … → büyük aşamalar (Hetzner sunucu, online 1'e 1, Play Store).
+**Sıradaki (tek sıra, ayrıntı Bölüm 7):** 0) Furkan surum-114'ü telefonda dener (yeni toplar + 112: geri çekme yeterli mi?) → 1) masa görseli (şablona göre) → 2) Dolar/Nakit kaldırma ("başla" bekliyor) ve Furkan'ın diğer kararları (Bölüm 7 → 2) → 3) görseller (Kızıl Taç 1. form, 8 toplu yükleme ekranı, 10 Top masası, F-01 falso arayüzü) → 4) ödül bağlantıları ve boş ıstaka sekmeleri → … → büyük aşamalar (Hetzner sunucu, online 1'e 1, Play Store).
 
 ## BÖLÜM 1 — Projenin kimliği
 
@@ -641,7 +642,8 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Hız: 16 dönen topun dokusu eskisinden ~%45 hızlı (S=66: 3,0 → 1,6 ms; maçta açılış atışı çizimi 2,1 → 1,1 ms/kare).
 - Fizik, kurallar, diğer ekranlar: dokunulmadı (index.html'de sadece sona eklenen blok; çizim yarıçapı = R testle doğrulandı).
 - Eski görünüm: `topGorunum('eski')` (oyunda anında), kalıcı dönüş için TOP113 bloğunda `TOP113_VARSAYILAN='eski'`. Yedek: `docs/yedek/top_cizim_surum112.js`.
-- Testler: yeni `tests/test_top113.py` (7 test: renk tablosu, %45 daire, %55 şerit, siyah rakam + 6/9 altı çizgi, ayna yok, boyut = R + ışık önbelleği, eski görünüme dönüş, hız); `test_beyaz_top` yeni ölçülere (beyaz #F8F8F8, %10 nokta) güncellendi.
+- **surum-114 (denetçi):** 1 görsel hata — `arc()` 360°'yi aşan aralıkta merkezi yanlış hesaplıyordu, sağ kenar çizgisi sol alta düşüyordu → düzeltildi (`c=a+h`) + test. 1 performans notu — hazne/cebe düşme geçici nesnelerinde önbellek (`_lv`, `_img113`) sahibinden alınıyor. Denetçi diğer noktalarda (önbellek, CUE_ICON, TDZ, NaN, WebView 80+) sorun bulmadı.
+- Testler: yeni `tests/test_top113.py` (8 test: renk tablosu, %45 daire, %55 şerit, siyah rakam + 6/9 altı çizgi, ayna yok, boyut = R + ışık önbelleği, eski görünüme dönüş, hız); `test_beyaz_top` yeni ölçülere (beyaz #F8F8F8, %10 nokta) güncellendi.
 ---
 ### 6 Aralık sabah — surum-112 (referans video kıyası 3: kayma + akıcılık) — Furkan: "ne gerekiyorsa yapacağız, referans gibi olacak"
 - **Kayma:** `MU_S` 0,035 → **0,145** (≈22 çap/sn²; referans 18–27). Ortadan vuruş 33 çap/sn'de 0,4 sn'de yuvarlanır, ~2/7 hız kaybeder (referans 33→22). Sonuç: uzaktan ortadan vuruş artık stop değil, doğal takip eder; falsolu beyaz ve bant sonrası kavis kısa, yollar düz.
@@ -825,12 +827,12 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
-**Durum (6 Aralık 2026, 19:40):** son sürüm **surum-113** (yeni top görünümü TOP113; denemede: toplar referans görsele benziyor mu, numaralar okunuyor mu, ucuz telefonda kasma var mı; beğenilmezse `topGorunum('eski')`). Önceki durum (07:00): **surum-112** (kayma + falso + 120 Hz akıcılık; ayrıntı Bölüm 3). surum-112 denemesinde ek olarak: uzaktan ortadan vuruş takip ediyor mu, geri çekme yeterli mi (özellikle Başlangıç ıstakası), yollar düz mü, hareket akıcı mı?
+**Durum (6 Aralık 2026, 20:05):** son sürüm **surum-114** (= 113 + denetçi düzeltmesi) (yeni top görünümü TOP113; denemede: toplar referans görsele benziyor mu, numaralar okunuyor mu, ucuz telefonda kasma var mı; beğenilmezse `topGorunum('eski')`). Önceki durum (07:00): **surum-112** (kayma + falso + 120 Hz akıcılık; ayrıntı Bölüm 3). surum-112 denemesinde ek olarak: uzaktan ortadan vuruş takip ediyor mu, geri çekme yeterli mi (özellikle Başlangıç ıstakası), yollar düz mü, hareket akıcı mı?
 **Önceki durum (05:00):** son sürüm **surum-111**. Testler 159/159. Bekleyen "not al" yok. Furkan 109, 110, 111'i telefonda henüz denemedi.
 
 > Kural: bu liste **tek sıradır**. Furkan başka bir şey isterse o iş öne alınır; "bekle/not al" derse buraya not olarak eklenir, "başla" denmeden yapılmaz.
 
-**0. Furkan surum-113'ü telefonda dener** (113: yeni toplar; 109–112 yenilikleri de içinde; 112 maddeleri yukarıdaki "Durum" satırında) — kontrol listesi:
+**0. Furkan surum-114'ü telefonda dener** (113: yeni toplar; 109–112 yenilikleri de içinde; 112 maddeleri yukarıdaki "Durum" satırında) — kontrol listesi:
 - **Nişan (111):** çizgiler ince ve koyu kenarlı mı, ana çizgi hayalet topun ortasına kadar gidiyor mu, halka içi boş ve ince mi? Telefonda çok mu ince/silik? (ayar: `LW` 2,4, kenar `LW+2,8`, halka beyaz 1,8 / koyu 3,8 px)
 - **Bant (110/111):** sert atışta top banttan sonra biraz daha yavaşlıyor mu (referanstaki gibi)? Bant boyunca kayan top daha az hız kaybediyor mu (paralel 0,90)?
 - **Güç (110):** tam güç daha sert (3,0 masa boyu/sn); aynı yüzde eskisinden ~%21 hızlı. Çok mu sert, kontrol zor mu? Başlangıç ıstakasıyla açılışta üçgen tamamen dağılıyor mu?

@@ -104,3 +104,14 @@ def test_hareketli_16_top_cizimi_hizli(game):
       topGorunum('eski');const e=run();topGorunum('yeni');const y=run();return {e,y};}""")
     assert r['y'] <= r['e'] * 1.15, r
     no_errors(g)
+
+
+def test_sag_kenar_parlak_cizgisi_sagda(game):
+    """Denetçi 113: 360°'yi aşan açı aralığı (320°→8°) sağ kenarda çizilir (önce merkez yanlış hesaplanıp sol alta düşüyordu)."""
+    g = game(); g.login()
+    r = g.js(r"""()=>{const S=160,L=lightLUT113(S),K=new Int32Array(S*S).fill(-1);for(let k=0;k<L.n;k++)K[L.ix[k]]=k;
+      const at=(deg,s)=>{const t=deg*Math.PI/180,x=Math.floor(80+s*80*Math.cos(t)),y=Math.floor(80+s*80*Math.sin(t)),k=K[y*S+x];return L.ad[k*3];};
+      return {sag:at(0,.885),sagUst:at(345,.885),solAlt:at(120,.885)};}""")
+    assert r['sag'] > 120 and r['sagUst'] > 120, r       # sağ kenarda parlak çizgi var
+    assert r['solAlt'] < 60, r                           # sol altta (çuha yansıması dışında) yanlış çizgi yok
+    no_errors(g)

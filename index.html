@@ -7875,7 +7875,7 @@ if(typeof stSave==='function'){const _ss=stSave;stSave=function(){const d=stD?st
     const rr=S/2,F=FELT_RGB,DEG=180/Math.PI,ew=1.1/rr;
     const Lx=-.45,Ly=-.55,Lz=.70,Ll=Math.hypot(Lx,Ly,Lz);
     const ring=(s,a,b,f)=>{f=Math.max(f||0,ew);return sstep(a-f,a+f,s)*(1-sstep(b-f,b+f,s));};
-    const arc=(ph,a,b,s,f)=>{const c=(a+b)/2,h=((b-a+360)%360)/2,dd=Math.abs((((ph-c)%360)+540)%360-180),e=Math.max(f||0,ew/Math.max(s,.2)*DEG);return 1-sstep(h-e,h+e,dd);};
+    const arc=(ph,a,b,s,f)=>{const h=((b-a+360)%360)/2,c=a+h, /* denetçi 113: 360°'yi aşan aralıkta merkez a+h (önce (a+b)/2 → sağ çizgi sol alta düşüyordu) */dd=Math.abs((((ph-c)%360)+540)%360-180),e=Math.max(f||0,ew/Math.max(s,.2)*DEG);return 1-sstep(h-e,h+e,dd);};
     const spot=(u,v,cu,cv,r)=>{const d=Math.hypot(u-cu,v-cv);return 1-sstep(r-ew,r+ew,d);};
     const ix=[],U=[],V=[],Z=[],MUL=[],AD=[],AL=[];
     const hs=[-.47,-.50]; /* keskin parlak nokta (pencerenin içinde) */
@@ -7951,9 +7951,10 @@ if(typeof stSave==='function'){const _ss=stSave;stSave=function(){const d=stD?st
     const x=b.x+RAIL,y=b.y+RAIL,c=ctx;
     if(!b.noShadow)c.drawImage(shadow113(),x-2*R,y-2*R,4*R,4*R);
     if(b.id===0&&!b.M&&b.noShadow)b=Object.assign({},b,{M:CUE_ICON,rv:-1});
+    if(b._own){if(b._lv==null)b._lv=b._own._lv;if(!b._img113)b._img113=b._own._img113;} /* denetçi 113: hazne/cebe düşmede önbellek ve ImageData yeniden kullanılır */
     const t=c.getTransform(),S=Math.max(8,Math.min(160,Math.round(2*R*Math.hypot(t.a,t.b))));
     const tex=(b._cv&&b._S===S&&b._ver===(b.rv||0)&&b._lv===LIGHT_VER)?b._cv:ballTex(b,S);
-    if(b._own){b._own._cv=b._cv;b._own._S=b._S;b._own._ver=b._ver;b._own._lv=b._lv;}
+    if(b._own){b._own._cv=b._cv;b._own._S=b._S;b._own._ver=b._ver;b._own._lv=b._lv;b._own._img113=b._img113;}
     if(b.alpha!=null){c.save();c.globalAlpha*=b.alpha;}
     c.drawImage(tex,x-R,y-R,2*R,2*R);
     c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=.45;c.beginPath();c.arc(x,y,R-.12,0,7);c.stroke();

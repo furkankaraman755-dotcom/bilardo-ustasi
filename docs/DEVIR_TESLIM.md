@@ -9,10 +9,10 @@
 
 ## 0. Son durum (her işlemde güncellenir)
 
-- **Son güncelleme:** 06.12.2026 19:45
-- **Son sürüm:** surum-113 (CI derliyor; testler yerelde 168/168 + görünüş testi) — test APK: `…/releases/download/surum-113/BilardoUstasi.apk`, yayın: `…/surum-113/BlackballArena-yayin.apk`
+- **Son güncelleme:** 06.12.2026 20:05
+- **Son sürüm:** surum-114 (= 113 + denetçi düzeltmesi; testler 170) — test APK: `…/releases/download/surum-114/BilardoUstasi.apk`, yayın: `…/surum-114/BlackballArena-yayin.apk`
 - **Az önce yapılan:** **Yeni top görünümü (TOP113)** — Furkan'ın 16 toplu referans görseline göre bütün toplar (masa, palet, skor, simgeler). Ayrıntı PROJE_NOTLARI Bölüm 3 "surum-113". Eski görünüm: `topGorunum('eski')`, yedek `docs/yedek/top_cizim_surum112.js`.
-- **Şu an beklenen:** Furkan surum-113'ü telefonda dener (yeni toplar + 112 maddeleri, §6 → 0).
+- **Şu an beklenen:** Furkan surum-114'ü telefonda dener (yeni toplar + 112 maddeleri, §6 → 0).
 - **Sıradaki iş:** masa görseli (Furkan gönderince) → Dolar/Nakit kaldırma ("başla" bekliyor) → §6 sırası.
 - **Bekleyen "not al" / yarım iş:** yok. **Açık soru:** depo public; gizliye alınsın mı? (Claude değiştiremiyor, Furkan tarayıcıdan yapar; gizlenirse derleme kısaltılacak.)
 
@@ -68,7 +68,7 @@
 - **Toplar (113):** dosya sonundaki `TOP113` bloğu `drawBall`/`ballTex`'i sarmalar (`ballTex113`, ışık önbelleği `lightLUT113`, rakam `glyph113`, renkler `COL113`). Eski çizim aynen duruyor (`topGorunum('eski')`).
 - **Fizik:** sabit 1/60 sn adım (`stepFrame`, 20 alt adım), birikimli döngü (`loop`). Önemli sabitler: `MAXV`, `GEXP`, `MU_S`, `SPIN_K`, `SPIN_KE`, `ROLL_RES`, `CB8`, `RAIL_SPIN`, `CJ`/`SJ`, `JAW_E`/`JAW_T`, `BALL_E`. Masa: oyun alanı 760×380 birim, top yarıçapı `R` 11,75. Fizik çizgilerini görmek: `BANT_DEBUG=true`.
 - **Kayıt:** telefonda `localStorage` (`save`). Test modu tek bayrak: `window.BBA_DEV` (test APK'da açık, yayın APK'da kapalı).
-- **Testler:** `tests/` (pytest + Playwright, **169 test**). Hepsi ~13 dk sürer → parça parça çalıştırmak pratik. CI'da sadece pytest/playwright/pillow var: **testlerde numpy kullanma.** `test_gorunus` ekran görüntülerini önceki commit'le karşılaştırır.
+- **Testler:** `tests/` (pytest + Playwright, **170 test**). Hepsi ~13 dk sürer → parça parça çalıştırmak pratik. CI'da sadece pytest/playwright/pillow var: **testlerde numpy kullanma.** `test_gorunus` ekran görüntülerini önceki commit'le karşılaştırır.
 - **Derleme (CI):** `.github/workflows/build.yml` → her push'ta test + APK; sürüm adı `surum-<çalıştırma no>`. İki APK:
   - Test: `https://github.com/furkankaraman755-dotcom/bilardo-ustasi/releases/download/surum-N/BilardoUstasi.apk`
   - Yayın hâli: `…/releases/download/surum-N/BlackballArena-yayin.apk`
@@ -85,6 +85,7 @@ Tarih tarih ayrıntı: PROJE_NOTLARI **Bölüm 3**. Özet:
 
 | Dönem | Sürüm | Yapılanlar |
 |---|---|---|
+| 06.12.2026 20:05 | Denetçi alt ajan TOP113'ü inceledi: 1 görsel hata (sağ kenar çizgisi sol altta) + 1 önbellek notu → düzeltildi, yeni test; referansla tekrar karşılaştırıldı. Commit `[görünüş]` → surum-114. | Furkan 114'ü dener; masa görseli; Dolar kaldırma "başla" |
 | 06.12.2026 19:45 | **surum-113: yeni top görünümü (TOP113)** yapıldı — referansla 6 tur karşılaştırma (renk farkı ort. 7/255), yuvarlanma/ayna testi, hız (eskisinden ~%45 hızlı), fizik dokunulmadı; yeni `tests/test_top113.py` (7 test), `test_beyaz_top` yeni ölçülere. Testler 168/168 + görünüş. Commit `[görünüş]` → CI. | Furkan 113'ü dener; masa görseli; Dolar kaldırma "başla" |
 | 06.12.2026 18:55 | Furkan sordu: gizlersem neler değişir? Anlatıldı (görünürlük, APK indirme girişi, arkadaşın indirememesi, derleme hakkı, Claude erişimi aynı, geri alınabilir). GitHub Pages kullanılmıyor (kontrol edildi). | Furkan'ın gizli/açık kararı; surum-112 denemesi |
 | 06.12.2026 18:45 | Furkan "depoyu sen gizle" dedi. Denendi: Claude'un bağlantısı depo ayarlarını değiştiremiyor (HTTP 403, ayar yazma izni yok). Furkan'a tarayıcıdan adımlar verildi. | Furkan gizlerse "gizledim" der → derleme kısaltılır (tam test sadece "derle"de) |
@@ -99,6 +100,7 @@ Tarih tarih ayrıntı: PROJE_NOTLARI **Bölüm 3**. Özet:
 | 6 Aralık | 109–111 | Referans video kıyası 1–2: açılışta üçgen tam dağılır, cebe giriş animasyonu, **yeni beyaz top** (6 nokta, 3B dönüş), **10 Top tam WPA** (cep seçimi, itme atışı, 3 faul), efsanevi ıstaka kazanma yolları, tam güç 3,0 masa boyu/sn, köşe ağzı 1,75 çap, ince nişan çizgisi + içi boş hayalet halka, bant sonrası kısa kayma. |
 | 6 Aralık | 112 | Referans video kıyası 3 (iki MAX ıstaka videosu, kare kare ölçüm): **kayma sürtünmesi 4 kat** (`MU_S` 0,145 → toplar referanstaki gibi hemen düz yuvarlanır, uzaktan ortadan vuruş stop değil takip eder, kavisler kısaldı), **falso gerçekçi** (`SPIN_K` 1,0; kalkık ıstakada kavis/massé eski güçte `SPIN_KE` 1,7), **120 Hz telefonda akıcı çizim** (AKICI112), **köşe cepler incelendi** (fizik referansla aynı, fark sadece resimde), **masa şablonu** (`docs/bekleyen_gorseller/masa_sablon_2400x1319.png`). Denetçi: ONAY. Testler 162/162. |
 | **6 Aralık akşam** | **113** | **Yeni top görünümü (TOP113)**: Furkan'ın referans görseli — doygun renkler, %45 numara dairesi + siyah serif rakam (6/9 altı çizgili), %55 şerit, beyaz top #F8F8F8 + 6 nokta %10, sabit önbellekli ışık (pencere yansıması + parlak nokta, kenar çizgileri, çuha yansıması), temas gölgesi. Renk/şerit/numara/nokta 3B döner. Fizik aynı. Eski görünüm `topGorunum('eski')`. |
+| **6 Aralık akşam** | **114** | 113 + denetçi düzeltmesi: sağ kenardaki parlak çizgi sol alta düşüyordu (360°'yi aşan açı) → sağda; hazne/cebe düşmede doku önbelleği. |
 
 ---
 
@@ -106,7 +108,7 @@ Tarih tarih ayrıntı: PROJE_NOTLARI **Bölüm 3**. Özet:
 
 > Furkan başka bir şey isterse o öne alınır. "Bekle/not al" → not; "başla" → yap.
 
-**0. Furkan surum-113'ü telefonda dener** (113: yeni toplar referans görsele benziyor mu, numaralar okunuyor mu, ucuz telefonda kasma var mı; 109–112 dahil, kontrol listesi Bölüm 7 → 0). 112'den özellikle:
+**0. Furkan surum-114'ü telefonda dener** (113: yeni toplar referans görsele benziyor mu, numaralar okunuyor mu, ucuz telefonda kasma var mı; 109–112 dahil, kontrol listesi Bölüm 7 → 0). 112'den özellikle:
 - Uzaktan ortadan vuruşta beyaz takip ediyor mu, toplar düz gidip "gerektiği yerde" duruyor mu?
 - **Geri çekme yeterli mi?** Başlangıç ıstakasıyla uzaktan/yumuşak geri çekme artık zayıf (falso kaymayla söner). Zayıf gelirse **`SPIN_K`'yı artır, `MU_S`'e dokunma** (MU_S referans ölçümü; surum-81'deki "geri falso etkisiz" dersine bkz. Bölüm 5).
 - Hareket akıcı mı (120 Hz)?
