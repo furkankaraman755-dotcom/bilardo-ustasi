@@ -9,7 +9,7 @@
 
 ## 0. Son durum (her işlemde güncellenir)
 
-- **Son güncelleme:** 06.12.2026 18:45
+- **Son güncelleme:** 06.12.2026 18:55
 - **Son sürüm:** surum-112 (testler 162/162) — test APK: `…/releases/download/surum-112/BilardoUstasi.apk`, yayın: `…/surum-112/BlackballArena-yayin.apk`
 - **Az önce yapılan:** Proje yeni Claude hesabına bağlandı (GitHub erişimi + yazma izni çalışıyor). "Her işlemde DEVIR_TESLIM güncellenir" kuralı CLAUDE.md'ye ve buraya eklendi.
 - **Şu an beklenen:** Furkan surum-112'yi telefonda dener (§6 → 0).
@@ -84,6 +84,7 @@ Tarih tarih ayrıntı: PROJE_NOTLARI **Bölüm 3**. Özet:
 
 | Dönem | Sürüm | Yapılanlar |
 |---|---|---|
+| 06.12.2026 18:55 | Furkan sordu: gizlersem neler değişir? Anlatıldı (görünürlük, APK indirme girişi, arkadaşın indirememesi, derleme hakkı, Claude erişimi aynı, geri alınabilir). GitHub Pages kullanılmıyor (kontrol edildi). | Furkan'ın gizli/açık kararı; surum-112 denemesi |
 | 06.12.2026 18:45 | Furkan "depoyu sen gizle" dedi. Denendi: Claude'un bağlantısı depo ayarlarını değiştiremiyor (HTTP 403, ayar yazma izni yok). Furkan'a tarayıcıdan adımlar verildi. | Furkan gizlerse "gizledim" der → derleme kısaltılır (tam test sadece "derle"de) |
 | 06.12.2026 18:40 | Furkan sordu: gizli depo neden ücretli? Anlatıldı: gizlemek bedava, ücret sadece GitHub'ın derleme makinesi (aylık hak aşılırsa). Öneri: gizliye alınırsa derleme kısaltılır (tam test takımı her push'ta değil) → hak yeter. Not: APK içindeki oyun kodu (index.html) gizli depoda da APK'dan okunabilir. | Furkan'ın gizli/açık kararı; surum-112 denemesi |
 | 06.12.2026 18:35 | Furkan sordu: depoyu başkaları görebilir mi? Cevap: evet, depo public. Gizliye almanın yolu ve sonuçları anlatıldı (karar Furkan'da). | Furkan'ın gizli/açık kararı; surum-112 denemesi |
