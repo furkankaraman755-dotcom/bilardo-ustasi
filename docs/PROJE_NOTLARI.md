@@ -1,15 +1,15 @@
 # Blackball Arena — Proje Not Defteri
 
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
-Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
+Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."** · Başka Claude hesabına devir: önce **`docs/DEVIR_TESLIM.md`**.
 
-Son güncelleme: 6 Aralık 2026, 07:00 (surum-112: referans kayma + 120 Hz akıcılık) · Son sürüm: **surum-112** · Sıradaki: **Furkan surum-112'yi telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
+Son güncelleme: 6 Aralık 2026, 18:30 (devir teslim: docs/DEVIR_TESLIM.md) · Son sürüm: **surum-112** · Sıradaki: **Furkan surum-112'yi telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
 
 **İçindekiler**
 0. **Tek bakışta: neredeyiz** (yeni sohbette önce burası)
 1. Projenin kimliği ve Furkan'ın kuralları
 2. Teknik altyapı (kod, kayıt, ekranlar, testler, derleme)
-3. Şimdiye kadar ne yaptık (19 Kasım → surum-111, tarih sırasıyla)
+3. Şimdiye kadar ne yaptık (19 Kasım → surum-112, tarih sırasıyla)
 4. Oyunun içeriği (masalar, fiyatlar, sandıklar, lig)
 5. Yaşanan hatalar ve dersler
 6. Konuşulan kararlar (maliyet, sunucu, paket adı, dil, ıstaka, 10 Top WPA, bant fiziği, referans video fiziği, giriş, Antrenman, Efsanevi kazanma yolları, nişan çizgileri, cep seçimi, 8 Top kuralları, beyaz top, 6 Aralık fizik ayarları)
@@ -19,9 +19,9 @@ Son güncelleme: 6 Aralık 2026, 07:00 (surum-112: referans kayma + 120 Hz akıc
 
 ## BÖLÜM 0 — Tek bakışta: neredeyiz (6 Aralık 2026, surum-112)
 
-**Oyun şu an ne durumda?** Telefonda çalışan, çevrim dışı (sunucusuz) bir bilardo oyunu. 8 Top, 9 Top, 10 Top (tam WPA), Turnuva, Antrenman (Serbest + Oluşturucu Modu) oynanıyor; rakip yapay zekâ. Giriş ekranları (14 dil), ülke seçimi, mağaza, masalar, ıstakalar (efsaneviler dahil), lig, günlük ödüller var. Online, hesap sunucusu, gerçek ödeme ve reklam **henüz yok** (Hetzner kurulunca). Testler **159/159**.
+**Oyun şu an ne durumda?** Telefonda çalışan, çevrim dışı (sunucusuz) bir bilardo oyunu. 8 Top, 9 Top, 10 Top (tam WPA), Turnuva, Antrenman (Serbest + Oluşturucu Modu) oynanıyor; rakip yapay zekâ. Giriş ekranları (14 dil), ülke seçimi, mağaza, masalar, ıstakalar (efsaneviler dahil), lig, günlük ödüller var. Online, hesap sunucusu, gerçek ödeme ve reklam **henüz yok** (Hetzner kurulunca). Testler **162/162**.
 
-**Son dört günde yapılanlar (surum-96 → 111):**
+**Son günlerde yapılanlar (surum-96 → 112):**
 | Sürüm | Ne yapıldı |
 |---|---|
 | 96 | Antrenman → **Oluşturucu Modu** (masa düzenleyici) |
@@ -37,8 +37,8 @@ Son güncelleme: 6 Aralık 2026, 07:00 (surum-112: referans kayma + 120 Hz akıc
 | 108 | **Sapma çizgisi** her zaman düz, 90° teğet, 1,5 çap |
 | 109 | Referans video kıyası 1: açılışta üçgen tamamen dağılır (küme çözücü), referans videodaki gibi cebe giriş, çizgili topta numara dairesi %45, ıstaka vuruştan hemen sonra kaybolur |
 | **110** | **Yeni beyaz top** (fildişi, 6 siyah nokta %12, 3B dönüş) · **10 Top tam WPA** (cep elle, açılış kuralı, itme atışı, 3 faul = kayıp, masadan çıkan top faul, süre dolması faul) · **efsanevi ıstaka kazanma yolları** (sezon Astra+, her 10 turnuva şampiyonluğu, 500 galibiyet, mağazada 5B 🪙) · **fizik:** tam güç 3,0 masa boyu/sn, köşe ağzı 1,75 çap, bant paralel 0,90, çene teması tek kez (ölçüldü) · 109 denetçi bulguları |
-| **112** | Referans video kıyası 3: **kayma `MU_S` 0,145** (referans gibi kısa kayma, düz yollar, uzaktan ortadan vuruş takip eder) · **falso `SPIN_K` 1,0** (kalkık ıstaka 1,7) · **120 Hz akıcı çizim** (AKICI112) · masa şablonu |
 | **111** | Referans video kıyası 2: **nişan** ince beyaz çizgi + koyu kenar, ana çizgi hayalet topun **merkezine** kadar, hayalet **içi boş ince halka** · **bant sonrası kısa kayma** (sert çarpmada ek hız kaybı) |
+| **112** | Referans video kıyası 3: **kayma `MU_S` 0,145** (referans gibi kısa kayma, düz yollar, uzaktan ortadan vuruş takip eder) · **falso `SPIN_K` 1,0** (kalkık ıstaka 1,7) · **120 Hz akıcı çizim** (AKICI112) · masa şablonu |
 
 **Şu an geçerli önemli kurallar ve değerler (değiştirmeden önce Furkan'a sor):**
 - **8 Top kuralları** = surum-97 (bant faulü yok, masadan çıkan top cebe sayılır). Kural değişikliği sadece Furkan/arkadaş açıkça isterse.
@@ -52,7 +52,7 @@ Son güncelleme: 6 Aralık 2026, 07:00 (surum-112: referans kayma + 120 Hz akıc
 - **İsim kuralı:** kodda, yorumlarda, testlerde, notlarda başka oyunun adı yazılmaz; "referans video / referans oyun" denir.
 - **Derleme:** Furkan "derle" ya da "başla" demeden APK derlenmez; "bekle / not al" → sadece not.
 
-**Sıradaki (tek sıra, ayrıntı Bölüm 7):** 0) Furkan surum-111'i telefonda dener → 1) referans oyundan 2 kısa video (%100 tek atış, takip + geri çekme) gelince en yüksek hız ve kayma birebir ayarlanır → 2) Furkan'ın kararları (Bölüm 7 → 2) → 3) görseller (Kızıl Taç 1. form, 8 toplu yükleme ekranı, 10 Top masası, F-01 falso arayüzü) → 4) ödül bağlantıları ve boş ıstaka sekmeleri → … → büyük aşamalar (Hetzner sunucu, online 1'e 1, Play Store).
+**Sıradaki (tek sıra, ayrıntı Bölüm 7):** 0) Furkan surum-112'yi telefonda dener (geri çekme yeterli mi?) → 1) masa görseli (şablona göre) → 2) Dolar/Nakit kaldırma ("başla" bekliyor) ve Furkan'ın diğer kararları (Bölüm 7 → 2) → 3) görseller (Kızıl Taç 1. form, 8 toplu yükleme ekranı, 10 Top masası, F-01 falso arayüzü) → 4) ödül bağlantıları ve boş ıstaka sekmeleri → … → büyük aşamalar (Hetzner sunucu, online 1'e 1, Play Store).
 
 ## BÖLÜM 1 — Projenin kimliği
 
@@ -69,7 +69,7 @@ Son güncelleme: 6 Aralık 2026, 07:00 (surum-112: referans kayma + 120 Hz akıc
 | APK indirme (yayın hâli) | `…/releases/download/surum-N/BlackballArena-yayin.apk` — test modu kapalı, gerçek oyuncu gibi (1.000 çip), ayrı kayıt |
 | Paket adı | **`com.blackballarena.game`** (kalıcı, surum-72'den beri; eskisi `com.bilardoustasi.oyun`) |
 | Tasarım dili | surum-76'dan beri: mavi ana menü + altın; giriş/mağaza/masalar Furkan'ın 3B görselleri. Eski ekranlarda siyah-altın-mor |
-| Para birimleri | **Çip** (oyun parası), **Nakit / Dolar** (yeşil banknot; kutular ve sandıklar), **Elmas** (lig ödülü) |
+| Para birimleri | **AC** (yeni çip, oyun parası) ve **Elmas**. **Nakit/Dolar kaldırılacak** (6 Aralık kararı; kodda hâlâ var, "başla" bekliyor — Bölüm 7 → 2) |
 | Sunucu | Henüz yok. Karar: **Hetzner**; Firebase'in rolü sonra konuşulacak |
 
 ### Furkan'ın kalıcı kuralları
@@ -760,6 +760,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 | surum-103 CI'da derlenmedi | Yeni test `numpy` kullandı; CI'da sadece pytest/playwright/pillow kurulu | Testlerde numpy yok, PIL kullan → surum-104 |
 | Yeni sohbette yanlış işe başlandı (surum-98) | Defterde iki ayrı "sıra" vardı (başlıkta 7 madde, Bölüm 7'de 8T) | Tek "Sıradaki" satırı; emin değilsem Furkan'a sorarım |
 | İlk geri falso etkisizdi (surum-81 ayarı) | Kayma sürtünmesi (MU_S) gerçek değerde çok güçlüydü, dönüş temastan önce bitiyordu | MU_S 0.16→0.035, SPIN_K 1.7; ölçüm testleri (`test_fizik`) |
+| Ortadan vuruş her mesafede stop, falsolu beyaz uzun kavis (surum-111'e kadar) | `MU_S` 0,035 referansın 1/4'ü, `SPIN_K` 1,7 gerçeğin 2 katı | surum-112: `MU_S` 0,145 + `SPIN_K` 1,0 (kalkık 1,7). Geri çekme zayıf gelirse `SPIN_K` artır, `MU_S`'i tekrar düşürme |
 
 > Siyah ekran, bozuk ekran ya da çalışmayan düğme olursa: **Ayarlar → Hakkında → 📋 Hata raporunu kopyala**, sohbete yapıştır (ya da ekran görüntüsü). Oyunu silmeden önce yapılmalı.
 
@@ -818,7 +819,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 > Kural: bu liste **tek sıradır**. Furkan başka bir şey isterse o iş öne alınır; "bekle/not al" derse buraya not olarak eklenir, "başla" denmeden yapılmaz.
 
-**0. Furkan surum-111'i telefonda dener** (109 ve 110'un yenilikleri de 111'in içinde) — kontrol listesi:
+**0. Furkan surum-112'yi telefonda dener** (109–111 yenilikleri de içinde; 112 maddeleri yukarıdaki "Durum" satırında) — kontrol listesi:
 - **Nişan (111):** çizgiler ince ve koyu kenarlı mı, ana çizgi hayalet topun ortasına kadar gidiyor mu, halka içi boş ve ince mi? Telefonda çok mu ince/silik? (ayar: `LW` 2,4, kenar `LW+2,8`, halka beyaz 1,8 / koyu 3,8 px)
 - **Bant (110/111):** sert atışta top banttan sonra biraz daha yavaşlıyor mu (referanstaki gibi)? Bant boyunca kayan top daha az hız kaybediyor mu (paralel 0,90)?
 - **Güç (110):** tam güç daha sert (3,0 masa boyu/sn); aynı yüzde eskisinden ~%21 hızlı. Çok mu sert, kontrol zor mu? Başlangıç ıstakasıyla açılışta üçgen tamamen dağılıyor mu?
@@ -828,7 +829,7 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Efsanevi (110):** yayın APK'sında Efsanevi sekmesinde 5B 🪙 fiyat görünüyor mu; Başarımlar'da "Efsanevi yol: 500 galibiyet".
 - **109'dan kalanlar:** açılış dağılması (`CL_MIX` 0,6), cebe giriş (1–2 sekme, kenarın altına kayma), çizgili top numaraları (%45), ıstakanın vuruştan hemen sonra kaybolması, sapma çizgisi (108), vuruş hissi ve tekerlek 0,02°/px (106), Çıkış Yap (105), Kızıl Taç ve Sakura akıcılığı, Oluşturucu paleti.
 
-**1. Referans oyundan iki kısa video (Furkan gönderince) → fiziği birebir ayarla** — **6 Aralık 05:15: 2 uzun MAX ıstaka videosu geldi ve incelendi (aşağıda "Referans video kıyası 3"). Asıl fark kayma sürtünmesi (`MU_S` ≈0,15 önerisi). Furkan'ın "başla"sı bekleniyor.**
+**1. ✅ Referans videoyla fizik (surum-112'de yapıldı: `MU_S` 0,145, `SPIN_K` 1,0, 120 Hz akıcılık).** Sıradaki: **masa görseli** (şablon `docs/bekleyen_gorseller/masa_sablon_2400x1319.png`). Geri çekme zayıf gelirse `SPIN_K` artırılır, `MU_S`'e dokunulmaz. Aşağıdaki maddeler eski plan (kayıt):
 - **Boş masada %100 güçle tek atış** (mümkünse ıstakanın Güç değeri görünsün) → en yüksek hız (`MAXV`, şu an 3,0 masa boyu/sn) ve kayma→yuvarlanma geçişi ölçülür.
 - **Bir topa takip, bir topa geri çekme atışı** → kayma sürtünmesi (`MU_S` 0,035) ve falso gücü (`SPIN_K` 1,7) ölçülür.
 - Ölçüm araçları: `/home/claude/vid/tools/track.py` (beyaz top izleme, çuha kutusu içinde), `ana.py`/`det.py` (hız profili). Yeni sohbette yoksa yeniden yazılır: OpenCV ile beyaz top (V>190, S<70, açma 7×7), 0,05 sn adımla hız; ölçek = köşe cep merkezleri arası mesafe (bizde 784 birim) ya da top çapı.

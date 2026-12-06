@@ -1,0 +1,140 @@
+# Blackball Arena — Devir Teslim (BURADAN BAŞLA)
+
+> Bu dosya, projeyi **başka bir Claude hesabına / yeni bir sohbete** devretmek için yazıldı (6 Aralık 2026, surum-112).
+> Yeni Claude: önce bu dosyayı, sonra `docs/PROJE_NOTLARI.md` → Bölüm 0 ve Bölüm 7'yi oku. Ayrıntıların tamamı oradadır.
+> Depo **herkese açık (public)**: buraya şifre, anahtar, kişisel bilgi yazılmaz.
+
+---
+
+## 1. Yeni hesapta ilk adımlar (Furkan için)
+
+1. Yeni Claude hesabında GitHub bağlantısını kur ve Claude'a **`furkankaraman755-dotcom/bilardo-ustasi`** deposuna erişim ver (Claude GitHub uygulaması bu depoya kurulu olmalı; Claude'un commit/push yapabilmesi için **yazma izni** gerekir).
+2. Yeni sohbete şu ilk mesajı yaz:
+   **"docs/DEVIR_TESLIM.md ve docs/PROJE_NOTLARI.md dosyalarını oku, oradan devam et."**
+3. Claude sana nerede kaldığımızı ve sıradaki işi söyleyecek. Sonra her zamanki gibi: "başla", "bekle / not al", "derle".
+
+**Yeni Claude için:** Depoyu klonla, `CLAUDE.md` kurallarına uy, işe başlamadan `git pull` yap (başka sohbet de çalışıyor olabilir). Furkan sadece telefondan çalışıyor; bilgisayarı yok. Onunla **Türkçe**, kısa ve net konuş.
+
+---
+
+## 2. Proje bir bakışta
+
+| | |
+|---|---|
+| Oyun | **Blackball Arena** — mobil (Android) bilardo oyunu. Şimdilik çevrim dışı, rakip yapay zekâ. Online/çok oyunculu olacak. |
+| Hedef | Önce Google Play (Türkiye), sonra **global**. Referans oyundan **daha iyi** olmak. Fark yaratacak şey: **8 Top, 9 Top, 10 Top, Snooker ve 3 Bant — hepsi online.** |
+| En önemli öncelik (Furkan, 4 Aralık) | **Gerçekçi fizik ve gerçek bilardo hissi** (top, ıstaka, falso, vuruş kontrolleri). Referans oyun gibi "sade, net, tahmin edilebilir". |
+| Paket adı | `com.blackballarena.game` (kalıcı) |
+| Sunucu | Henüz yok. Karar: **Hetzner** (Firebase'in rolü sonra konuşulacak). |
+| Para birimleri (6 Aralık kararı) | **AC** (yeni çip) ve **Elmas**. **Dolar/Nakit kaldırılacak** (kod tarafı henüz yapılmadı, "başla" bekliyor — bkz. §6). |
+| Görseller | Furkan kendi yapay zekâ aracıyla üretir; Claude **resim üretmez**, gelen görselleri parçalar, temizler, hizalar, oyuna yerleştirir. |
+| İleride | Furkan projeyi bir (insan) yazılımcıya da devretmeyi düşünüyor → kod ve belgeler herkesin anlayacağı şekilde tutulmalı. |
+
+---
+
+## 3. Furkan'la çalışma kuralları (kısa; tam liste PROJE_NOTLARI Bölüm 1)
+
+1. **"Bekle / başlama / not al"** → sadece not al (PROJE_NOTLARI Bölüm 7'ye). **"Başla" / "yap"** → uygula. **"Derle"/"başla"** denmeden APK derlenmez.
+2. **Başka hiçbir özelliğin ayarı bozulmaz.** Yeni özellikler mümkünse dosya sonuna eklenen sarmalayıcı betiklerle eklenir.
+3. **Ekranlar Furkan'ın görsellerine birebir**, görsel parçalanarak, tam ekran yapılır; kodla çizilmiş taklit istenmez. Görseller `a/` klasörüne **dosya** olarak konur (HTML'e base64 gömülmez).
+4. **Her işten sonra:** test → commit → push → CI (`surum-N`) → indirme bağlantısını ver → `PROJE_NOTLARI.md` ve `YOL_HARITASI.md` güncelle.
+5. Belge/not commit'lerine **`[skip ci]`** yaz (yoksa CI boş bir sürüm numarası harcar). Görünüşü bilerek değiştiren commit'e **`[görünüş]`** yaz (yoksa CI derlemez).
+6. **Büyük işlerde denetçi alt ajan** çalışır; Furkan'a haber vermeden kapatılmaz.
+7. **"✅ yetmez":** iş bitti demek, o kısmın eksiksiz ve profesyonel olması demek.
+8. **Token tasarrufu:** kısa cevap, aynı dosyayı tekrar tekrar okuma yok, az ekran görüntüsü, alt ajana sadece gereken kısım + kısa rapor. **Ama kalite/test asla düşürülmez.**
+9. **Başka oyunun adı** kodda, yorumda, testte, notlarda **yazılmaz** → "referans oyun / referans video" denir. Tasarım bizim temamızda kalır.
+10. Gerçek kişi benzerliği, telifli karakter, başka oyunun logosu kullanılmaz.
+11. Fizik değerleri (Bölüm 0'daki liste) **Furkan'a sormadan değiştirilmez.**
+
+---
+
+## 4. Teknik yapı (kısa; ayrıntı PROJE_NOTLARI Bölüm 2)
+
+- **Tek sayfa oyun:** `index.html` (~7.800 satır; HTML+CSS+JS). Görseller `a/` (~170 dosya). Capacitor ile Android'e sarılır (`capacitor.config.json`, `native/`).
+- **Yapı:** çekirdek oyun dosyanın başında; sonraki her özellik dosyanın sonunda ayrı `<script>` bloklarında, eski fonksiyonları **sarmalayarak** eklenir (ör. `V6`, `MENU7`, `LOGIN8`, `TEN10`, `DONUSUM`, `AKICI112`). Blok başlıklarında hangi sürümde, neden eklendiği yazar.
+- **Fizik:** sabit 1/60 sn adım (`stepFrame`, 20 alt adım), birikimli döngü (`loop`). Önemli sabitler: `MAXV`, `GEXP`, `MU_S`, `SPIN_K`, `SPIN_KE`, `ROLL_RES`, `CB8`, `RAIL_SPIN`, `CJ`/`SJ`, `JAW_E`/`JAW_T`, `BALL_E`. Masa: oyun alanı 760×380 birim, top yarıçapı `R` 11,75. Fizik çizgilerini görmek: `BANT_DEBUG=true`.
+- **Kayıt:** telefonda `localStorage` (`save`). Test modu tek bayrak: `window.BBA_DEV` (test APK'da açık, yayın APK'da kapalı).
+- **Testler:** `tests/` (pytest + Playwright, **162 test**). Hepsi ~13 dk sürer → parça parça çalıştırmak pratik. CI'da sadece pytest/playwright/pillow var: **testlerde numpy kullanma.** `test_gorunus` ekran görüntülerini önceki commit'le karşılaştırır.
+- **Derleme (CI):** `.github/workflows/build.yml` → her push'ta test + APK; sürüm adı `surum-<çalıştırma no>`. İki APK:
+  - Test: `https://github.com/furkankaraman755-dotcom/bilardo-ustasi/releases/download/surum-N/BilardoUstasi.apk`
+  - Yayın hâli: `…/releases/download/surum-N/BlackballArena-yayin.apk`
+  - Yeni APK'dan önce eskisi telefondan silinmeli (test imzası).
+- **Ortam ipuçları (Claude'un bulut ortamı):** dış ağ kısıtlı; GitHub'a `gh` ile erişilir. `gh release view` (GraphQL) hata verebilir → `gh api repos/furkankaraman755-dotcom/bilardo-ustasi/releases/tags/surum-N` (REST) kullan. CI durumu: `gh api repos/…/actions/runs?per_page=2`.
+- **Hata raporu:** oyunda Ayarlar → Hakkında → 📋 Hata raporunu kopyala (Furkan sohbete yapıştırır).
+- **Araçlar:** `docs/araclar/` (ıstaka hizalama, video ölçüm araçları `docs/araclar/video/OKU.md`).
+
+---
+
+## 5. Şimdiye kadar yapılanlar (19 Kasım → 6 Aralık 2026, surum-1 → surum-112)
+
+Tarih tarih ayrıntı: PROJE_NOTLARI **Bölüm 3**. Özet:
+
+| Dönem | Sürüm | Yapılanlar |
+|---|---|---|
+| 19–20 Kasım | ilk sürümler | Godot yerine web tabanlı oyun + GitHub Actions ile APK kararı. 8 Top oyunu, temel fizik, ıstakalar, masa temaları, mağaza. |
+| 21–22 Kasım | 63–71 | Furkan'ın görsellerinden ekranlar (giriş, menü, hediyeler, logo), uygulama simgesi, siyah ekran düzeltmeleri, arka plandan 30 sn sonra yeniden başlatma (hile önleme), çip/nakit simgeleri, ıstaka standardı, 15+ masa teması, Özel Teklif, Sürpriz Kutuları efekti, 21 günlük lig sezonu. |
+| 25–26 Kasım | 72–77 | Paket adı `com.blackballarena.game`, hata avı (22 düzeltme), görev haritası (`GOREV_HARITASI.md`), güvenlik ağı, V6 katmanı (12 yeni görsel: giriş, menü, mağaza, masalar), "çoğu buton çalışmıyor" acil düzeltmesi, kalite aşaması (AŞAMA K) eklendi. |
+| 27 Kasım – 3 Aralık | 78–91 | Yeni ana ekran MENU7 (2400×1080), yeni giriş LOGIN8 (14 dil), açılış ekranı, **fizik yenilendi** (falso, kavis, massé — referans videolara göre), nişan çizgileri, **10 Top modu (WPA)**, bant yansıma hatası, profesyonel top/masa fiziği. |
+| 4 Aralık | 92–98 | Referans maç videosu ölçümü → top fiziği; giriş pencereleri animasyonu; **Oluşturucu Modu** (masa düzenleyici); **Efsanevi ıstaka koleksiyonu** (Sakura Katana); bayraklar, ülke değiştirme. |
+| 5 Aralık | 99–108 | 8 Top kuralları geri (surum-97 hâli), cebi oyuncu seçer; nişan çizgileri güçten bağımsız; ıstakanın Nişan/Güç değerleri çizgi boyu ve hıza bağlı; **Kızıl Taç** (şekil değiştiren efsanevi ıstaka); Çıkış Yap; vuruş hissi (ince ayar tekerleği, güç çubuğu, vuruş iptali); sapma çizgisi. |
+| 6 Aralık | 109–111 | Referans video kıyası 1–2: açılışta üçgen tam dağılır, cebe giriş animasyonu, **yeni beyaz top** (6 nokta, 3B dönüş), **10 Top tam WPA** (cep seçimi, itme atışı, 3 faul), efsanevi ıstaka kazanma yolları, tam güç 3,0 masa boyu/sn, köşe ağzı 1,75 çap, ince nişan çizgisi + içi boş hayalet halka, bant sonrası kısa kayma. |
+| **6 Aralık** | **112** | Referans video kıyası 3 (iki MAX ıstaka videosu, kare kare ölçüm): **kayma sürtünmesi 4 kat** (`MU_S` 0,145 → toplar referanstaki gibi hemen düz yuvarlanır, uzaktan ortadan vuruş stop değil takip eder, kavisler kısaldı), **falso gerçekçi** (`SPIN_K` 1,0; kalkık ıstakada kavis/massé eski güçte `SPIN_KE` 1,7), **120 Hz telefonda akıcı çizim** (AKICI112), **köşe cepler incelendi** (fizik referansla aynı, fark sadece resimde), **masa şablonu** (`docs/bekleyen_gorseller/masa_sablon_2400x1319.png`). Denetçi: ONAY. Testler 162/162. |
+
+---
+
+## 6. Bundan sonra (TEK SIRA — PROJE_NOTLARI Bölüm 7 ile aynı)
+
+> Furkan başka bir şey isterse o öne alınır. "Bekle/not al" → not; "başla" → yap.
+
+**0. Furkan surum-112'yi telefonda dener** (109–111 yenilikleri dahil; kontrol listesi Bölüm 7 → 0). 112'de özellikle:
+- Uzaktan ortadan vuruşta beyaz takip ediyor mu, toplar düz gidip "gerektiği yerde" duruyor mu?
+- **Geri çekme yeterli mi?** Başlangıç ıstakasıyla uzaktan/yumuşak geri çekme artık zayıf (falso kaymayla söner). Zayıf gelirse **`SPIN_K`'yı artır, `MU_S`'e dokunma** (MU_S referans ölçümü; surum-81'deki "geri falso etkisiz" dersine bkz. Bölüm 5).
+- Hareket akıcı mı (120 Hz)?
+
+**1. Masa görseli (Furkan gönderecek)** — `masa_sablon_2400x1319.png` şablonuna göre: bant iç kenarı/çeneler kırmızı çizgide, delikler siyah dairelerde ve aynı büyüklükte, delik içi koyu ve derin (masaya bakan tarafta parlak halka yok), çeneler düz 45°. Ölçü tutmasa da Claude hizalar. Masa resmi oyunda 844×464 birime gerilir (`a/` içindeki masa resimleri 1350×742).
+
+**2. Dolar/Nakit'i kaldırma ("başla" bekliyor)** — kararlar: dolarla alınanlar → **Elmas**; dolar veren ödüller → **AC ve Elmas** (oran başlarken sorulacak); mağazadaki Dolar sekmesinin yerine ne geleceğini **Furkan getirecek**; eski `save.cash` bakiyesi ne olacak (sorulacak). Kod yerleri listesi: Bölüm 7 → 2.
+
+**3. Furkan'ın diğer kararları** — efsanevi eşikleri; 8 Top açılış kuralı (arkadaşın kararı); çene sekmesi (`JAW_E`); 8 Top'ta cebi elle seçme diğer odalarda da olsun mu.
+
+**4. Görseller (Furkan gönderince)** — Kızıl Taç 1. form büyük görseli · 8 toplu yükleme ekranı görseli · 10 Top masa görseli · F-01 özel falso arayüzü.
+
+**5. Istaka ekranı ve ödül bağlantıları** — sandık/kutu/turnuva ödülleri yeni ıstakalara bağlanmalı; boş sekmeler (Zafer, Sürpriz, Ülke).
+
+**6. Ana ekrandan düşenler** (Görevler, Başarılar, Günlük Sandık, Özel Teklif, Sezon süresi) · Sıralama'ya ayrı ekran · pencere animasyonları diğer ekranlara.
+
+**7. 8 Top gerçekçilik devamı (AŞAMA 8T, açık istekle)** — throw, squirt, bant teması (3 Bant öncesi şart), gerçek sesler, botların falso kullanması.
+
+**8. Kalite (AŞAMA K)** — referans video ile ekran ekran karşılaştırma; eski mor ekranlar yeni tasarıma.
+
+**9. Teknik (Aşama 1)** — bellek/APK boyutu/açılış süresi bütçeleri, bütün metinler 14 dile, CSS ayrı dosya.
+
+**10. Büyük aşamalar** (ayrıntı `YOL_HARITASI.md`): Hetzner sunucu → giriş ve bulut kayıt → ekonomi sunucuda → **online 1'e 1** → gelir (AdMob + Google Play ödeme) → Play Store hazırlığı → kapalı test (12 kişi, 14 gün) → Türkiye'de yumuşak çıkış → global (8/9/10 Top, Snooker, 3 Bant online).
+
+---
+
+## 7. Belgeler haritası
+
+| Dosya | Ne için |
+|---|---|
+| `CLAUDE.md` | Claude'un depo kuralları (her sohbette otomatik okunur) |
+| `docs/DEVIR_TESLIM.md` | **Bu dosya** — devir teslim, başlangıç noktası |
+| `docs/PROJE_NOTLARI.md` | Ana defter: Bölüm 0 tek bakış · 1 kimlik ve kurallar · 2 teknik · 3 tarihçe · 4 içerik · 5 hatalar ve dersler · 6 kararlar · **7 sıradaki işler** + referans video kıyasları |
+| `docs/YOL_HARITASI.md` | Büyük fazlar (0–9), maliyetler, riskler, değişiklik günlüğü |
+| `docs/GOREV_HARITASI.md` | Somut görevler (aşama aşama), "Sıradaki görev" bölümü |
+| `docs/CIHAZ_TEST_LISTESI.md` | Telefonda deneme listesi |
+| `docs/lig-sunucu.md` | Lig ve sunucu tasarımı |
+| `docs/bekleyen_gorseller/` | Gelecek görseller için şablonlar/bekleyenler |
+| `docs/araclar/` | Yardımcı betikler (ıstaka hizalama, video ölçümü) |
+
+---
+
+## 8. En önemli dersler (tamamı Bölüm 5)
+
+- Furkan'ın görselleri birebir kullanılmazsa iş beğenilmiyor; kodla çizilmiş taklit yapma.
+- Görselleri base64 gömmek siyah ekrana yol açtı → dosya olarak `a/`.
+- `.click()` testleri görünmez katmanların dokunuşu yuttuğunu göremez → dokunuş testleri var, onları kullan.
+- Satır ortasında `//` yorum kullanma (tek satır kod yutuluyor) → `/* */`.
+- `const`'a tanımlanmadan erişim (TDZ) açılışı bozar → sona eklenen bloklarda `window.` / try-catch.
+- Görünüş değişen commit'te `[görünüş]` unutulursa CI APK çıkarmaz; belge commit'inde `[skip ci]` unutulursa boş sürüm çıkar.
+- Fizikte tek atıştan sonuç çıkarma; referans videoda birçok atış ölç (araçlar `docs/araclar/video/`).
