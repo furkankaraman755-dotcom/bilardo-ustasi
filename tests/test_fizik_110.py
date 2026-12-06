@@ -45,3 +45,16 @@ def test_cene_temasi_tek_kez(game):
     assert jaw > 40, jaw
     assert rep == 0, rep
     no_errors(g)
+
+
+def test_bant_sonrasi_kisa_kayma(game):
+    """surum-111 (referans video 2): sert dik çarpmada dönüş tam ters dönmez → banttan sonra kısa kayma ile ek hız kaybı; yavaş dokunuşta etki yok."""
+    g = game(); g.login()
+    r = g.js(r"""()=>{const D=2*R,run=v=>{startGame('2p',null,{kind:'2p',game:'8'});for(const b of balls)if(b!==cue){b.pot=true;b.x=b.y=-999;}shots=1;
+        cue.x=TW*.3;cue.y=TH-R-40;cue.vx=0;cue.vy=v*D/60;cue.wx=0;cue.wy=cue.vy;moving=true;let hit=-1,slip=0;const L=[];
+        for(let n=0;n<40;n++){stepFrame();L.push(Math.hypot(cue.vx,cue.vy)*60/D);if(hit<0&&cue.vy<0){hit=n;slip=Math.abs(cue.vy-cue.wy)/Math.abs(cue.vy);}}
+        const s0=L[hit],s1=L[Math.min(L.length-1,hit+15)];return {slip,drop:1-s1/s0};};
+      return {fast:run(50),slow:run(4)};}""")
+    assert r['fast']['slip'] > 0.3 and r['fast']['drop'] > 0.03, r   # sert: kayma başlar, 0,25 sn'de yuvarlanmanın (%0,9) çok üstünde kayıp
+    assert r['slow']['slip'] < 0.12, r                                # yavaş dokunuş: neredeyse yuvarlanarak döner
+    no_errors(g)

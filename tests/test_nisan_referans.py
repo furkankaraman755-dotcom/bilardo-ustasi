@@ -32,14 +32,14 @@ def test_hedef_boyu_kesme_acisina_bagli_ve_beyaz_sekme_kisa(game):
           const ob=tp.b,nd=Math.hypot(ob.x-tp.gx,ob.y-tp.gy),nx=(ob.x-tp.gx)/nd,ny=(ob.y-tp.gy)/nd,vl=Math.hypot(tp.vx,tp.vy),ldx=tp.vx/vl,ldy=tp.vy/vl;
           const L=aimTargetLine(ob,nx,ny,ldx,ldy),len=Math.hypot(L[1][0]-L[0][0],L[1][1]-L[0][1]),c=ldx*nx+ldy*ny;
           const pc=predictCue(tp.gx,tp.gy,ldx,ldy,nx,ny,Math.hypot(tp.gx-cue.x,tp.gy-cue.y),deflectL(Math.max(0,Math.min(1,c))),ob,tp.st0);let pl=0;for(let i=1;i<pc.length;i++)pl+=Math.hypot(pc[i][0]-pc[i-1][0],pc[i][1]-pc[i-1][1]);
-          const main=aimTrimEnd([[cue.x,cue.y],...tp.pts.slice(1)]),e=main[main.length-1];
+          const main=[[cue.x,cue.y],...tp.pts.slice(1)],e=main[main.length-1]; /* surum-111: çizilen ana çizgi kırpılmaz */
           out.push({off,sy,len,want:aimL(cueById(save.cue))*c,dmax:deflectL(Math.max(0,Math.min(1,c))),pl,endGap:Math.hypot(e[0]-tp.gx,e[1]-tp.gy)});}}
       spinY=0;drawAim();return out;})()""")
     assert len(r) >= 12
     for c in r:
         assert abs(c['len'] - c['want']) < 1e-6, c                 # surum-101: boy = L × cos(kesme)
         assert c['pl'] <= c['dmax'] + 0.5, c                       # beyaz sapma ≤ 0,65·L·sin(θ)
-        assert abs(c['endGap'] - 11.75) < 0.05, c                  # ana çizgi hayalet topun kenarında biter
+        assert c['endGap'] < 0.05, c                               # surum-111: ana çizgi hayalet topun merkezinde biter
     full = [c for c in r if c['off'] == 0][0]
     assert full['len'] > 0.99 * 2 * 2 * 11.75                       # tam vuruş: L (Başlangıç = Nişan 0 → 2 çap, surum-105)
     no_errors(g)

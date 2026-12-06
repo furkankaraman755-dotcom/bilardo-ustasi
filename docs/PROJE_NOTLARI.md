@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 6 Aralık 2026, 01:40 · Son sürüm: **surum-110** (Furkan "derle" dedi) · Sıradaki: **Furkan surum-110'u telefonda dener** (109 kontrol listesi + 110 yenilikleri) → bkz. **Bölüm 0** ve **Bölüm 7**
+Son güncelleme: 6 Aralık 2026, gece · Son sürüm: **surum-111** (referans video 2: nişan görünüşü + bant sonrası kayma) · Sıradaki: **Furkan surum-111'i telefonda dener** → bkz. **Bölüm 0** ve **Bölüm 7**
 
 **İçindekiler**
 0. **Tek bakışta: neredeyiz** (yeni sohbette önce burası)
@@ -35,6 +35,7 @@ Son güncelleme: 6 Aralık 2026, 01:40 · Son sürüm: **surum-110** (Furkan "de
 | 105 | Beyaz sapma çizgisi falsoya göre (motorla ön-simülasyon) — **108'de Furkan'ın kararıyla kısa düz çizgiye döndü** · L = **2…4 çap** · **Ayarlar → Hesap → Çıkış Yap** |
 | 106→107 | **Vuruş hissi:** ince ayar tekerleği 0,02°/px · güç çubuğu sarı→kırmızı, başa dönünce "Vuruş iptal edildi" · test sürümünde **debug** (Ayarlar → Hakkında): %25/%50/%100 mesafe + son vuruş · 106 APK'sız ([görünüş] unutuldu), 107 aynısı |
 | 108 | Referans video ölçüldü: fizik zaten aynı (yavaşlama, durdurma, bant). **Sapma çizgisi** her zaman düz, 90° teğet, 1,5 çap; falso/güç/Nişan değiştirmez |
+| **111** | Referans video 2: **nişan** ince beyaz çizgi + belirgin koyu kenar (LW 2,4), ana çizgi hayalet topun **merkezine** kadar, hayalet **içi boş ince halka** (110'daki yarı saydam top kalktı) · **bant sonrası kısa kayma** (`RAIL_SPIN` .4, `RAIL_SPIN_V` 20 çap/sn: sert çarpmada dönüş tam ters dönmez → ek hız kaybı). `MU_S` aynı kaldı (ilk tahmin doğrulanmadı). |
 | **110** | **Yeni beyaz top** (fildişi, 6 siyah nokta %12, 3B dönüş, hayalet top yarı saydam) · **açılış vuruşu en az %92** (Başlangıç %85 kalır) · **10 Top tam WPA** (cep elle, açılış kuralı 1 top/4 bant, itme atışı, 3 faul = kayıp, masadan çıkan top faul, süre dolması faul) · **efsanevi ıstaka kazanma yolları** (sezon Astra+, her 10 turnuva şampiyonluğu, 500 galibiyet başarımı, mağazada 5B 🪙) · 109 denetçisinin 4 bulgusu (Oluşturucu geri yükle, test sağlamlığı, clusterSolve tamponu) |
 | 109 | İki video kıyası (referans video ↔ Blackball): **açılışta üçgen tamamen dağılır** (küme çözücü, sadece açılış atışında), **cebe giriş** (içeride 1–2 sekme, kenarın altına kayma, kararma yok), **çizgili topta numara dairesi %45**, **ıstaka vuruştan hemen sonra kaybolur**, **kalın hayalet halka** · başka oyun adları "referans video" oldu |
 
@@ -863,10 +864,10 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 **17. Büyük aşamalar** (ayrıntı `YOL_HARITASI.md`) — 2. Giriş ve bulut kayıt (Hetzner) · 3. Ekonomi sunucuda · 4. Online 1'e 1 (fizik sonucu tek kaynaktan) · 5. Gelir (AdMob + Google Play ödeme) · 6. Play Store hazırlığı · 7. Kapalı test (12 kişi, 14 gün) · 8. Türkiye'de yumuşak çıkış · 9. Global (8/9/10 Top, Snooker, 3 Bant online — referans videodan farkımız).
 
-### Referans video kıyası 2 (6 Aralık gece, Furkan'ın 2 videosu: referans oyun + bizim surum-109 Oluşturucu) — bulgular, "başla" bekliyor
+### Referans video kıyası 2 (6 Aralık gece, Furkan'ın 2 videosu: referans oyun + bizim surum-109 Oluşturucu) — Furkan "başla" → surum-111
 - Ölçek: top/masa oranı aynı (top ≈ köşe cepleri arası mesafenin %3'ü). Video zamanı doğru (bildirim 3,3 sn ölçüldü).
 - Yuvarlanma yavaşlaması: referans ≈1,0–1,35 çap/sn², bizim 1,43 → yakın.
-- **Kayma → yuvarlanma:** referansta 0,3–0,5 sn'de bitiyor (kayma yavaşlaması ≈20+ çap/sn²); bizde `MU_S`=0,035 → 5,4 çap/sn², kayma ~1 sn+ sürüyor. En büyük his farkı (falso mesafeleri de buna bağlı).
+- **Kayma → yuvarlanma:** ilk tahmin (referansta ≈22 çap/sn²) tek atıştan ve gürültülüydü; denenince (MU_S 0,14) stop/geri çekme atışları tamamen değişti, temiz referans atışlarında çarpışma sonrası kayma ≈4–6 çap/sn² (bizim 5,4) çıktı → **MU_S değiştirilmedi**. Kesin ayar için falsolu atış videosu gerekli.
 - **Bant sonrası:** referansta banttan sonra kısa kayma ile ek ~%15 hız kaybı (dönüş tam ters dönmüyor); bizde `cushBounce8` dönüşü de yansıtıyor → ek kayıp yok. Sert dik çarpmada referans ≈0,62, bizde anlık ≈0,85 (kesin değil, doğrulanmalı).
 - Tam güç: referansta görülen en hızlı ≈105–115 çap/sn; bizde 110'da 97 çap/sn (Başlangıç ×0,85). Istaka bilinmediği için kesin değil.
 - **Nişan görünüşü:** referansta çizgiler ince beyaz + iki yanında koyu kenar; ana çizgi hayalet topun MERKEZİNE kadar gider; hayalet halka ince, iki yanı koyu kenarlı, içi boş. Bizde çizgiler kenarsız ve kalın, ana çizgi halkanın kenarında biter, 110'da halkanın içinde yarı saydam top var.

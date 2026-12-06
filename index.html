@@ -2440,7 +2440,7 @@ function cushBounce(b,nx,ny,vn,jaw){if(!jaw)return cushBounce8(b,nx,ny,vn); /* a
 function cushBounce8(b,nx,ny,vn){ /* surum-92: referans videodaki gibi bant — dik ve paralel ayrı katsayı; dönüş (w) aynı katsayılarla döner (yuvarlanan top yuvarlanır) */
   const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,en=Math.min(.95,cushEn(vn)),et=Math.max(en,CB8.t);
   b.vx=-vn*en*nx+vt*et*tx;b.vy=-vn*en*ny+vt*et*ty;
-  const wx=b.wx||0,wy=b.wy||0,wn=wx*nx+wy*ny,wt=wx*tx+wy*ty,wn2=wn<0?-wn*en:wn*en;
+  const wx=b.wx||0,wy=b.wy||0,wn=wx*nx+wy*ny,wt=wx*tx+wy*ty,rs=1-RAIL_SPIN*Math.min(1,Math.abs(vn)*60/(2*R)/RAIL_SPIN_V),wn2=wn<0?-wn*en*rs:wn*en; /* surum-111 (referans video 2): banda doğru dönüş tam ters dönmez → banttan sonra kısa kayma ile ek hız kaybı (sert çarpmada ~%15). Yavaş dokunuşta etkisiz. */
   b.wx=wn2*nx+wt*et*tx;b.wy=wn2*ny+wt*et*ty;
 }
 // çukurun ağzına iyice yaklaşan top kenarda asılı kalmaz, içeri süzülür
@@ -2628,6 +2628,9 @@ const ROLL_RES=1.43*2*R/3600,LIN_DAMP=0,STOP_V=0.05; /* surum-92: referans video
 const decel=v=>Math.max(0,v-(ROLL_RES+v*LIN_DAMP));
 /* surum-81 falso fiziği: her topun 'yuvarlanma hızı' w (R·ω, hız biriminde) ve yan dönüşü wz var.
    Kayma (v≠w) çuha sürtünmesiyle (MU_S) giderilir: v -= k·û, w += 2.5·k·û (katı küre). Alt falso w'yi geriye, üst falso ileriye verir. */
+/* surum-111 (referans video 2): RAIL_SPIN = banttan sonra dönüşün tersine dönmeyen payı (dik hız ≥ RAIL_SPIN_V çap/sn'de en çok).
+   MU_S aynı kaldı: ilk tahmin (≈22 çap/sn²) temiz atışlarda doğrulanmadı; referansta çarpışma sonrası kayma ≈4–6 çap/sn² = bizim 5,4. */
+const RAIL_SPIN=.4,RAIL_SPIN_V=20;
 const MU_S=0.035,SPIN_K=1.7,BALL_E=.95,CUSH_E=.78; /* surum-90: top-top 0.95, bant dik bileşen 0.78 (paralel 0.95: CUSH_T) */
 // bant sekmesi: sert gelen top daha güçlü seker
 const cushE=v=>CUSH_E; /* surum-90: bant geri tepme 0.78 */ // gerçek bant: yavaş topta canlı, sert vuruşta daha çok enerji kaybı
@@ -3818,7 +3821,7 @@ function curveGuide(line,L){
   let ck=[aimDraw,spinX,spinY,cueElev,cue.x,cue.y,shotPowF(),aimL(cueById(save.cue)),cueOf(turn).spinK||1].join(','); /* denetçi: ıstakanın falso katsayısı da */for(const b of balls)if(!b.pot&&b!==cue)ck+='|'+b.id+':'+b.x.toFixed(2)+','+b.y.toFixed(2);
   if(!(_cgC&&_cgC.k===ck&&(!_cgC.r.b||balls.includes(_cgC.r.b))))_cgC={k:ck,r:aimSim(st,{bounces:AIM_FULL.bounce,extra:AIM_FULL.extra,maxLen:AIM_FULL.maxLen,keep:true})}; /* surum-102: ilk temasa kadar, sekme yok; önbellekli */
   const r0=_cgC.r,r={...r0,hit:r0.b||null},pts=r.pts.filter(p=>Math.hypot(p[0]-cue.x,p[1]-cue.y)>R);
-  if(pts.length){const dd=Math.hypot(pts[0][0]-cue.x,pts[0][1]-cue.y)||1,lp=[[cue.x+(pts[0][0]-cue.x)/dd*R,cue.y+(pts[0][1]-cue.y)/dd*R],...pts];const toPk=!r.hit&&!!r.pk;line(toPk?lp:aimTrimEnd(lp));if(!r.hit&&!toPk){const e=pts[pts.length-1];aimGhost(e[0],e[1]);}} /* surum-102: halka çizginin ucunda (bantta da) */
+  if(pts.length){const dd=Math.hypot(pts[0][0]-cue.x,pts[0][1]-cue.y)||1,lp=[[cue.x+(pts[0][0]-cue.x)/dd*R,cue.y+(pts[0][1]-cue.y)/dd*R],...pts];const toPk=!r.hit&&!!r.pk;line(lp); /* surum-111: kavisli yol da hayalet topun merkezine kadar */if(!r.hit&&!toPk){const e=pts[pts.length-1];aimGhost(e[0],e[1]);}} /* surum-102: halka çizginin ucunda (bantta da) */
   if(!r.hit)return;const ob=r.hit,d=Math.hypot(ob.x-r.gx,ob.y-r.gy)||1,nx=(ob.x-r.gx)/d,ny=(ob.y-r.gy)/d;
   if(callRule()&&shots>0&&!callManual&&G()!=='8'&&G()!=='10'){let bk=null,bc=.8;POCKETS.forEach((q,k)=>{const qx=q.x-ob.x,qy=q.y-ob.y,ql=Math.hypot(qx,qy),c2=(qx*nx+qy*ny)/ql;if(c2>bc){bc=c2;bk=k;}});callPk=bk;}
   const g=groups[turn],lt=legalTargets(turn),ok=G()==='9'||G()==='10'||G()==='practice'||G()==='lucky'?(!(G()==='9'||G()==='10')||lt[0]===ob):(!g||groupOf(ob.id)===(remaining(g)?g:'eight'))&&(g||ob.id!==8);
@@ -3834,8 +3837,8 @@ function curveGuide(line,L){
    AIM_CUE_LEN: beyazın sekme çizgisi en çok 3 çap. */
 const AIM_TGT_MAX=8*R,AIM_TGT_MIN=1.6*R,AIM_CUE_LEN=6*R;
 function aimPx(){try{const k=ctx.canvas.getBoundingClientRect().width/W;if(k>0)return 1/k;}catch(_){}return 1;}
-function aimGhost(x,y){if(cue)try{drawBall({id:0,x,y,M:cue.M,rv:cue.rv,noShadow:1,alpha:.45,_cv:cue._cv,_S:cue._S,_ver:cue._ver,_lv:cue._lv,_own:cue});}catch(_){} /* surum-110: hayalet top = yeni beyaz top, yarı saydam; halka aynen üstte */
-  ctx.save();ctx.setLineDash([]);const w=aimPx();ctx.beginPath();ctx.arc(x+RAIL,y+RAIL,R,0,7);ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=4.6*w;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2.8*w;ctx.stroke();ctx.restore();} /* surum-109 (referans video): kalın beyaz halka, ince koyu kenar */
+function aimGhost(x,y){ /* surum-111 (Furkan: referanstaki gibi): içi boş ince halka, iki yanı koyu kenarlı (surum-110'daki yarı saydam top kaldırıldı) */
+  ctx.save();ctx.setLineDash([]);const w=aimPx();ctx.beginPath();ctx.arc(x+RAIL,y+RAIL,R,0,7);ctx.strokeStyle='rgba(0,0,0,.8)';ctx.lineWidth=3.8*w;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.8*w;ctx.stroke();ctx.restore();} /* surum-111: ince beyaz halka (1,8 px), iki yanda ~1 px koyu kenar */
 function aimTrimEnd(pts){if(pts.length<2)return pts;const g=pts[pts.length-1];let i=pts.length-2; /* hayalet topun çemberinin dışındaki son noktayı bul, çember kesişiminde bitir */
   while(i>0&&Math.hypot(pts[i][0]-g[0],pts[i][1]-g[1])<R)i--;const a=pts[i],b=pts[i+1],ax=a[0]-g[0],ay=a[1]-g[1],dx=b[0]-a[0],dy=b[1]-a[1],A=dx*dx+dy*dy;
   if(Math.hypot(ax,ay)<R||A<1e-12)return pts.slice(0,i+1).length>1?pts.slice(0,i+1):[]; /* surum-102 denetçi: beyaz banda yapışıkken geri çizgi olmasın */
@@ -3906,13 +3909,13 @@ function drawAim(){
   }
   if(!isAI(turn)&&!gopt.noGuide){ /* surum-83: kalın düz beyaz nişan; kesikli çizgi ve hayalet halka yok; devam çizgileri fizikle (kayma/dönüş) hesaplanır */
     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-    const LW=3.2,L=guideLen();
+    const LW=2.4,L=guideLen(); /* surum-111 (referans video 2): ince beyaz çizgi + iki yanında belirgin koyu kenar (önce 3,2, silik gölge) */
     const line=pts=>{if(pts.length<2)return;ctx.beginPath();ctx.moveTo(pts[0][0]+RAIL,pts[0][1]+RAIL);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0]+RAIL,pts[i][1]+RAIL);
-      ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=LW+2;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=LW;ctx.stroke();};
+      ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=LW+2.8;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=LW;ctx.stroke();};
     const lineIf=pts=>{let l=0;for(let i=1;i<pts.length;i++)l+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(l>=.5)line(pts);}; /* surum-101: sıfır boylu çizgi nokta bırakmasın */
     if(cueElev>.5){curveGuide(lineIf,L);ctx.restore();cueDraw={x:cx,y:cy,a:aimDraw,back:cueBack(),C};return;} /* surum-84: kalkık ıstaka → kavisli yol motorla hesaplanır */
     {const mp=[[cue.x+dx*R,cue.y+dy*R],...tp.pts.slice(1)],toPk=!pr.b&&!!tp.pk; /* simTrace pk = cep nesnesi */
-     lineIf(toPk?mp:aimTrimEnd(mp)); // beyaz topun kenarından halkanın kenarına (surum-102); cebe giden çizgi cebe kadar, halkasız
+     lineIf(mp); // surum-111 (referans video 2): ana çizgi hayalet topun MERKEZİNE kadar (önce halkanın kenarında biterdi); cebe giden çizgi cebe kadar, halkasız
      if(!pr.b&&!toPk&&tp.pts.length>1){const e=tp.pts[tp.pts.length-1];aimGhost(e[0],e[1]);}} /* surum-102: yolda top yoksa halka bantta */
     if(!pr.b&&callRule()&&shots>0&&!callManual&&G()!=='8'&&G()!=='10'){ /* 10 Top: ilk temas bant/cep ise otomatik cep bant dönüşlü uzun izden (ayrı önbellek) */
       const k0=_aimC;_aimC=_aimC2;const AL=aimMax(cueById(save.cue)),tl=aimTrace(dx,dy,{bounce:AL.bounce,extra:AL.extra,maxLen:4000});_aimC2=_aimC;_aimC=k0;

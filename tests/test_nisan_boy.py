@@ -56,7 +56,7 @@ def test_ilk_cizgi_sinirsiz_halka_ucta(game):
     for n in (0, 10):
         g.js(SET, {'n': n, 'g': 0, 'dist': 8 * D})
         g.js("cue.x=TW/2;cue.y=TH/2;const t=balls.find(b=>b.id===3);t.x=TW/2+10*2*R;t.y=TH/2")
-        # boş yönler (yukarı, aşağı, sol, çapraz): çizgi bantta biter, halka bantta, çizgi halkanın kenarında
+        # boş yönler (yukarı, aşağı, sol, çapraz): çizgi bantta biter, halka bantta, çizgi halkanın merkezinde
         for a in ('-1.2', '1.9', 'Math.PI', '-2.5', '2.2'):  # cep ağızlarından uzak boş yönler
             r = g.js(f"()=>{{aim=aimDraw={a};_aimC=null;return ({REC})()}}")
             ring = r['rings'][-1]
@@ -64,7 +64,7 @@ def test_ilk_cizgi_sinirsiz_halka_ucta(game):
             wall = g.js(f"(()=>{{const x={bx},y={by};return Math.min(x-R,TW-R-x,y-R,TH-R-y)}})()")
             assert abs(wall) < 1.5, (n, a, ring, wall)                                  # halka bantta
             gap = ((r['end'][0] - bx) ** 2 + (r['end'][1] - by) ** 2) ** .5
-            assert abs(gap - 11.75) < 0.6, (n, a, gap)                                  # çizgi halkanın kenarında, boşluk yok
+            assert abs(gap) < 0.6, (n, a, gap)                                         # surum-111: çizgi halkanın MERKEZİNE kadar (referans video 2)
             dx, dy = bx - g.js("cue.x"), by - g.js("cue.y"); L = (dx * dx + dy * dy) ** .5
             dev = max(abs((p[0] - g.js("cue.x")) * dy / L - (p[1] - g.js("cue.y")) * dx / L) for p in r['main'])
             assert dev < 0.6, (n, a, dev)                                               # tek doğru: sekme yok
@@ -75,7 +75,7 @@ def test_ilk_cizgi_sinirsiz_halka_ucta(game):
         assert r['b'] == 3, r
         assert abs(((ring[0] - r['tx']) ** 2 + (ring[1] - r['ty']) ** 2) ** .5 - 2 * 11.75) < 0.6, r   # hayalet top hedefe değiyor
         gap = ((r['end'][0] - ring[0]) ** 2 + (r['end'][1] - ring[1]) ** 2) ** .5
-        assert abs(gap - 11.75) < 0.6, gap
+        assert abs(gap) < 0.6, gap   # surum-111: ana çizgi hayalet topun merkezine kadar
     no_errors(g)
 
 

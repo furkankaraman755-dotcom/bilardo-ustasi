@@ -29,6 +29,6 @@
 | `test_beyaz_top.py` | surum-110: yeni beyaz top — fildişi, 6 nokta (%12), 3B dönüşle yuvarlanma/falso, perspektif elips, arka yüz yok, hayalet top yarı saydam |
 | `test_on_top_wpa.py` | surum-110: 10 Top tam WPA — cep elle, açılış kuralı (1 top / 4 bant), itme atışı, 3 faul = kayıp + uyarı, sayaç sıfırlama, masadan çıkan top, süre dolması faul |
 | `test_efsanevi_kazanma.py` | surum-110: efsanevi ıstakalar kutu/sandıktan çıkmaz; sezon, turnuva, başarım, 5B çip ile mağaza (yayın hâli) |
-| `test_fizik_110.py` | surum-110 fizik: köşe ağzı 1,75 çap, orta ağız 2,0, tam güç 3,0 masa boyu/sn, paralel 0,90; çene teması tek kez işlenir |
+| `test_fizik_110.py` | surum-110 fizik: köşe ağzı 1,75 çap, orta ağız 2,0, tam güç 3,0 masa boyu/sn, paralel 0,90; çene teması tek kez işlenir; surum-111 bant sonrası kısa kayma |
 
 Yeni bir hata düzeltildiğinde, o hatanın geri gelmesini önleyen bir test buraya eklenir.

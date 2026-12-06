@@ -62,13 +62,15 @@ def test_yuvarlanma_ve_falso_okunur(game):
     no_errors(g)
 
 
-def test_hayalet_top_yari_saydam(game):
+def test_hayalet_halka_ici_bos(game):
+    """surum-111 (Furkan: referanstaki gibi): hayalet top içi boş ince halka; içi çuha, halka beyaz ve iki yanı koyu."""
     g = game(); g.login()
     r = g.js(r"""()=>{startGame('2p',null,{kind:'2p',game:'8'});const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
       x.fillStyle='rgb(20,60,140)';x.fillRect(0,0,W,H);const o=ctx;ctx=x;aimGhost(300,150);ctx=o;
       const p=(px,py)=>Array.from(x.getImageData(Math.round(px),Math.round(py),1,1).data);
-      return {in:p(300+RAIL-R*.45,150+RAIL+R*.1),out:p(300+RAIL+R*2.5,150+RAIL)};}""")
-    assert r['out'][:3] == [20, 60, 140], r                           # top dışı boyanmadı
-    assert 60 < r['in'][0] < 200 and r['in'][0] - 20 > 50, r           # fildişi yarı saydam: çuha görünür, top da görünür
+      let mx=0;for(let k=-3;k<=3;k+=.25){const q=p(300+RAIL+R+k,150+RAIL);mx=Math.max(mx,q[0]);}
+      return {in:p(300+RAIL-R*.45,150+RAIL+R*.1),out:p(300+RAIL+R*2.5,150+RAIL),ring:mx}}""")
+    assert r['in'][:3] == [20, 60, 140] and r['out'][:3] == [20, 60, 140], r   # içi boş (yarı saydam top yok)
+    assert r['ring'] > 200, r                                                     # halka beyaz
     no_errors(g)
 
