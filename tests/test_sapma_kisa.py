@@ -42,8 +42,8 @@ def test_tam_vurusta_yok_bantta_biter(game):
 
 def test_kalkik_istakada_da(game):
     g = game(); g.login()
-    g.js(SET, {'n': 5, 'tx': 420, 'ty': 190, 'cx': 420 - 5 * D, 'cy': 190, 'off': .6})
-    r = g.js(r"""()=>{cueElev=30;spinX=.5;aimStubLast=null;drawAim();const s=aimStubLast;cueElev=0;spinX=0;drawAim();return s;}""")
+    g.js(SET, {'n': 5, 'tx': 420, 'ty': 190, 'cx': 420 - 5 * D, 'cy': 190, 'off': .3})  # surum-112: kavis hızlı oturur (kayma kısa) → .6/.5'te beyaz topu ıskalıyordu
+    r = g.js(r"""()=>{cueElev=30;spinX=.3;aimStubLast=null;drawAim();const s=aimStubLast;cueElev=0;spinX=0;drawAim();return s;}""")
     assert r and len(r) == 2
     import math
     assert abs(math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) - 1.5 * D) < 1e-6, r

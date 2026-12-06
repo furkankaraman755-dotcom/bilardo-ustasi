@@ -10,10 +10,10 @@ SIM = r"""((cfg)=>{
  const moved=balls.filter(b=>b.id&&(b.pot||Math.abs(b.x-TW*.72)>60||Math.abs(b.y-TH/2)>60)).length;
  out.break={frames:fr,spread:moved,potted:balls.filter(b=>b.pot&&b.id).length,cue:[Math.round(cue.x),Math.round(cue.y)]};
  // tek top testleri
- const solo=(sy,sx,pw,ang)=>{startGame('2p');for(const b of balls)if(b.id&&b.id!==1){b.pot=true;b.x=-999;}const t=balls.find(b=>b.id===1);
-  t.x=TW*.5;t.y=TH/2;t.vx=t.vy=0;cue.x=TW*.25;cue.y=TH/2+(ang||0);cue.vx=cue.vy=0;
+ const solo=(sy,sx,pw,ang,cx)=>{startGame('2p');for(const b of balls)if(b.id&&b.id!==1){b.pot=true;b.x=-999;}const t=balls.find(b=>b.id===1);
+  t.x=TW*.5;t.y=TH/2;t.vx=t.vy=0;cue.x=cx||TW*.25;cue.y=TH/2+(ang||0);cue.vx=cue.vy=0;
   aim=Math.atan2(t.y-cue.y,t.x-cue.x);power=pw;spinX=sx;spinY=sy;shoot();run();return [Math.round(cue.x),Math.round(cue.y),Math.round(t.x),Math.round(t.y),!!t.pot];};
- out.stun=solo(0,0,44);out.draw=solo(1,0,44);out.follow=solo(-1,0,44);out.cut_draw=solo(1,0,44,12); /* surum-92: güç eğrisi 2.2 → aynı hız için %44 */
+ out.stun=solo(0,0,44);out.draw=solo(1,0,44);out.follow=solo(-1,0,44);out.cut_draw=solo(1,0,44,12);out.draw_near=solo(1,0,60,0,TW*.5-2*R*4); /* surum-112: yakından geri çekme */ /* surum-92: güç eğrisi 2.2 → aynı hız için %44 */
  out.low5=solo(0,0,5);out.low20=solo(0,0,20);
  // yan falso bant: banda 45° ile
  const bank=(sx)=>{startGame('2p');for(const b of balls)if(b.id){b.pot=true;b.x=-999;}cue.x=TW*.3;cue.y=TH*.5;aim=-Math.PI/4;power=45;spinX=sx;spinY=0;shoot();
@@ -26,7 +26,8 @@ def test_fizik_falso_guc_bant_acilis(game):
     g = game(); g.login()
     r = g.js(SIM)
     temas = 380 - 23.5
-    assert r['draw'][0] < temas - 40, r['draw']        # alt falso: beyaz geri çekilir
+    assert r['draw_near'][0] < temas - 40, r['draw_near']  # alt falso (4 çap, %60): beyaz geri çekilir
+    assert r['draw'][0] < r['stun'][0] - 30, r          # surum-112: 8 çapta yumuşak vuruşta falso kayma ile söner (referans gibi) ama ileri gidişi kısaltır
     assert r['follow'][0] > temas + 60, r['follow']    # üst falso: beyaz takip eder
     assert r['follow'][0] > r['stun'][0] > r['draw'][0]
     assert r['bank_left'] - r['bank_none'] >= 6 and r['bank_none'] - r['bank_right'] >= 4, r  # yan falso sekme açısını değiştirir
@@ -62,6 +63,7 @@ def test_kavis_masse_guclu_geri(game):
     assert r['normal']['dy'] == [0, 0], r['normal']               # düz vuruş düz gider
     assert r['swerveR']['dy'][1] > 60 and r['swerveL']['dy'][0] < -60, r  # yan falso + kalkık ıstaka → kavis, iki yöne simetrik
     assert r['masseR']['maxx'] < 300 and r['masseR']['end'][0] < 152, r['masseR']  # massé: kısa açılıp geri döner (U)
-    assert r['drawStrong']['end'][0] < 300, r['drawStrong']        # güçlü geri falso banttan geri getirir
+    assert r['drawStrong']['maxx'] - r['drawStrong']['end'][0] > 150, r  # güçlü geri falso banttan daha geri getirir (surum-112: falso kaymayla 4 kat hızlı söner, 25 çap yolda çoğu gider)
+    assert r['drawElev']['end'][0] < r['drawStrong']['end'][0], r   # kalkık ıstakada geri falso daha güçlü (SPIN_KE)
     assert g.js("(()=>{const a=strikeState(10,0,0,0,0,1),b=strikeState(10,0,0,0,60,1);return [a.vx>b.vx, Math.abs(strikeState(10,0,.8,0,0,1).wy)<1e-9]})()") == [True, True]
     no_errors(g)

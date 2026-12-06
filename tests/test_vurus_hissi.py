@@ -27,7 +27,7 @@ def test_kayma_yuvarlanma_sabit_yavaslama_tam_durma(game):
     v, slip = r['v'], r['slip']
     assert slip[0] > 0.3 and slip[0] > slip[5]                         # önce kayıyor
     roll = next(i for i, s in enumerate(slip) if s <= 0.02)
-    assert 3 < roll < 80, roll                                         # kısa süre sonra saf yuvarlanma
+    assert 1 <= roll < 25, roll                                        # kısa süre sonra saf yuvarlanma (surum-112: referans gibi 0,15–0,4 sn)
     dv = [v[i] - v[i + 1] for i in range(roll + 2, r['stopF'] - 3)]
     assert max(abs(x - r['rr']) for x in dv) < 1e-9, (min(dv), max(dv))  # sabit (doğrusal) yavaşlama
     assert r['still'] and r['stopF'] > 0                               # eşikte tam durur, titreme yok

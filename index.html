@@ -2631,7 +2631,11 @@ const decel=v=>Math.max(0,v-(ROLL_RES+v*LIN_DAMP));
 /* surum-111 (referans video 2): RAIL_SPIN = banttan sonra dönüşün tersine dönmeyen payı (dik hız ≥ RAIL_SPIN_V çap/sn'de en çok).
    MU_S aynı kaldı: ilk tahmin (≈22 çap/sn²) temiz atışlarda doğrulanmadı; referansta çarpışma sonrası kayma ≈4–6 çap/sn² = bizim 5,4. */
 const RAIL_SPIN=.4,RAIL_SPIN_V=20;
-const MU_S=0.035,SPIN_K=1.7,BALL_E=.95,CUSH_E=.78; /* surum-90: top-top 0.95, bant dik bileşen 0.78 (paralel 0.95: CUSH_T) */
+/* surum-112 (referans video kıyası 3, Furkan "ne gerekiyorsa yapacağız"): MU_S 0,035 → 0,145 (≈22 çap/sn²). Referansta vuruş/çarpışma/bant sonrası kayma 0,15–0,4 sn,
+   ≈18–27 çap/sn² (13/16 parçada aynı), sonra düz yuvarlanma; bizde 4–5 kat uzundu → ortadan vuruş her mesafede stop, falsolu beyaz kavis çiziyordu.
+   SPIN_K 1,7 → 1,0: tam falsoda w/v = 1,0 × ıstaka spinK (Başlangıç 0,73 … en iyi 1,5). Gerçek fizik tavanı ≈1,25 (uç, yarıçapın yarısında: 5b/2R),
+   referansta 2 falsolu atıştan ≈0,6–0,9 ölçüldü; eski 1,7×1,5 = 2,55 gerçeğin 2 katıydı. Kalkık ıstaka (kavis/massé) eski gücü korur: SPIN_KE. */
+const MU_S=0.145,SPIN_K=1.0,BALL_E=.95,CUSH_E=.78; /* surum-90: top-top 0.95, bant dik bileşen 0.78 (paralel 0.95: CUSH_T) */
 // bant sekmesi: sert gelen top daha güçlü seker
 const cushE=v=>CUSH_E; /* surum-90: bant geri tepme 0.78 */ // gerçek bant: yavaş topta canlı, sert vuruşta daha çok enerji kaybı
 let potOrder=[];
@@ -3800,8 +3804,10 @@ function polyline(pts,fn){ctx.beginPath();ctx.moveTo(pts[0][0]+RAIL,pts[0][1]+RA
    Kayma sürüldükçe çuha sürtünmesi topu bu dönüşe doğru büker: hafif açıda kavis, dik açıda U dönüşü. */
 let cueElev=0;
 function strikeState(sp,a,sx,sy,elD,sk){const e=Math.max(0,Math.min(80,elD||0))*Math.PI/180,se=Math.sin(e),ca=Math.cos(a),sa=Math.sin(a),rx=-sa,ry=ca;
-  const vh=sp*(1-.72*se),wA=sp*SPIN_K*sk*(-sy)*(1+1.2*se),wL=sp*SPIN_K*sk*sx*Math.pow(se,1.6)*2;
-  return {vx:ca*vh,vy:sa*vh,wx:ca*wA+rx*wL,wy:sa*wA+ry*wL,wz:sp*SPIN_K*sk*sx*Math.cos(e)};}
+  const K=SPIN_K+(SPIN_KE-SPIN_K)*Math.min(1,se/SPIN_KE_S); /* surum-112: düz ıstakada SPIN_K (1,0), kalkık ıstakada (kavis/massé, referans video 1-3) eski güç 1,7'ye geçiş */
+  const vh=sp*(1-.72*se),wA=sp*K*sk*(-sy)*(1+1.2*se),wL=sp*K*sk*sx*Math.pow(se,1.6)*2;
+  return {vx:ca*vh,vy:sa*vh,wx:ca*wA+rx*wL,wy:sa*wA+ry*wL,wz:sp*K*sk*sx*Math.cos(e)};}
+const SPIN_KE=1.7,SPIN_KE_S=Math.sin(25*Math.PI/180);
 function simPath(x,y,s,maxLen,skip,stopBall){ /* surum-89: gerçek motorla (simTrace); ilk banda/topa değince biter */
   const r=simTrace(x,y,s,{bounces:0,skip,maxLen,keep:false});return {pts:r.pts,hit:r.b||null,gx:r.gx,gy:r.gy,vx:r.vx,vy:r.vy,wx:r.wx,wy:r.wy,wall:!!r.wall};}
 /* surum-100: nişan (rehber) çizgileri güçten bağımsız. Güç çubuğu çizgiyi hiç etkilemez; çizgi sabit bir referans güçle
@@ -7794,6 +7800,33 @@ function dOn(){return stD&&stD.dbg!==undefined?!!stD.dbg:!!(save.set&&save.set.d
 if(typeof stSave==='function'){const _ss=stSave;stSave=function(){const d=stD?stD.dbg:undefined,r=_ss.apply(this,arguments);
   try{const dl=$$('dlg');if(d!==undefined&&(!dl||dl.style.display!=='flex')){save.set.dbg=!!d;persist();hud();}}catch(_){}return r;};}
 })();
+</script>
+<script>
+/* ===== AKICI112 — surum-112: 120 Hz ekranda akıcı hareket (çizim ara konumu).
+   Fizik sabit 1/60 sn adımla kalır (çevrimiçi aynılık, nişan, testler). 120 Hz telefonda rAF 8,3 ms'de bir gelir; adım bazen 1, bazen 2-3 karede düşüyordu
+   (videoda %20 8 ms / %10 25 ms) → takılma. Çizimde her top son iki fizik durumu arasında acc/STEP oranıyla gösterilir (en çok 1 adım geriden), çizimden sonra
+   gerçek konum geri konur. Sadece maç ekranında, toplar hareket ederken; cebe giren/ışınlanan (>3R) top atlanır. */
+(function(){try{
+  if(typeof stepFrame!=='function'||typeof draw!=='function')return;
+  window.AKICI_ON=true;
+  const _sf=stepFrame;
+  stepFrame=function(){for(const b of balls){b._px=b.x;b._py=b.y;}return _sf.apply(this,arguments);};
+  function withInterp(fn,self,args){
+    let sw=null;
+    try{
+      if(!moving){for(const b of balls){b._px=b.x;b._py=b.y;}}
+      else if(window.AKICI_ON&&performance.now()>=strikeAt&&$('game').classList.contains('show')){
+        const a=Math.max(0,Math.min(1,acc/STEP));
+        if(a<1){sw=[];const lim=9*R*R;
+          for(const b of balls){if(b.pot||b._px===undefined)continue;const dx=b.x-b._px,dy=b.y-b._py;if(!dx&&!dy)continue;if(dx*dx+dy*dy>lim)continue;
+            sw.push(b,b.x,b.y);b.x=b._px+dx*a;b.y=b._py+dy*a;}}
+      }
+    }catch(_){sw=null;}
+    try{return fn.apply(self,args);}finally{if(sw)for(let i=0;i<sw.length;i+=3){sw[i].x=sw[i+1];sw[i].y=sw[i+2];}}
+  }
+  const _dr=draw;draw=function(){return withInterp(_dr,this,arguments);};
+  if(typeof drawCueLayer==='function'){const _dc=drawCueLayer;drawCueLayer=function(){return withInterp(_dc,this,arguments);};}
+}catch(e){try{bbaLog(e,'akici');}catch(_){}}})();
 </script>
 </body>
 </html>

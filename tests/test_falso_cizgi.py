@@ -33,15 +33,16 @@ def test_falso_cizgiyi_belirgin_degistirir(game):
             def along(c):  # çarpma noktasından geliş yönünde ne kadar ilerledi (+ ileri, − geri)
                 return (c['e'][0] - c['g'][0]) * c['ax'] + (c['e'][1] - c['g'][1]) * c['ay']
             if off == 0:
-                assert st['len'] < 0.6 * D and st['len'] < 0.25 * fo['len'], (st, fo)  # durdurma, tam vuruş: neredeyse sıfır (motor: 4 çapta hafif yuvarlanma)
+                assert st['len'] <= fo['len'] + 0.05 and along(st) >= 0, (st, fo)  # surum-112: ortadan vuruş 4 çapta yuvarlanmaya geçmiş (referans gibi) → stop değil hafif takip; boy L ile sınırlı
             gap = lambda a, b: ((a['e'][0] - b['e'][0]) ** 2 + (a['e'][1] - b['e'][1]) ** 2) ** .5
             if off < .5:
-                assert gap(fo, st) > 0.4 * D and gap(dr, st) > 0.4 * D and gap(fo, dr) > D, (fo, st, dr)  # belirgin fark (surum-110: tam güç 3,0 masa boyu/sn → %50 referans hız daha yüksek, top çizgi boyunca daha uzun kayar; 0,5 → 0,4 çap. aimPost surum-108'den beri çizilmiyor)
+                cap = st['len'] >= st['L'] - 0.5  # surum-112: durdurma da yuvarlanıp L boyuna ulaşabilir → takiple aynı çizgi
+                assert (gap(fo, st) > 0.4 * D or cap) and gap(dr, st) > 0.4 * D and gap(fo, dr) > D, (fo, st, dr)  # belirgin fark (surum-110: tam güç 3,0 masa boyu/sn → %50 referans hız daha yüksek, top çizgi boyunca daha uzun kayar; 0,5 → 0,4 çap. aimPost surum-108'den beri çizilmiyor)
             else:  # orta kesmede motor dönüşü yavaş büker (Coulomb sürtünmesi): fark küçük ama yön doğru
                 assert gap(fo, st) > 1 and gap(dr, st) > 0.5 * D, (fo, st, dr)
-            assert along(fo) > along(st) + 1 and along(dr) < along(st) - 1, (fo, st, dr)  # takip ileri, geri çekme geri
+            assert (along(fo) > along(st) + 1 or st['len'] >= st['L'] - 0.5) and along(dr) < along(st) - 1, (fo, st, dr)  # takip ileri, geri çekme geri
             if off == 0:
-                assert along(dr) < -0.5 * D and along(fo) > 0.5 * D, (fo, dr)
+                assert along(dr) < along(st) - 0.5 * D and along(fo) > 0.5 * D, (fo, dr)  # surum-112: Başlangıç ıstakası %50'de 4 çapta geri çekme ≈ stop + biraz (falso kaymayla söner)
             for c in (fo, dr):
                 assert c['len'] <= c['L'] + 0.05, c                  # boy en çok AIM_LEN (bant yoksa)
                 assert abs(c['len'] - c['L']) < 0.5 or c['len'] < c['L'], c
@@ -60,8 +61,8 @@ def test_cizgi_egri_ve_panelde_aninda(game):
       spinY=0;const p0=aimPost().post;spinY=-1;const p1=aimPost().post;
       return {out,diff:Math.hypot(p0[p0.length-1][0]-p1[p1.length-1][0],p0[p0.length-1][1]-p1[p1.length-1][1])};}""")
     for c in r['out']:
-        assert c['n'] >= 8 and c['mx'] > 1.5, r                       # düz değil, eğri
-    assert r['diff'] > 0.5 * D, r
+        assert c['n'] >= 8 and c['mx'] > 0.3, r                       # düz değil, eğri (surum-112: kayma kısa → kavis kısa, referanstaki gibi neredeyse düz)
+    assert r['diff'] > 0.2 * D, r   # surum-112: ince kesmede takip farkı küçük (kayma kısa); önbellek yine anında yenilenir
     no_errors(g)
 
 

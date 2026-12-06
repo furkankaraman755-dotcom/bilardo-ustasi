@@ -43,7 +43,7 @@ def test_kume_cozucu_sadece_acilista(game):
       for(const b of balls)if(b!==cue&&b!==a&&b!==b2){b.pot=true;b.x=b.y=-999;}
       a.x=400;a.y=190;b2.x=400+2*R+.001;b2.y=190;cue.x=300;cue.y=190;aim=0;power=50;shots=brk?0:3;ballInHand=false;
       window._cn=0;if(!window._csW){window._csW=clusterSolve;clusterSolve=function(){_cn++;return _csW.apply(this,arguments);};}
-      shoot();const on=brkOn;for(let f=0;f<43;f++)stepFrame();return {on,n:_cn,va:a.vx,vb:b2.vx,ok:[a,b2,cue].every(b=>isFinite(b.x))};}"""
+      shoot();const on=brkOn;for(let f=0;f<43;f++){stepFrame();if(firstHit!==null&&!brk&&!cue.pot){cue.pot=true;cue.x=cue.y=-999;cue.vx=cue.vy=cue.wx=cue.wy=0;}} /* surum-112: yuvarlanan beyaz 2. kez itmesin */return {on,n:_cn,va:a.vx,vb:b2.vx,ok:[a,b2,cue].every(b=>isFinite(b.x))};}"""
     r = g.js(SET, True)
     assert r['on'] and r['n'] > 0 and r['ok'] and r['vb'] > 0 and r['va'] > 0.05 * r['vb'], r   # açılış: birlikte gider
     r = g.js(SET, False)

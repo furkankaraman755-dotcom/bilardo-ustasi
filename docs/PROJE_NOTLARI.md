@@ -3,7 +3,7 @@
 Bu defter, yeni bir sohbette her şeyi baştan anlatmamak için tutulur.
 Yeni sohbette ilk mesaj: **"docs/PROJE_NOTLARI.md dosyasını oku, oradan devam et."**
 
-Son güncelleme: 6 Aralık 2026, 05:15 (referans video kıyası 3: MAX ıstaka videoları incelendi) · Son sürüm: **surum-111** · Sıradaki: **Furkan surum-111'i telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
+Son güncelleme: 6 Aralık 2026, 07:00 (surum-112: referans kayma + 120 Hz akıcılık) · Son sürüm: **surum-112** · Sıradaki: **Furkan surum-112'yi telefonda dener** (kontrol listesi Bölüm 7 → 0) → bkz. **Bölüm 0** (tek bakışta) ve **Bölüm 7** (tek sıra)
 
 **İçindekiler**
 0. **Tek bakışta: neredeyiz** (yeni sohbette önce burası)
@@ -17,7 +17,7 @@ Son güncelleme: 6 Aralık 2026, 05:15 (referans video kıyası 3: MAX ıstaka v
 
 ---
 
-## BÖLÜM 0 — Tek bakışta: neredeyiz (6 Aralık 2026, surum-111)
+## BÖLÜM 0 — Tek bakışta: neredeyiz (6 Aralık 2026, surum-112)
 
 **Oyun şu an ne durumda?** Telefonda çalışan, çevrim dışı (sunucusuz) bir bilardo oyunu. 8 Top, 9 Top, 10 Top (tam WPA), Turnuva, Antrenman (Serbest + Oluşturucu Modu) oynanıyor; rakip yapay zekâ. Giriş ekranları (14 dil), ülke seçimi, mağaza, masalar, ıstakalar (efsaneviler dahil), lig, günlük ödüller var. Online, hesap sunucusu, gerçek ödeme ve reklam **henüz yok** (Hetzner kurulunca). Testler **159/159**.
 
@@ -37,11 +37,12 @@ Son güncelleme: 6 Aralık 2026, 05:15 (referans video kıyası 3: MAX ıstaka v
 | 108 | **Sapma çizgisi** her zaman düz, 90° teğet, 1,5 çap |
 | 109 | Referans video kıyası 1: açılışta üçgen tamamen dağılır (küme çözücü), referans videodaki gibi cebe giriş, çizgili topta numara dairesi %45, ıstaka vuruştan hemen sonra kaybolur |
 | **110** | **Yeni beyaz top** (fildişi, 6 siyah nokta %12, 3B dönüş) · **10 Top tam WPA** (cep elle, açılış kuralı, itme atışı, 3 faul = kayıp, masadan çıkan top faul, süre dolması faul) · **efsanevi ıstaka kazanma yolları** (sezon Astra+, her 10 turnuva şampiyonluğu, 500 galibiyet, mağazada 5B 🪙) · **fizik:** tam güç 3,0 masa boyu/sn, köşe ağzı 1,75 çap, bant paralel 0,90, çene teması tek kez (ölçüldü) · 109 denetçi bulguları |
+| **112** | Referans video kıyası 3: **kayma `MU_S` 0,145** (referans gibi kısa kayma, düz yollar, uzaktan ortadan vuruş takip eder) · **falso `SPIN_K` 1,0** (kalkık ıstaka 1,7) · **120 Hz akıcı çizim** (AKICI112) · masa şablonu |
 | **111** | Referans video kıyası 2: **nişan** ince beyaz çizgi + koyu kenar, ana çizgi hayalet topun **merkezine** kadar, hayalet **içi boş ince halka** · **bant sonrası kısa kayma** (sert çarpmada ek hız kaybı) |
 
 **Şu an geçerli önemli kurallar ve değerler (değiştirmeden önce Furkan'a sor):**
 - **8 Top kuralları** = surum-97 (bant faulü yok, masadan çıkan top cebe sayılır). Kural değişikliği sadece Furkan/arkadaş açıkça isterse.
-- **Fizik (Furkan 06.12 gece onayı: "diğer değerler doğru, dokunma"):** tam güç `MAXV` = **3,0 masa boyu/sn** (≈97 çap/sn) · güç eğrisi `GEXP` 2,2 · Istaka hızı MAXV × (0,85 + 0,15 × Güç/10) · yuvarlanma 1,43 çap/sn² · kayma `MU_S` 0,035 (≈5,4 çap/sn²) · köşe ağzı **1,75 çap** (`CJ`), orta ağız 2,0 çap (`SJ` 23,4) · bant dik `CB8` hi/lo/v0 aynı, paralel `CB8.t` **0,90** · banttan sonra kayma `RAIL_SPIN` 0,4 / `RAIL_SPIN_V` 20 çap/sn · çene `JAW_E` 0,6 / `JAW_T` 0,85 (dokunulmadı) · açılış küme çözücü sadece açılışta · `BRK_MIN_F` 0,85 (etkisiz).
+- **Fizik (Furkan 06.12 gece onayı: "diğer değerler doğru, dokunma"):** tam güç `MAXV` = **3,0 masa boyu/sn** (≈97 çap/sn) · güç eğrisi `GEXP` 2,2 · Istaka hızı MAXV × (0,85 + 0,15 × Güç/10) · yuvarlanma 1,43 çap/sn² · kayma `MU_S` **0,145** (≈22 çap/sn², surum-112; önce 0,035) · falso `SPIN_K` **1,0** / kalkık `SPIN_KE` 1,7 · köşe ağzı **1,75 çap** (`CJ`), orta ağız 2,0 çap (`SJ` 23,4) · bant dik `CB8` hi/lo/v0 aynı, paralel `CB8.t` **0,90** · banttan sonra kayma `RAIL_SPIN` 0,4 / `RAIL_SPIN_V` 20 çap/sn · çene `JAW_E` 0,6 / `JAW_T` 0,85 (dokunulmadı) · açılış küme çözücü sadece açılışta · `BRK_MIN_F` 0,85 (etkisiz).
 - **Nişan (111):** çizgi `LW` 2,4 beyaz + koyu kenar (siyah %75, LW+2,8) · ilk çizgi sınırsız ve **hayalet topun merkezinde** biter · hayalet = **içi boş ince halka** (beyaz 1,8 px, iki yanda ~1 px koyu) · hedef çizgisi L·cos θ, L = 2…4 çap (Nişan 0…10) · sapma çizgisi düz, 90°, 1,5 çap · çizgiler güçten bağımsız · HASSAS sadece açıyı inceltir · tekerlek 0,02°/px.
 - **Beyaz top (110):** tek ortak çizim `drawBall → ballTex` (id 0: `CB_IVORY`, `CB_INK`, `CB_DOT_R` 0,12, `CB_H` parlama); 6 nokta gövde eksenlerinde, `b.M` ile döner. Diğer toplar aynı.
 - **Cep seçimi:** 8 Top "Tüm Toplar Cep Seç" odalarında oyuncu seçer, 1 kez değiştirebilir · **10 Top'ta her atışta oyuncu cebe dokunarak seçer** (serbestçe değiştirir; itme atışında cep yok) · yapay zekâ kendi seçer.
@@ -631,6 +632,14 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - Gelen: 2. formun büyük görseli + 3 sn'lik 640×360 video (1. form sadece videoda).
 - Denetçi: Başlangıç favorideyken sıralama, geri dönüşte parıltı sıçraması, Efsanevi ipucu metni → düzeltildi. `test_v6` Istaka listesi beklentisi güncellendi.
 ---
+### 6 Aralık sabah — surum-112 (referans video kıyası 3: kayma + akıcılık) — Furkan: "ne gerekiyorsa yapacağız, referans gibi olacak"
+- **Kayma:** `MU_S` 0,035 → **0,145** (≈22 çap/sn²; referans 18–27). Ortadan vuruş 33 çap/sn'de 0,4 sn'de yuvarlanır, ~2/7 hız kaybeder (referans 33→22). Sonuç: uzaktan ortadan vuruş artık stop değil, doğal takip eder; falsolu beyaz ve bant sonrası kavis kısa, yollar düz.
+- **Falso:** `SPIN_K` 1,7 → **1,0** (tam falsoda w/v = 1,0 × ıstaka spinK: Başlangıç 0,73 … en iyi 1,5; gerçek fizik tavanı ≈1,25; eski 2,55 gerçeğin 2 katıydı). Kalkık ıstakada (kavis/massé, referans video 1-3) eski güç korunur: `SPIN_KE` 1,7, 25°'ye kadar geçiş (`SPIN_KE_S`). Yan falso bant etkisi (wz) düz ıstakada da 1,0'a indi.
+- **Akıcılık (AKICI112, dosya sonu):** 120 Hz telefonda çizimde son iki fizik adımı arasında `acc/STEP` ile ara konum (`stepFrame` her adımdan önce `_px/_py` saklar; `draw`/`drawCueLayer` sarmalı, çizimden sonra gerçek konum geri). Fizik/determinizm aynı. Kapatma: `window.AKICI_ON=false`.
+- Testler güncellendi (yeni fiziğe göre meşru): `test_fizik` (yakından geri çekme, kalkık geri falso), `test_fizik2` (darbe anı hızı), `test_vurus_hissi` (yuvarlanma 1–25 kare), `test_falso_cizgi` (L sınırı), `test_sapma_kisa`, `test_referans_kiyas`. Yeni `test_akici` (120 Hz döngüde her karede ilerleme, çizim fiziği değiştirmez, sabitler). Görünüş: sadece Hakkında'daki debug mesafeleri değişti (`[görünüş]`).
+- Denetçi: ONAY. Notları: Başlangıç ıstakasıyla uzaktan/yumuşak geri çekme zayıf (falso kaymayla söner) → Furkan telefonda denesin; nişan çizgisinde (çizilmeyen post yol) stop ile takip L sınırında aynı görünebilir.
+- Masa şablonu: `docs/bekleyen_gorseller/masa_sablon_2400x1319.png` (fizik çizgileri: bant yüzü/çene kırmızı, delik siyah daire) Furkan'a gönderildi; yeni masa görseli bu şablona göre gelecek.
+---
 ### 6 Aralık sabaha karşı — surum-111 (referans video kıyası 2)
 - Furkan iki video gönderdi (referans oyun + bizim surum-109 Oluşturucu). Ölçüldü: top/masa oranı aynı, yuvarlanma yakın, nişan görünüşü farklı, bant sonrası ek kayıp bizde yok (ayrıntı Bölüm 7 → "Referans video kıyası 2").
 - Furkan: "tüm ayarları ekle, başla" → **nişan** referanstaki gibi (ince kenarlı çizgi, ana çizgi hayalet topun merkezine kadar, içi boş ince halka; 110'daki yarı saydam top kalktı) · **bant sonrası kısa kayma** (`RAIL_SPIN`: sert dik çarpmada dönüş tam ters dönmez).
@@ -804,7 +813,8 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 
 ## BÖLÜM 7 — Bundan sonra ne yapacağız
 
-**Durum (6 Aralık 2026, 05:00):** son sürüm **surum-111**. Testler 159/159. Bekleyen "not al" yok. Furkan 109, 110, 111'i telefonda henüz denemedi.
+**Durum (6 Aralık 2026, 07:00):** son sürüm **surum-112** (kayma + falso + 120 Hz akıcılık; ayrıntı Bölüm 3). surum-112 denemesinde ek olarak: uzaktan ortadan vuruş takip ediyor mu, geri çekme yeterli mi (özellikle Başlangıç ıstakası), yollar düz mü, hareket akıcı mı?
+**Önceki durum (05:00):** son sürüm **surum-111**. Testler 159/159. Bekleyen "not al" yok. Furkan 109, 110, 111'i telefonda henüz denemedi.
 
 > Kural: bu liste **tek sıradır**. Furkan başka bir şey isterse o iş öne alınır; "bekle/not al" derse buraya not olarak eklenir, "başla" denmeden yapılmaz.
 
@@ -904,7 +914,8 @@ Furkan: "Devam et." Denetçi alt ajan yeniden başlatıldı, önce bağımsız h
 - **Giriş paketi** (giriş + 12 pencere + yükleme ekranı, 14 görsel) ✅ surum-85 · **G-04** uygulama simgesi ✅ surum-85 · **Açılış yükleme ekranı** ✅ surum-87.
 
 ### Furkan'dan beklenen cevaplar
-- **surum-111 telefon denemesi** (Bölüm 7 → 0 kontrol listesi; 105–110 dahil).
+- **surum-112 telefon denemesi** (Bölüm 7 → 0 kontrol listesi + 112 maddeleri; 105–111 dahil).
+- **Masa görseli** (şablona göre: `docs/bekleyen_gorseller/masa_sablon_2400x1319.png`).
 - **Referans oyundan 2 video:** boş masada %100 tek atış · takip + geri çekme atışı (Bölüm 7 → 1).
 - **Dolar/Nakit kaldırma:** kararlar alındı (Bölüm 7 → 2), Furkan'ın "başla"sı ve Dolar sekmesinin yerine koyacağı şey bekleniyor.
 - **Kızıl Taç 1. formun büyük görseli.**

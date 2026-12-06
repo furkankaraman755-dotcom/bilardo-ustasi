@@ -42,7 +42,8 @@ def test_yan_falso_sadece_bantta(game):
 def test_top_top_095_ve_stop_atis(game):
     g = game(); g.login(); g.js(H)
     r = g.js(r"""(()=>{_solo([1]);const t=balls.find(b=>b.id===1);_set(t,300,190,0,0,false);_set(cue,300-2*R-.5,190,10,0,false);  /* kayan (falsosuz) beyaz, tam vuruş */
-      for(let i=0;i<NSUB*3;i++)physStep(1/NSUB);const after=[cue.vx,t.vx];let n=0;while(n<3000&&stepFrame())n++;
+      let k=0;while(k<NSUB*3&&!(t.vx>0)){physStep(1/NSUB);k++;}const after=[cue.vx,t.vx];t.pot=true;t.x=t.y=-999;t.vx=t.vy=0; /* surum-112: darbe anındaki hız (kayma 4 kat hızlı); hedef banttan dönüp beyaza çarpmasın */
+      let n=0;while(n<3000&&stepFrame())n++;
       return {BALL_E,after,cueMove:cue.x-(300-2*R-.5)};})()""")
     assert r['BALL_E'] == 0.95
     v0 = 10
