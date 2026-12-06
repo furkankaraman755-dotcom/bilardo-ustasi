@@ -9,7 +9,7 @@
 
 ## 0. Son durum (her işlemde güncellenir)
 
-- **Son güncelleme:** 06.12.2026 21:30
+- **Son güncelleme:** 06.12.2026 21:40
 - **Son sürüm:** surum-114 (= 113 + denetçi düzeltmesi; testler 170) — test APK: `…/releases/download/surum-114/BilardoUstasi.apk`, yayın: `…/surum-114/BlackballArena-yayin.apk`
 - **Az önce yapılan:** **Yeni top görünümü (TOP113)** — Furkan'ın 16 toplu referans görseline göre bütün toplar (masa, palet, skor, simgeler). Ayrıntı PROJE_NOTLARI Bölüm 3 "surum-113". Eski görünüm: `topGorunum('eski')`, yedek `docs/yedek/top_cizim_surum112.js`.
 - **Şu an beklenen:** Furkan surum-114'ü telefonda dener (yeni toplar + 112 maddeleri, §6 → 0).
@@ -85,6 +85,7 @@ Tarih tarih ayrıntı: PROJE_NOTLARI **Bölüm 3**. Özet:
 
 | Dönem | Sürüm | Yapılanlar |
 |---|---|---|
+| 06.12.2026 21:40 | Yeşil masa v2 (ChatGPT düzeltmesi) ölçüldü → `masa3_yesil_krom_v2.webp`. Oyun alanı ✅ (bant iç kenarı x 112–2293, y 111–1200; olması gereken 118–2282 / 118–1202, fark ≤11 px). Delikler artık ≈%15 KÜÇÜK: köşe çap ≈110 (132 olmalı), merkez ≈(95,97) (85,85 olmalı); orta çap ≈89 (102), merkez ≈(1199,72)/(1199,1235) (1200,60/1260). Köşe çeneleri ≈30 px uzun (bant burnu x≈165 / y≈182'de bitiyor, 196 olmalı), orta ağız 1146–1253 (1137–1263 olmalı, ≈20 px dar). Başlanmadı. | Furkan: ChatGPT'de son düzeltme ya da Claude kodla düzeltsin |
 | 06.12.2026 21:30 | Furkan ChatGPT'den 3. masayı (yeşil çuha, siyah-krom ray) getirdi, "doğru mu" dedi. Ölçüldü: 2400×1319 ✓, oyun alanı ≈%3 küçük (sorun değil), delikler hâlâ ≈%20 büyük (köşe ≈154 px, orta ≈122 px; olması gereken 132/102) ve masaya doğru kaymış (köşe merkez ≈(134,122), olması gereken (85,85); orta ≈(1200,86), olması gereken (1200,60)). Görsel `masalar_06aralik/masa3_yesil_krom.webp` olarak kaydedildi. Başlanmadı. | Furkan: ChatGPT'de düzeltme ya da Claude'un kodla küçültmesi kararı |
 | 06.12.2026 20:55 | Furkan ChatGPT'de masa tasarlayacak → şablondan ölçüldü ve hazır komut verildi: görsel 2400×1319, bant iç kenarı x 118–2282 / y 118–1202 (oyun alanı 2164×1084, 2:1), köşe deliği merkez (85,85) çap 132, orta delik merkez (1200,60)/(1200,1260) çap 102, orta ağız bant hizasında x 1137–1263, köşe çeneleri 45°, top çapı 68 px; oranlar: köşe deliği alan genişliğinin %6,1'i, orta %4,7, top %3,1. | Furkan yeni masaları gönderir → ölçülür → "başla" |
 | 06.12.2026 20:45 | Furkan: "delikler surum-113 gibi olacak, büyük/küçükse söyle, başlama". Ölçüldü: iki masada da delikler büyük (bordo ≈%35–40, mavi ≈%25–30). Doğru ölçü 2400×1319'da köşe çapı 132 px, orta 102 px. Karşılaştırma görseli Furkan'a gönderildi. Başlanmadı. | Furkan görselleri düzeltir / diğer masaları gönderir → "başla" |
